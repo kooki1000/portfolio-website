@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { SectionId } from '../lib/sections';
+import SectionPicture from './SectionPicture.astro';
 
 interface Props {
   id: SectionId;
@@ -42,4 +43,88 @@ const { id, section } = Astro.props;
     </dl>
   )}
   {section.note && <p class="note">{section.note}</p>}
+  <div class="inline-picture">
+    <SectionPicture id={id} alt={section.window.alt} labels={section.window.labels} />
+  </div>
 </section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--inner-gap);
+    padding: var(--pad-block) var(--pad-inline);
+    scroll-margin-top: 24px;
+  }
+
+  h2 {
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--ring-light);
+    color: var(--accent);
+    font-size: var(--size-head);
+  }
+
+  p {
+    font-size: var(--size-body);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  h3 {
+    font-size: var(--size-body);
+    line-height: 1.4;
+  }
+
+  .when {
+    color: var(--accent);
+    font-size: var(--size-meta);
+    white-space: nowrap;
+  }
+
+  .entry p {
+    color: var(--soft);
+    font-size: var(--size-meta);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 10px 12px;
+    font-size: var(--size-meta);
+    line-height: 1.6;
+  }
+
+  dt {
+    color: var(--accent);
+  }
+
+  .note {
+    color: var(--soft);
+  }
+
+  @media (min-width: 600px) {
+    dl {
+      grid-template-columns: 120px minmax(0, 1fr);
+    }
+  }
+
+  /* On wide screens the picture is in the side window instead. */
+  @media (min-width: 1180px) and (min-height: 640px) {
+    .inline-picture {
+      display: none;
+    }
+  }
+</style>

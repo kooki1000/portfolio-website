@@ -5,6 +5,7 @@ import { QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
 import HeaderCard from './HeaderCard.astro';
 import InfoSection from './InfoSection.astro';
 import LanguageToggle from './LanguageToggle.astro';
+import Scene from './Scene.astro';
 
 interface Props {
   lang: Lang;
@@ -17,6 +18,8 @@ const info = entry.data;
 ---
 
 <BaseLayout lang={lang} title={info.meta.title} description={info.meta.description}>
+  <Scene />
+
   <nav class="side-menu window" aria-label={info.ui.sections}>
     {SECTION_IDS.map((id) => (
       <a class="cmd" href={`#${id}`} data-nav={id}>
@@ -46,3 +49,108 @@ const info = entry.data;
     </div>
   </main>
 </BaseLayout>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 14px 24px;
+  }
+
+  .column-language {
+    align-self: flex-end;
+    padding: 4px 16px;
+    font-size: var(--size-body);
+  }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 14px;
+    padding: 4px 16px;
+    font-size: 18px;
+  }
+
+  .play {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 18px;
+    font-size: var(--size-body);
+  }
+
+  .soon {
+    color: var(--accent);
+    font-size: 16px;
+  }
+
+  .side-menu {
+    display: none;
+  }
+
+  @media (min-width: 600px) {
+    .column {
+      padding: 28px 24px 40px;
+    }
+  }
+
+  @media (min-width: 1180px) and (min-height: 640px) {
+    .column {
+      width: 672px;
+      max-width: none;
+      margin: 0 0 0 28px;
+      /* Room for the last sections to scroll up and become current. */
+      padding: 28px 0 max(300px, 100vh - 520px);
+    }
+
+    .column-language,
+    .quick-nav,
+    .play {
+      display: none;
+    }
+
+    .side-menu {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 196px;
+      padding: 10px 14px;
+      font-size: 22px;
+    }
+
+    .side-menu .language {
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 2px solid var(--ring-light);
+      font-size: 20px;
+    }
+
+    .game-soon {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding-left: 1.1em;
+      border-top: 2px solid var(--ring-light);
+      color: var(--accent);
+      font-size: 18px;
+    }
+  }
+
+  @media (min-width: 1180px) and (min-height: 640px) and (max-height: 779px) {
+    .side-menu {
+      font-size: 20px;
+    }
+
+    .side-menu > .cmd,
+    .side-menu .language .cmd,
+    .game-soon {
+      min-height: 34px;
+    }
+  }
+</style>

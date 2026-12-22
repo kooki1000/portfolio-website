@@ -11,7 +11,7 @@ seeking: '仮の文章:所属大学と、探している機会。'
 buttons:
   - { label: メール, href: '#contact' }
   - { label: LinkedIn, href: '#contact' }
-  - { label: 履歴書をダウンロード, short: 履歴書, href: '#contact' }
+  - { label: 履歴書(PDF), short: 履歴書, href: '#contact' }
 ui:
   sections: 目次
   language: 言語

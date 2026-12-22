@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import hero from '../assets/art/walk_hero.png';
 
 interface Props {
   info: CollectionEntry<'info'>['data'];
@@ -10,6 +11,7 @@ const { info } = Astro.props;
 
 <header class="window card">
   <div class="identity">
+    <span class="portrait" style={`background-image: url(${hero.src})`} aria-hidden="true"></span>
     <div>
       <h1>{info.name}</h1>
       <div class="name-alt" lang={info.nameAlt.lang}>
@@ -28,3 +30,103 @@ const { info } = Astro.props;
     ))}
   </div>
 </header>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: var(--pad-block) var(--pad-inline);
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* The first frame of the hero's walking sheet (2 columns, 4 rows). */
+  .portrait {
+    flex: none;
+    width: 48px;
+    height: 75px;
+    background-size: 200% 400%;
+    image-rendering: pixelated;
+  }
+
+  h1 {
+    font-size: var(--size-name);
+    line-height: 1.15;
+  }
+
+  .name-alt {
+    color: var(--accent);
+    font-size: var(--size-name-alt);
+  }
+
+  .lead {
+    font-size: var(--size-lead);
+    text-wrap: balance;
+  }
+
+  .seeking {
+    color: var(--accent);
+    font-size: var(--size-meta);
+    text-wrap: balance;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 4px;
+  }
+
+  .button {
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px;
+    font-size: var(--size-body);
+  }
+
+  /* Balances the cursor so the label stays centred. */
+  .button::after {
+    content: '▶';
+    content: '▶' / '';
+    visibility: hidden;
+    font-size: 0.7em;
+  }
+
+  .long-label {
+    display: none;
+  }
+
+  @media (min-width: 600px) {
+    .identity {
+      gap: 20px;
+    }
+
+    .portrait {
+      width: 64px;
+      height: 100px;
+    }
+
+    .buttons {
+      gap: 16px;
+    }
+
+    .button {
+      gap: 6px;
+      padding: 4px 18px;
+    }
+
+    .long-label {
+      display: inline;
+    }
+
+    .short-label {
+      display: none;
+    }
+  }
+</style>

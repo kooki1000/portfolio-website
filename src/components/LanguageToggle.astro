@@ -1,16 +1,16 @@
 ---
+import type { HTMLAttributes } from 'astro/types';
 import { LANGS, LANG_LABELS, LANG_PATHS, type Lang } from '../lib/sections';
 
-interface Props {
+interface Props extends HTMLAttributes<'div'> {
   lang: Lang;
   label: string;
-  class?: string;
 }
 
-const { lang, label, class: className } = Astro.props;
+const { lang, label, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={['language', className]} role="group" aria-label={label}>
+<div class:list={['language', className]} role="group" aria-label={label} {...rest}>
   {LANGS.map((other) => (
     <a
       class="cmd"
@@ -24,3 +24,10 @@ const { lang, label, class: className } = Astro.props;
     </a>
   ))}
 </div>
+
+<style>
+  .language {
+    display: flex;
+    gap: 14px;
+  }
+</style>

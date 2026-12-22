@@ -1,0 +1,138 @@
+---
+/* The pixel-art picture for one section. It sits inside the section on narrow screens and in the
+   side window on wide ones. */
+import background from '../assets/art/pic_background.png';
+import beyond from '../assets/art/pic_beyond.png';
+import business from '../assets/art/pic_business.png';
+import contact from '../assets/art/pic_contact.png';
+import tech from '../assets/art/pic_tech.png';
+import hero from '../assets/art/walk_hero.png';
+import type { SectionId } from '../lib/sections';
+
+interface Props {
+  id: SectionId;
+  alt: string;
+  labels?: string[];
+}
+
+const { id, alt, labels } = Astro.props;
+const art = { business, tech, background, beyond, contact };
+---
+
+{id === 'about' ? (
+  <div class="picture greetings" role="img" aria-label={alt}>
+    <span class="bubble" lang="ja">
+      こんにちは
+    </span>
+    <span class="bubble" lang="en">
+      Hello
+    </span>
+    <span class="bubble" lang="zh-Hans">
+      你好
+    </span>
+    <span class="bubble" lang="zh-HK">
+      早晨
+    </span>
+    <span class="hero" style={`background-image: url(${hero.src})`} />
+  </div>
+) : (
+  <div class="picture">
+    <img src={art[id].src} alt={alt} width="126" height="56" />
+    {labels?.map((label) => (
+      <span class="map-label">{label}</span>
+    ))}
+  </div>
+)}
+
+<style>
+  /* Text and the hero are sized in cqi, so they keep their places at any picture width. */
+  .picture {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 126 / 56;
+    flex: none;
+    overflow: hidden;
+    border: 2px solid var(--ring-light);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .greetings {
+    background: #3c3060;
+  }
+
+  .bubble {
+    position: absolute;
+    padding: 0.2em 0.55em;
+    border: 2px solid #2a1c30;
+    border-radius: 10px;
+    background: var(--cream);
+    color: #2a1c30;
+    font-size: max(13px, 4.8cqi);
+    text-shadow: none;
+  }
+
+  .bubble:nth-of-type(1) {
+    top: 12%;
+    left: 4%;
+  }
+
+  .bubble:nth-of-type(2) {
+    top: 9%;
+    right: 8%;
+  }
+
+  .bubble:nth-of-type(3) {
+    bottom: 12%;
+    left: 12%;
+  }
+
+  .bubble:nth-of-type(4) {
+    right: 12%;
+    bottom: 18%;
+  }
+
+  .hero {
+    position: absolute;
+    bottom: 4%;
+    left: calc(50% - 6.35cqi);
+    width: 12.7cqi;
+    height: 19.85cqi;
+    background-size: 200% 400%;
+    image-rendering: pixelated;
+  }
+
+  .map-label {
+    position: absolute;
+    font-size: max(12px, 4cqi);
+    text-shadow:
+      1px 1px 0 var(--ink),
+      -1px 1px 0 var(--ink),
+      1px -1px 0 var(--ink),
+      -1px -1px 0 var(--ink);
+  }
+
+  .map-label:nth-of-type(1) {
+    top: 42%;
+    left: 2%;
+  }
+
+  .map-label:nth-of-type(2) {
+    top: 64%;
+    right: 34%;
+  }
+
+  .map-label:nth-of-type(3) {
+    top: 36%;
+    right: 27%;
+  }
+
+  .map-label:nth-of-type(4) {
+    top: 8%;
+    right: 2%;
+  }
+</style>

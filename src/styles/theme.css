@@ -1,0 +1,145 @@
+/* The shared look from docs/design-guide.md: colours, windows, menu commands and type sizes.
+   The media queries used across the page:
+     600px and up                       desktop type sizes
+     1180px wide and 640px tall and up  the two-column layout with menu, window and characters */
+
+:root {
+  --cream: #f4efd8;
+  --ring-dark: #191240;
+  --ring-light: #8292dc;
+  --window-top: #3550b8;
+  --window-bottom: #141c56;
+  --panel: #17205a;
+  --ink: #0b0a2c;
+  --accent: #ffe39a;
+  --soft: #d5dbff;
+  --dim: rgba(16, 8, 40, 0.45);
+
+  /* Phone sizes */
+  --size-name: 34px;
+  --size-name-alt: 20px;
+  --size-lead: 19px;
+  --size-head: 22px;
+  --size-body: 18px;
+  --size-meta: 17px;
+  --pad-block: 16px;
+  --pad-inline: 16px;
+  --gap: 16px;
+  --inner-gap: 12px;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --size-name: 44px;
+    --size-name-alt: 24px;
+    --size-lead: 24px;
+    --size-head: 26px;
+    --size-body: 22px;
+    --size-meta: 20px;
+    --pad-block: 22px;
+    --pad-inline: 30px;
+    --gap: 20px;
+    --inner-gap: 14px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--window-bottom);
+  color: #fff;
+  font-family: 'DotGothic16', monospace;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+  font-weight: 400;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
+a {
+  color: #fff;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.window,
+.panel {
+  border: 4px solid var(--cream);
+  border-radius: 12px;
+}
+
+.window {
+  background: linear-gradient(180deg, var(--window-top) 0%, var(--window-bottom) 100%);
+  box-shadow:
+    0 0 0 4px var(--ring-dark),
+    inset 0 0 0 3px var(--ring-light),
+    0 10px 24px rgba(10, 5, 30, 0.4);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.panel {
+  background: var(--panel);
+  box-shadow:
+    0 0 0 4px var(--ring-dark),
+    0 10px 24px rgba(10, 5, 30, 0.4);
+}
+
+/* A menu command: text only, with a cursor on hover, focus and the current item. */
+.cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.cmd::before {
+  content: '▶';
+  content: '▶' / '';
+  visibility: hidden;
+  font-size: 0.7em;
+}
+
+.cmd:hover::before,
+.cmd:focus-visible::before,
+.cmd[aria-current]::before {
+  visibility: visible;
+}
+
+.accent-link {
+  color: var(--accent);
+  white-space: nowrap;
+}

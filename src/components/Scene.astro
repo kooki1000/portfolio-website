@@ -1,0 +1,77 @@
+---
+import town from '../assets/art/town.png';
+---
+
+<div class="scene" aria-hidden="true">
+  <div class="stage">
+    <!-- The mirrored copies fill screens wider than the art without a seam. -->
+    <img class="before" src={town.src} alt="" />
+    <img src={town.src} alt="" />
+    <img class="after" src={town.src} alt="" />
+  </div>
+  <div class="dim"></div>
+</div>
+
+<style>
+  .scene {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* 480 x 300 art. --px is the screen size of one art pixel. */
+  .stage {
+    --px: 3px;
+
+    position: absolute;
+    top: calc((100lvh - 300 * var(--px)) * 0.4);
+    left: calc(50% - 240 * var(--px));
+    width: calc(480 * var(--px));
+    height: calc(300 * var(--px));
+  }
+
+  /* Grow in half-pixel steps until the art covers the screen's height. */
+  @supports (width: round(up, 1px, 1px)) {
+    .stage {
+      --px: max(3px, round(up, calc(100lvh / 300), 0.5px));
+    }
+  }
+
+  /* Beside the text column: move the temple to the right of it. */
+  @media (min-width: 1180px) and (min-height: 640px) {
+    .stage {
+      left: calc(50% + 230px - 240 * var(--px));
+    }
+
+    @supports (width: round(up, 1px, 1px)) {
+      .stage {
+        --px: max(2.5px, round(up, calc(100lvh / 300), 0.5px));
+      }
+    }
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .before {
+    transform: translateX(-100%) scaleX(-1);
+  }
+
+  .after {
+    transform: translateX(100%) scaleX(-1);
+  }
+
+  .dim {
+    position: absolute;
+    inset: 0;
+    background: var(--dim);
+  }
+</style>
