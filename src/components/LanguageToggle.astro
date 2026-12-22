@@ -1,0 +1,26 @@
+---
+import { LANGS, LANG_LABELS, LANG_PATHS, type Lang } from '../lib/sections';
+
+interface Props {
+  lang: Lang;
+  label: string;
+  class?: string;
+}
+
+const { lang, label, class: className } = Astro.props;
+---
+
+<div class:list={['language', className]} role="group" aria-label={label}>
+  {LANGS.map((other) => (
+    <a
+      class="cmd"
+      href={LANG_PATHS[other]}
+      lang={other}
+      hreflang={other}
+      aria-current={other === lang ? 'true' : undefined}
+      data-lang-link
+    >
+      {LANG_LABELS[other]}
+    </a>
+  ))}
+</div>

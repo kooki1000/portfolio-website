@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { SectionId } from '../lib/sections';
+
+interface Props {
+  id: SectionId;
+  section: CollectionEntry<'info'>['data']['sections'][SectionId];
+}
+
+const { id, section } = Astro.props;
+---
+
+<section id={id} class="panel" data-section={id} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}>{section.title}</h2>
+  {section.paragraphs?.map((paragraph) => (
+    <p>{paragraph}</p>
+  ))}
+  {section.entries?.map((entry) => (
+    <div class="entry">
+      <div class="entry-head">
+        <h3>{entry.title}</h3>
+        <span class="when">{entry.when}</span>
+      </div>
+      <p>
+        {entry.text}
+        {entry.link && (
+          <a class="accent-link" href={entry.link.href}>
+            {entry.link.label} ▶
+          </a>
+        )}
+      </p>
+    </div>
+  ))}
+  {section.rows && (
+    <dl>
+      {section.rows.map((row) => (
+        <>
+          <dt>{row.term}</dt>
+          <dd>{row.detail}</dd>
+        </>
+      ))}
+    </dl>
+  )}
+  {section.note && <p class="note">{section.note}</p>}
+</section>

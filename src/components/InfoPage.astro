@@ -1,0 +1,48 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
+import HeaderCard from './HeaderCard.astro';
+import InfoSection from './InfoSection.astro';
+import LanguageToggle from './LanguageToggle.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const entry = await getEntry('info', lang);
+if (!entry) throw new Error(`Missing src/content/info/${lang}.yaml`);
+const info = entry.data;
+---
+
+<BaseLayout lang={lang} title={info.meta.title} description={info.meta.description}>
+  <nav class="side-menu window" aria-label={info.ui.sections}>
+    {SECTION_IDS.map((id) => (
+      <a class="cmd" href={`#${id}`} data-nav={id}>
+        {info.sections[id].title}
+      </a>
+    ))}
+    <LanguageToggle lang={lang} label={info.ui.language} />
+    <span class="game-soon">{info.ui.gameSoon}</span>
+  </nav>
+
+  <main class="column">
+    <LanguageToggle lang={lang} label={info.ui.language} class="window column-language" />
+    <HeaderCard info={info} />
+    <nav class="quick-nav window" aria-label={info.ui.sections}>
+      {QUICK_NAV_IDS.map((id) => (
+        <a class="cmd" href={`#${id}`}>
+          {info.sections[id].title}
+        </a>
+      ))}
+    </nav>
+    {SECTION_IDS.map((id) => (
+      <InfoSection id={id} section={info.sections[id]} />
+    ))}
+    <div class="play window">
+      <span>{info.ui.play}</span>
+      <span class="soon">{info.ui.comingSoon}</span>
+    </div>
+  </main>
+</BaseLayout>

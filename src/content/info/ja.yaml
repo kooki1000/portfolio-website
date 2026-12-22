@@ -1,0 +1,100 @@
+# 日本語の文章。名前以外はすべて仮の文章です。
+meta:
+  title: 鵜飼 幸暉 (Koki Ukai)
+  description: '仮の文章:検索結果の名前の下に表示される一、二文。'
+name: 鵜飼 幸暉
+nameAlt:
+  text: Koki Ukai
+  lang: en
+lead: '仮の文章:自己紹介を一行で。'
+seeking: '仮の文章:所属大学と、探している機会。'
+buttons:
+  - { label: メール, href: '#contact' }
+  - { label: LinkedIn, href: '#contact' }
+  - { label: 履歴書をダウンロード, short: 履歴書, href: '#contact' }
+ui:
+  sections: 目次
+  language: 言語
+  gameSoon: ゲーム(準備中)
+  play: ゲームで遊ぶ
+  comingSoon: 準備中
+sections:
+  about:
+    title: 自己紹介
+    paragraphs:
+      - '仮の文章:いちばん興味があることを一、二文で。'
+      - '仮の文章:仕事で使える言語と、勉強中の言語。'
+      - '仮の文章:これから進みたい道につながった経験。'
+    window:
+      title: こんにちは
+      caption: 言語についての一行。
+      alt: 日本語、英語、普通話、広東語のあいさつ
+  business:
+    title: ビジネス
+    entries:
+      - title: 役職、団体名
+        when: '2026'
+        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
+      - title: 役職、会社名
+        when: 2025–26
+        text: '仮の文章:担当した仕事と、規模がわかる数字をひとつ。'
+      - title: ビジネスコンテスト
+        when: '2025'
+        text: '仮の文章:順位と開催地。'
+      - title: イベント運営の役職
+        when: 2023–24
+        text: '仮の文章:集めた協賛金や、参加した人数。'
+    window:
+      title: トロフィー棚
+      caption: 成果についての一行。
+      alt: トロフィーと二つのメダル
+  tech:
+    title: テクノロジー
+    entries:
+      - title: 作品名
+        when: '2026'
+        text: '仮の文章:どんな作品か、何人で作り、何を担当したか。'
+      - title: 二つ目の作品名
+        when: '2024'
+        text: '仮の文章:どんな作品か、受賞歴。'
+    note: '仮の文章:使っている技術。'
+    window:
+      title: 代表作
+      caption: 作品についての一行。
+      alt: ブロックプログラミングゲームの仮の画面
+  background:
+    title: 経歴
+    rows:
+      - { term: 20XX–XX, detail: '大学と学位。' }
+      - { term: 20XX, detail: '留学や別キャンパスでの学期。' }
+      - { term: 20XX–XX, detail: '高校と修了資格。' }
+      - { term: 20XX, detail: 'プログラムや奨学金。' }
+    window:
+      title: これまでの道のり
+      caption: 訪れた場所についての一行。
+      alt: 四つの場所を結ぶ地図
+      labels: [場所1, 場所2, 場所3, 場所4]
+  beyond:
+    title: 仕事以外
+    paragraphs:
+      - '仮の文章:スポーツ、音楽、サークル。'
+      - '仮の文章:仕事以外での受賞や実績。'
+      - '仮の文章:気になって調べていること。'
+    window:
+      title: 休みの日
+      caption: 趣味についての一行。
+      alt: ソフトボール、バット、音符、トランプ
+  contact:
+    title: 連絡先
+    rows:
+      - { term: メール, detail: '[メールアドレス]' }
+      - { term: LinkedIn, detail: '[LinkedInのリンク]' }
+      - { term: GitHub, detail: '[GitHubのリンク]' }
+      - { term: 履歴書, detail: '[電話番号を載せないPDF]' }
+    window:
+      title: 手紙を送る
+      caption: お気軽にどうぞ。
+      alt: 赤いポストへ飛んでいく手紙
+      links:
+        - { label: メール, href: '#contact' }
+        - { label: LinkedIn, href: '#contact' }

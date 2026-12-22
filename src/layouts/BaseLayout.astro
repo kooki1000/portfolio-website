@@ -1,0 +1,37 @@
+---
+import { LANGS, LANG_PATHS, type Lang } from '../lib/sections';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+// Both are absolute addresses, so they are written only once the domain is set.
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : null);
+const canonical = absolute(LANG_PATHS[lang]);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#141c56" />
+    {canonical && (
+      <>
+        <link rel="canonical" href={canonical} />
+        {LANGS.map((other) => (
+          <link rel="alternate" hreflang={other} href={absolute(LANG_PATHS[other])} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={absolute(LANG_PATHS.en)} />
+      </>
+    )}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

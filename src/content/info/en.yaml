@@ -1,0 +1,100 @@
+# English wording. Everything except the name is a placeholder.
+meta:
+  title: Koki Ukai (鵜飼 幸暉)
+  description: 'Placeholder: one or two sentences that Google can show under your name.'
+name: Koki Ukai
+nameAlt:
+  text: 鵜飼 幸暉
+  lang: ja
+lead: 'Placeholder: one line about who you are.'
+seeking: 'Placeholder: where you study and what you are looking for.'
+buttons:
+  - { label: Email, href: '#contact' }
+  - { label: LinkedIn, href: '#contact' }
+  - { label: Download CV, short: CV, href: '#contact' }
+ui:
+  sections: Sections
+  language: Language
+  gameSoon: Game (soon)
+  play: Play the game
+  comingSoon: Coming soon
+sections:
+  about:
+    title: About
+    paragraphs:
+      - 'Placeholder: what interests you most, in a sentence or two.'
+      - 'Placeholder: which languages you work in and which you are learning.'
+      - 'Placeholder: an experience that shaped where you want to go next.'
+    window:
+      title: Hello
+      caption: A one-line caption about your languages.
+      alt: Greetings in Japanese, English, Mandarin and Cantonese
+  business:
+    title: Business
+    entries:
+      - title: Role, Organisation
+        when: '2026'
+        text: 'Placeholder: what you did and what came of it, in one or two lines.'
+      - title: Role, Company
+        when: 2025–26
+        text: 'Placeholder: who you worked with, what you handled and one number that shows the scale.'
+      - title: Contest or competition
+        when: '2025'
+        text: 'Placeholder: placing and city.'
+      - title: Leadership role, Event
+        when: 2023–24
+        text: 'Placeholder: what you raised or ran, and for how many people.'
+    window:
+      title: Trophy shelf
+      caption: A one-line caption about your results.
+      alt: A trophy and two medals
+  tech:
+    title: Tech
+    entries:
+      - title: Project name
+        when: '2026'
+        text: 'Placeholder: what it does, who built it and which part was yours.'
+      - title: Second project
+        when: '2024'
+        text: 'Placeholder: what it does and any award it won.'
+    note: 'Placeholder: the tools you build with.'
+    window:
+      title: Featured project
+      caption: A one-line caption about the project.
+      alt: Stand-in drawing of a block-coding game
+  background:
+    title: Background
+    rows:
+      - { term: 20XX–XX, detail: 'University and degree.' }
+      - { term: 20XX, detail: 'Exchange or second campus.' }
+      - { term: 20XX–XX, detail: 'High school and diploma.' }
+      - { term: 20XX, detail: 'Programme or scholarship.' }
+    window:
+      title: The route so far
+      caption: A one-line caption about where you have been.
+      alt: A map with a route between four places
+      labels: [Place 1, Place 2, Place 3, Place 4]
+  beyond:
+    title: Beyond work
+    paragraphs:
+      - 'Placeholder: sports, music and clubs.'
+      - 'Placeholder: an award or achievement outside work.'
+      - 'Placeholder: something you are curious about.'
+    window:
+      title: Off duty
+      caption: A one-line caption about your hobbies.
+      alt: A softball, a bat, music notes and playing cards
+  contact:
+    title: Contact
+    rows:
+      - { term: Email, detail: '[your email]' }
+      - { term: LinkedIn, detail: '[your LinkedIn link]' }
+      - { term: GitHub, detail: '[your GitHub link]' }
+      - { term: CV, detail: '[your CV as a PDF, without a phone number]' }
+    window:
+      title: Send a letter
+      caption: Say hello.
+      alt: A letter flying to a red postbox
+      links:
+        - { label: Email, href: '#contact' }
+        - { label: LinkedIn, href: '#contact' }
