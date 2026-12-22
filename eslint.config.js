@@ -1,0 +1,22 @@
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier/flat';
+import astro from 'eslint-plugin-astro';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig(
+  globalIgnores(['dist/', '.astro/']),
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  astro.configs.recommended,
+  {
+    files: ['src/**/*.{ts,astro}'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['*.{js,mjs}', 'tests/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  prettier,
+);
