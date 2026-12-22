@@ -25,6 +25,12 @@ Edit `src/content/info/en.yaml` and `ja.yaml`. No code changes are needed.
 | `npm run build`    | Builds the static site into `dist/`                              |
 | `npm run preview`  | Serves the built site                                            |
 
+## Package override
+
+`package.json` forces `css-what` 8.1.0 or newer. Astro's SVG optimizer, `svgo` 4.1.0, still asks for
+7.x, which `npm audit` reports as vulnerable. Remove the override once an `svgo` release depends on a
+fixed version.
+
 ## More
 
 - [Tech stack and structure](docs/tech-stack.md)
