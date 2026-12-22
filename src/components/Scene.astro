@@ -1,5 +1,13 @@
 ---
 import town from '../assets/art/town.png';
+import hero from '../assets/art/walk_hero.png';
+import knight from '../assets/art/walk_knight.png';
+import mage from '../assets/art/walk_mage.png';
+import { Party } from '../lib/walk';
+
+// The hero comes first, then the companions in the order they follow.
+const sheets = [hero, mage, knight];
+const start = new Party().members;
 ---
 
 <div class="scene" aria-hidden="true">
@@ -10,6 +18,15 @@ import town from '../assets/art/town.png';
     <img class="after" src={town.src} alt="" />
   </div>
   <div class="dim"></div>
+  <div class="stage party">
+    {start.map((walker, i) => (
+      <span
+        class="walker"
+        data-walker
+        style={`--x: ${walker.x}; --y: ${walker.y}; --face: ${walker.face}; --step: ${walker.step}; z-index: ${walker.y}; background-image: url(${sheets[i].src})`}
+      />
+    ))}
+  </div>
 </div>
 
 <style>
@@ -41,8 +58,29 @@ import town from '../assets/art/town.png';
     }
   }
 
+  /* Characters appear only in the wide layout. */
+  .party {
+    display: none;
+  }
+
+  /* A sheet is 2 frames across and 4 facings down, each 16 x 25 art pixels. */
+  .walker {
+    position: absolute;
+    top: calc(var(--y) * var(--px));
+    left: calc(var(--x) * var(--px));
+    width: calc(16 * var(--px));
+    height: calc(25 * var(--px));
+    background-position: calc(var(--step) * -16 * var(--px)) calc(var(--face) * -25 * var(--px));
+    background-size: calc(32 * var(--px)) calc(100 * var(--px));
+    image-rendering: pixelated;
+  }
+
   /* Beside the text column: move the temple to the right of it. */
   @media (min-width: 1180px) and (min-height: 640px) {
+    .party {
+      display: block;
+    }
+
     .stage {
       left: calc(50% + 230px - 240 * var(--px));
     }

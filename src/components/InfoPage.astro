@@ -6,6 +6,7 @@ import HeaderCard from './HeaderCard.astro';
 import InfoSection from './InfoSection.astro';
 import LanguageToggle from './LanguageToggle.astro';
 import Scene from './Scene.astro';
+import SectionWindow from './SectionWindow.astro';
 
 interface Props {
   lang: Lang;
@@ -48,7 +49,13 @@ const info = entry.data;
       <span class="soon">{info.ui.comingSoon}</span>
     </div>
   </main>
+
+  <SectionWindow sections={info.sections} />
 </BaseLayout>
+
+<script>
+  import '../scripts/info-page';
+</script>
 
 <style>
   .column {
