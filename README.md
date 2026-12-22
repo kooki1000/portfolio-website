@@ -11,6 +11,10 @@ npm install
 npm run dev
 ```
 
+## Change the wording
+
+Edit `src/content/info/en.yaml` and `ja.yaml`. No code changes are needed.
+
 ## Checks
 
 | Command            | What it does                                                     |

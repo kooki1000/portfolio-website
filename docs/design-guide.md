@@ -241,10 +241,21 @@ Sizes are in px. Body line height is 1.6, and secondary text is `#d5dbff`.
 
 ### Scroll behaviour
 
-- A section becomes current when its top passes 35% of the way down the screen. The last section becomes current at the bottom of the page.
+- A section becomes current when its top passes 35% of the way down the screen. A short section stays current while its heading is still on screen, so a menu link never lands on the next one. The last section becomes current at the bottom of the page.
 - The section window pops in with a 0.24 s stepped rise.
 - The characters take one 24 px step every 85 ms, with the companions trailing. They cross the water only at the bridge.
 - With reduced motion, the window does not animate and the characters jump to their spots.
+
+### Other screen sizes
+
+| Screen | Change |
+| --- | --- |
+| Desktop under 1400 wide or 850 tall | The section window narrows to 294, with its picture at x2 |
+| Desktop under 780 tall | The menu rows are tighter |
+| Desktop under 740 tall | The section window drops its caption |
+| Under 1180 wide or 640 tall | The phone layout. From 600 wide it uses the desktop type sizes, in a centred column. |
+
+The scene grows in half-pixel steps until it covers the screen's height, and mirrored copies fill the sides.
 
 ### Phone (390 wide)
 
@@ -275,7 +286,7 @@ These are suggestions for screens the samples do not cover. Change them freely.
 - [Game design canvas](https://claude.ai/artifact/36cvCevvLBGvDP9SpNK158): the live Lantern Town, temple hall and Blossom Road screens.
 - [Information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): the page mock-ups.
 
-The drawing scripts and art are not in this repository yet. They are in the project's shared files:
+The information page art is in `src/assets/art/`. The scripts that draw the art are not in this repository yet. They are in the project's shared files:
 
 - `design-samples/3-nostalgic-rpg/`: `temple-a-kit.zip` rebuilds Lantern Town and the hall, and `gen/a1.py` with `gen/a1_html.py` draws Blossom Road.
 - `design-samples/4-info-page/`: the information page art and walking logic.

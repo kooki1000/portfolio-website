@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. Nothing is built yet.
+Decided on 22 December 2026. The information page is built with placeholder text. The game page is not started, and nothing is hosted yet.
 
 ## Site structure
 
@@ -40,12 +40,24 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 - **Phaser:** drop it if the game turns out to be mostly menus or quizzes.
 - **Astro:** reconsider if the information should ever sit on top of a running game, as one continuous world.
 
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/content/info/en.yaml`, `ja.yaml` | All the wording of the information page. A missing or misspelled key fails the build. |
+| `src/components/` | One file per part of the page. `InfoPage.astro` puts them together. |
+| `src/styles/theme.css` | Colours, windows and type sizes from the design guide |
+| `src/lib/walk.ts` | Where the characters stand for each section and how they get there |
+| `src/scripts/info-page.ts` | Follows the scroll position |
+| `src/assets/art/` | Pixel art |
+| `tests/` | Checks that the characters only cross the water at the bridge |
+
 ## Languages
 
 - English at `/` and Japanese at `/ja/`.
 - A visible toggle on both pages opens the same page in the other language.
 - No automatic redirect based on the browser's language.
-- Each version points to the other with `hreflang` tags.
+- Each version points to the other with `hreflang` tags. They need full addresses, so they are written only when the build has `SITE_URL` set to the domain.
 - Simplified and Traditional Chinese may come later. They need a second font (see the [design guide](design-guide.md#type)).
 
 ## Being found on Google
@@ -71,9 +83,11 @@ Claude writes the code, and the owner directs and reviews it.
 
 1. The site is built in parts, as the owner asks for them. The owner says explicitly when something should change.
 2. Each part is developed on its own branch, in small commits.
-3. ESLint, Prettier and the type check run before each commit.
+3. ESLint, Prettier, the type check and the tests run before each commit. Each step gets its own commit, with the owner as co-author unless they say otherwise.
 4. A pull request comes with a preview link to try on a laptop and a phone.
 5. Merging publishes the change, and happens only after the owner approves.
+
+The owner had the first build of the information page committed straight to `main`. So when hosting is set up, a push to `main` must not publish on its own without their approval.
 
 The repository is private. The owner works on a Mac, so `.gitignore` covers macOS system files.
 
