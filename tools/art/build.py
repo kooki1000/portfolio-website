@@ -1334,6 +1334,28 @@ def stamps():
     cv.save(ART / 'stamps.png')
 
 
+def merge_lanterns():
+    """The lanterns of Lantern Merge, small to large: merge0 to merge5. Each is a round paper
+    lantern as wide as the space it takes up in the game, so the game reads its size from here."""
+    sizes = [(8, '#ffd064', '#ffe39a', '#e0a038'), (11, '#ff9c3c', '#ffc470', '#d07028'),
+             (15, '#e85440', '#ff8a68', '#b03430'), (20, '#58a868', '#8cd492', '#3c7c50'),
+             (26, '#6474d8', '#98a8ff', '#4854a8'), (33, '#fff0d0', '#ffffff', '#e0bc80')]
+    for i, (r, body, light, rib) in enumerate(sizes):
+        def draw(cv, r=r, body=body, light=light, rib=rib):
+            d = 2 * r + 1
+            cv.ell(0, 0, d, d, body, O)
+            cv.ell(r * 9 // 20, r * 7 // 20, r * 11 // 10, r * 13 // 10, light)
+            for y in (r - r * 9 // 20, r, r + r * 9 // 20):
+                for x in range(d):
+                    if cv.im.getpixel((x, y))[:3] in (C(body)[:3], C(light)[:3]):
+                        cv.px(x, y, rib)
+            cap, high = r + 1, max(2, r // 6)
+            cv.box(r - cap // 2, 0, cap + 1 - cap % 2, high + 1, '#4a2430', O)
+            cv.box(r - cap // 2, d - high - 1, cap + 1 - cap % 2, high + 1, '#4a2430', O)
+
+        sprite(f'merge{i}', 2 * r + 1, 2 * r + 1, r, r, draw)
+
+
 # ====================================================================== write
 def pack():
     """Shelf-pack the sprites into one atlas."""
@@ -1365,6 +1387,7 @@ for i in range(4):
     spot(f'chime{i}', 'Check', cx, 408, 11, (cx - 11, 364, 22, 34))
 spot('star', 'Check', 952, 620, 30, (884, 604, 24, 24))
 ground.im.convert('RGB').save(ART / 'ground.png')
+merge_lanterns()
 where = pack()
 people()
 game_pictures()
