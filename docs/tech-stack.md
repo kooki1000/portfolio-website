@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town and use its map. Nothing is hosted yet.
+Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it and use its map. Nothing is hosted yet.
 
 ## Site structure
 
@@ -56,7 +56,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/components/game/` | The game page: the windows and dialogue drawn in HTML |
 | `src/game/logic/` | The game's rules in plain TypeScript, with no Phaser, so they can be tested |
 | `src/game/scenes/` | What Phaser draws |
-| `src/game/ui/` | Keyboard input, name plates and the maps |
+| `src/game/ui/` | Keyboard input, dialogue, saving, name plates and the maps |
 | `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |
 | `src/assets/game/` | The game's pixel art, also written by the art scripts |
 | `tools/art/` | The scripts that draw the town |
@@ -69,6 +69,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 - English at `/` and Japanese at `/ja/`. The game is at `/game/` and `/ja/game/`.
 - A visible toggle on both pages opens the same page in the other language.
 - No automatic redirect based on the browser's language.
+- The Japanese is written to read naturally to a native speaker, not translated line by line from the English.
 - Each version points to the other with `hreflang` tags. They need full addresses, so they are written only when the build has `SITE_URL` set to the domain.
 - Simplified and Traditional Chinese may come later. They need a second font (see the [design guide](design-guide.md#type)).
 
@@ -87,7 +88,7 @@ These help, but no ranking is guaranteed.
 
 **Information page:** static HTML and CSS. The scene is a 480 × 300 PNG scaled ×3 with `image-rendering: pixelated`, under one translucent layer. Windows are plain HTML and CSS. The walking characters are small elements using sprite sheets, moved by a timer and aimed by the scroll position. It needs no canvas, WebGL or game engine.
 
-**Game page:** a Phaser canvas that fills the window, sized so that each art pixel is a whole number of screen pixels. Dialogue boxes are drawn in HTML over the canvas, so Japanese and Chinese text stays sharp and translations live with the rest of the text.
+**Game page:** a Phaser canvas that fills the window, sized so that each art pixel is a whole number of screen pixels. Dialogue boxes are drawn in HTML over the canvas, so Japanese and Chinese text stays sharp and translations live with the rest of the text. The visit (where the visitor stands and which stamps they have) is kept in the browser's local storage, so it stays on their own device.
 
 ## Workflow
 
