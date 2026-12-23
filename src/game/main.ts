@@ -173,6 +173,9 @@ function start() {
     },
   });
   const prompt = root.querySelector<HTMLButtonElement>('[data-prompt]')!;
+  const message = root.querySelector<HTMLElement>('[data-message]')!;
+  /** The windows along the top, which the prompt keeps out from under. */
+  const corners = root.querySelectorAll<HTMLElement>('.place, .commands, [data-indoors]');
   const dayPanel = createDayPanel(root, words);
   const hint = createHint(root);
   function changeTime(change: () => void) {
@@ -191,12 +194,13 @@ function start() {
       prompt.hidden = true;
     },
     onTime: (mode) => changeTime(() => (day.mode = mode)),
+    onClose: () => dialogue.refocus(),
     sound: sound.on,
     onSound(on) {
       sound.set(on);
       keepSound(on);
-      // So that switching it on is heard at once.
-      sound.play('talk');
+      // So that switching it on is heard at once: a tone that small speakers can carry.
+      sound.play('tag');
     },
     onStartOver() {
       dialogue.say({
@@ -234,7 +238,11 @@ function start() {
   const seen = () => !playing && !document.querySelector('dialog[open]:not([data-settings])');
   /** Whether something is in the way of walking and talking. */
   const away = () =>
-    !!playing || festival.running || narrow.matches || !!document.querySelector('dialog[open]');
+    !!playing ||
+    festival.running ||
+    narrow.matches ||
+    indoors.arriving ||
+    !!document.querySelector('dialog[open]');
   const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
 
   function use(spot: Spot) {
@@ -360,6 +368,21 @@ function start() {
     Out: words.goOut,
   };
 
+  /**
+   * Where the foot of the prompt goes: over the thing, unless that is under a corner window, as for
+   * things high on a room's back wall. Then it comes down to just below the window.
+   */
+  function clearOfCorners(at: { x: number; y: number }, half: number, height: number) {
+    let foot = at.y;
+    for (const corner of corners) {
+      const { width, left, right, top, bottom } = corner.getBoundingClientRect();
+      // A window that is put away has no width.
+      const under = width && at.x - half < right + 6 && at.x + half > left - 6;
+      if (under && foot - height < bottom + 6 && foot > top) foot = bottom + height + 8;
+    }
+    return foot;
+  }
+
   /** Show "Talk", "Check" or the like over whatever is in reach. */
   function showPrompt() {
     const spot =
@@ -374,7 +397,8 @@ function start() {
     // Keepers of games that are not built yet only talk.
     const verb = isBuilt(spot.key) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
     if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
-    prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
+    const bottom = clearOfCorners(at, prompt.offsetWidth / 2, prompt.offsetHeight);
+    prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(bottom)}px) translate(-50%, -100%)`;
   }
 
   /**
@@ -468,6 +492,7 @@ function start() {
     view: (visitor) => festival.view(visitor, calm.matches),
     bang: () => sound.play('firework'),
     seen,
+    indoors: () => !!indoors.room,
     ready(map) {
       loading.hidden = true;
       root.style.setProperty('--stamps', `url("${stampsUrl}")`);
@@ -494,6 +519,14 @@ function start() {
     calm: () => calm.matches,
     dark: () => day.dark,
     stamps: () => stamps,
+    ready() {
+      // Not if the visitor has left again before the picture came.
+      if (!indoors.room) return;
+      game.scene.sleep('town');
+      indoors.arrived();
+    },
+    reading: () => indoors.reading,
+    clear: () => (message.hidden ? Infinity : message.getBoundingClientRect().top / zoom),
     fail,
     frame,
   });
@@ -653,8 +686,10 @@ function start() {
       if (control && event.code !== 'KeyE') return;
       event.preventDefault();
       if (event.repeat) return;
-      if (dialogue.choosing) (focused as HTMLElement).click();
-      else if (dialogue.open) dialogue.advance();
+      if (dialogue.choosing) {
+        if (dialogue.pointed) (focused as HTMLElement).click();
+        else dialogue.refocus();
+      } else if (dialogue.open) dialogue.advance();
       else {
         const spot = nearest(indoors.spots(), walker.x, walker.y);
         if (spot) use(spot);

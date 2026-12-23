@@ -27,7 +27,7 @@ export function createIndoors(options: {
   root: HTMLElement;
   walker: Walker;
   words: { bell: Words['bell']; rooms: Record<RoomKey, RoomWords> };
-  dialogue: { say(script: Script): void; close(): void; readonly open: boolean };
+  dialogue: { say(script: Script, then?: () => void): void; close(): void; readonly open: boolean };
   /** The walking keys being held. */
   keys(): Keys;
   /** Whether something is in the way of walking and talking. */
@@ -48,6 +48,17 @@ export function createIndoors(options: {
   const name = panel.querySelector<HTMLElement>('[data-room-name]')!;
   const doors = TOWN.spots.filter(({ key }) => roomAt(ROOMS, key));
   let inside: { key: RoomKey; door: string; dark: boolean } | null = null;
+  /** Whether the room's picture is still on its way. */
+  let arriving = false;
+  /** The thing in the room that is being told of. */
+  let read: Usable | null = null;
+
+  /** Say something about a thing, and keep note of it until the talk is over. */
+  function tell(script: Script, thing: Usable) {
+    dialogue.say(script, () => (read = null));
+    // After, since saying it ends whatever was being said.
+    read = thing;
+  }
 
   const townSpot = (key: string) => TOWN.spots.find((spot) => spot.key === key)!;
 
@@ -67,12 +78,11 @@ export function createIndoors(options: {
     if (options.calm()) walker.jump(x, ARRIVE.to, 1);
     else walker.walkTo(x, ARRIVE.to);
     const { scene } = options.game();
-    scene.sleep('town');
+    arriving = true;
     scene.run('room', { room: key });
     root.dataset.room = key;
     name.textContent = words.rooms[key].name;
     panel.hidden = false;
-    dialogue.say({ lines: words.rooms[key].enter[dark ? 'night' : 'day'] });
     options.keep();
   }
 
@@ -80,6 +90,7 @@ export function createIndoors(options: {
   function goOut(door = inside?.door) {
     if (!inside || !door) return;
     inside = null;
+    arriving = false;
     dialogue.close();
     options.sound('door');
     const { x, y } = townSpot(door);
@@ -102,9 +113,28 @@ export function createIndoors(options: {
   return {
     goOut,
 
+    /** Whether the visitor is in at a door and the room is not up yet. */
+    get arriving() {
+      return arriving;
+    },
+
+    /** The room is up: say what is said on coming in. */
+    arrived() {
+      if (!inside) return;
+      arriving = false;
+      dialogue.say({ lines: words.rooms[inside.key].enter[inside.dark ? 'night' : 'day'] });
+    },
+
     /** The building the visitor is in. */
     get room() {
       return inside?.key ?? null;
+    },
+
+    /** What is being read of indoors, from its top to its foot. */
+    get reading() {
+      if (!read) return null;
+      const [, top, , height] = read.hit;
+      return { top, bottom: top + height };
     },
 
     /** What can be used where the visitor is. */
@@ -118,7 +148,8 @@ export function createIndoors(options: {
     },
 
     /** Use something, if it is a door or a thing indoors. Returns whether it was. */
-    use({ key }: Usable): boolean {
+    use(thing: Usable): boolean {
+      const { key } = thing;
       if (!inside) {
         if (!roomAt(ROOMS, key)) return false;
         goIn(key);
@@ -129,12 +160,13 @@ export function createIndoors(options: {
       if (key.startsWith('out-')) goOut(key.slice(4));
       else if (key === 'bell') {
         // Said first, as it is rung from the day or night that is ending.
-        dialogue.say({ lines: words.bell[dark ? 'day' : 'night'] });
+        tell({ lines: words.bell[dark ? 'day' : 'night'] }, thing);
         options.sound('bell');
         options.ring();
       } else {
-        dialogue.say(
+        tell(
           roomScript(words.rooms[room], key, { dark, stamps: litFaces(options.stamps()) }),
+          thing,
         );
       }
       return true;

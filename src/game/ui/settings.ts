@@ -11,6 +11,8 @@ export function createSettings(
     sound: boolean;
     onSound(on: boolean): void;
     onStartOver(): void;
+    /** Called once the menu has gone. */
+    onClose(): void;
   },
 ) {
   const dialog = root.querySelector<HTMLDialogElement>('[data-settings]')!;
@@ -19,6 +21,10 @@ export function createSettings(
   opener.addEventListener('click', () => {
     options.onOpen();
     dialog.showModal();
+    // Start on a choice that is marked already, so that there is only one cursor. A row that a
+    // game hides cannot take it.
+    const marked = dialog.querySelectorAll<HTMLElement>('[aria-pressed="true"], [aria-current]');
+    [...marked].find((choice) => choice.offsetParent)?.focus();
   });
   dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
   // A click on what lies behind the menu comes to the dialog itself, outside its box.
@@ -53,6 +59,7 @@ export function createSettings(
   // question asked on the way out keeps the focus on its answers.
   dialog.addEventListener('close', () => {
     if (document.activeElement === opener) opener.blur();
+    options.onClose();
   });
 
   return {

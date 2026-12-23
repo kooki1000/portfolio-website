@@ -33,6 +33,8 @@ export interface KoiHooks {
   /** What the screen should now say, once it has been shown. */
   changed(state: KoiState, news: KoiNews | null): void;
   over(banked: number): void;
+  /** The foot of the pond is this far down the screen, in CSS pixels. */
+  laid(foot: number): void;
 }
 
 interface Point {
@@ -42,6 +44,8 @@ interface Point {
 
 /** A place on the pond picture. The middle of the screen is (0, 0). */
 const at = (x: number, y: number): Point => ({ x: x - 84, y: y - 70 });
+/** How far below the middle of the screen the pond ends. */
+const FOOT = at(0, art.pond[3]).y;
 
 const ROD_HAND = at(69, 110);
 const ROD_TIP = at(82, 84);
@@ -210,6 +214,7 @@ export class KoiScene extends Phaser.Scene {
       Math.floor(-this.scale.width / 2),
       Math.floor(-this.scale.height / 2),
     );
+    this.hooks.laid((FOOT - Math.floor(-this.scale.height / 2)) * this.scale.zoom);
     if (this.hooks.away()) return;
     // A long gap, such as after switching tabs, is not made up.
     this.tick(Math.min(delta, 50) / 1000);

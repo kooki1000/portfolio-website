@@ -17,6 +17,7 @@ export function createKoiGame(windows: HTMLElement, host: GameHost): MiniGame {
     away: () => host.away(),
     calm: () => host.calm(),
     sound: (name) => host.sound(name),
+    laid: (foot) => panel.fit(foot),
     kept(banked) {
       host.score('koi', banked);
       if (banked >= KOI.goal && host.award('koi')) panel.stamp();

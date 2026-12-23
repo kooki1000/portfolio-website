@@ -18,7 +18,8 @@ It is the afternoon of the lantern festival, and every building is in the middle
 ## Room rules
 
 - **One room, one screen.** 480 × 300 art px at ×3, seen from above like the town. The visitor comes in by the door at the bottom and leaves the same way. A window smaller than the room shows part of it and follows the visitor.
-- **In and out.** At a door in town, press Enter or click it, or walk up into it. To leave, walk down through the doorway, use **Go outside** or press Escape.
+- **In and out.** At a door in town, press Enter or click it, or walk up into it. To leave, walk down through the doorway, use **Go outside** or press Escape. The town stays in view until the room’s picture is ready, and what is said on coming in waits for it.
+- **Nothing in the way.** If the message box would cover the thing being read of, the view moves up. The bubble that says what Enter does keeps clear of the windows in the corners.
 - **Layout.** A back wall across the top, side walls, the floor below. The room’s name and the way out sit top left, commands top right, dialogue along the bottom, so nothing important goes in those places.
 - **A few things to check.** Each room has five to seven spots, with no score and nothing to win. A visit takes under a minute.
 - **Indoors is a little violet**, even by day. Each room has warm pools from its lamps and one cool light from a window, the river, water or the sky.

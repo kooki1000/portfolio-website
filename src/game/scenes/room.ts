@@ -28,6 +28,8 @@ const HALOS = 2001;
 /** How long a room takes to change between day and night, and the Great Lantern to rise, in ms. */
 const TURN = 1000;
 const RISE = 1600;
+/** How fast the view moves up to clear the message box, in art pixels a millisecond. */
+const LIFT = 0.4;
 
 export interface RoomHooks {
   keys(): Keys;
@@ -36,6 +38,12 @@ export interface RoomHooks {
   /** Whether it is night, which decides who is here. */
   dark(): boolean;
   stamps(): ReadonlySet<string>;
+  /** The room's picture is up. */
+  ready(): void;
+  /** What is being read of, from its top to its foot in the room, if something is. */
+  reading(): { top: number; bottom: number } | null;
+  /** How much of the view, from the top and in art pixels, the message box leaves clear. */
+  clear(): number;
   fail(): void;
   /** A frame has moved on by this long. (x, y) is the top left of the view. */
   frame(x: number, y: number, milliseconds: number): void;
@@ -57,6 +65,8 @@ export class RoomScene extends Phaser.Scene {
   private rise = 0;
   /** How long the visitor has been here, in ms. */
   private since = 0;
+  /** How far the view has moved up for the message box, in art pixels. */
+  private lift = 0;
 
   constructor(
     private readonly walker: Walker,
@@ -84,6 +94,7 @@ export class RoomScene extends Phaser.Scene {
     const calm = this.hooks.calm();
     this.night = this.hooks.dark() ? 1 : 0;
     this.since = 0;
+    this.lift = 0;
     this.rise = this.room.layers.find(({ rise }) => rise)?.rise ?? 0;
     this.cameras.main.setBackgroundColor('#0c0828');
     this.pictures = this.room.layers.map((layer) => ({
@@ -103,6 +114,7 @@ export class RoomScene extends Phaser.Scene {
     this.hero = new Person(this, 'hero');
     this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
     this.built = true;
+    this.hooks.ready();
     if (!calm) this.cameras.main.fadeIn(220, 12, 8, 40);
     this.draw(0, 0);
   }
@@ -147,11 +159,26 @@ export class RoomScene extends Phaser.Scene {
     });
     const { width, height } = this.scale;
     const x = scrollAlong(walker.x, width, room.w);
-    const y = scrollAlong(walker.y - 14, height, room.h);
+    const rest = scrollAlong(walker.y - 14, height, room.h);
+    const y = Math.round(rest + this.liftFrom(rest, milliseconds));
     this.cameras.main.setScroll(x, y);
     this.hooks.frame(x, y, milliseconds);
     // The frame may have walked the visitor out of the door.
     if (this.scene.isActive()) this.light(time, milliseconds);
+  }
+
+  /**
+   * How far above its usual place the view is, so that what is being read of, low in the room, is
+   * not behind the message box. The thing's top stays on screen.
+   */
+  private liftFrom(rest: number, milliseconds: number) {
+    const thing = this.hooks.reading();
+    const wanted = thing
+      ? Math.max(0, Math.min(thing.bottom + 4 - this.hooks.clear(), thing.top - 4) - rest)
+      : 0;
+    const step = this.hooks.calm() ? Infinity : milliseconds * LIFT;
+    this.lift += Math.max(-step, Math.min(step, wanted - this.lift));
+    return this.lift;
   }
 
   /** After the frame has moved the day on. */

@@ -336,6 +336,19 @@ const lines = JSON.stringify({
     }
   }
 
+  /*
+   * Where the pond comes down far enough to meet it, as the script finds by measuring, the bottom
+   * window moves down and draws itself in.
+   */
+  @media (min-height: 561px) {
+    .line.tight {
+      bottom: 8px;
+      gap: 0;
+      padding: 2px 24px 0;
+      line-height: 1.3;
+    }
+  }
+
   /* A short window has no room for the how-to, and the buttons move to the very bottom. */
   @media (max-height: 560px) {
     .how {
