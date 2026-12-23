@@ -10,14 +10,21 @@ function errorsOf(page: Page) {
   return errors;
 }
 
-/** How the canvas is drawn: device pixels for one art pixel, and whether it covers the window. */
+/**
+ * How the canvas is drawn: device pixels for one art pixel, and whether it fits the window, covering
+ * it with less than one art pixel to spare.
+ */
 function drawing(page: Page) {
   return page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
     const box = canvas.getBoundingClientRect();
     return {
       across: (box.width * devicePixelRatio) / canvas.width,
       down: (box.height * devicePixelRatio) / canvas.height,
-      covers: box.width >= innerWidth && box.height >= innerHeight,
+      fits:
+        box.width >= innerWidth &&
+        box.height >= innerHeight &&
+        box.width - innerWidth < box.width / canvas.width &&
+        box.height - innerHeight < box.height / canvas.height,
     };
   });
 }
@@ -25,10 +32,10 @@ function drawing(page: Page) {
 async function expectWholePixels(page: Page) {
   await expect
     .poll(async () => {
-      const { across, down, covers } = await drawing(page);
+      const { across, down, fits } = await drawing(page);
       const whole =
         Math.abs(across - Math.round(across)) < 0.001 && Math.abs(across - down) < 0.001;
-      return whole && covers;
+      return whole && fits;
     })
     .toBe(true);
 }
@@ -42,6 +49,9 @@ for (const path of ['/game/', '/ja/game/']) {
     await testInfo.attach('town', { body: await page.screenshot(), contentType: 'image/png' });
 
     await page.setViewportSize({ width: 1100, height: 700 });
+    await expectWholePixels(page);
+    // A narrow window: on a high-density screen one art pixel is then one CSS pixel.
+    await page.setViewportSize({ width: 500, height: 700 });
     await expectWholePixels(page);
     expect(errors).toEqual([]);
   });

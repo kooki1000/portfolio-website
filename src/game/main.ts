@@ -35,8 +35,9 @@ function start() {
   });
   window.addEventListener('resize', () => {
     const next = view();
-    game.scale.setZoom(next.zoom);
+    // Resize first. resize() leaves the canvas's CSS size alone at a zoom of 1; setZoom() writes it.
     game.scale.resize(next.width, next.height);
+    game.scale.setZoom(next.zoom);
   });
 }
 
