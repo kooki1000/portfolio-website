@@ -18,6 +18,7 @@ import { createDialogue } from './ui/dialogue.ts';
 import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
+import { createSettings } from './ui/settings.ts';
 import { forgetVisit, keepVisit, loadVisit } from './ui/storage.ts';
 
 declare global {
@@ -148,17 +149,34 @@ function start() {
     dayPanel.show(day.part, day.mode);
     keep();
   }
-  dayPanel.time.addEventListener('click', () => {
-    dayPanel.time.blur();
-    changeTime(() => day.cycle());
+  const settings = createSettings(root, {
+    // Whatever is being said stays, so that a visitor who changes language during the welcome is
+    // welcomed again.
+    onOpen() {
+      keys.clear();
+      heading = null;
+      walker.stop();
+      prompt.hidden = true;
+    },
+    onTime: (mode) => changeTime(() => (day.mode = mode)),
+    onStartOver() {
+      dialogue.say({
+        lines: [words.startAsk],
+        // Keeping comes first, so that a stray Enter loses nothing.
+        choices: [
+          { label: words.keepGoing, lines: [] },
+          { label: words.startOver, lines: [], action: 'forget' },
+        ],
+      });
+    },
   });
 
   const toScreen = (x: number, y: number) => ({
     x: (x - scroll.x) * zoom,
     y: (y - scroll.y) * zoom,
   });
-  /** Whether the town can be seen, with no game or map over it. */
-  const seen = () => !playing && !document.querySelector('dialog[open]');
+  /** Whether the town can be seen, with no game or map over it. The settings leave it in sight. */
+  const seen = () => !playing && !document.querySelector('dialog[open]:not([data-settings])');
   /** Whether something is in the way of walking and talking. */
   const away = () => !!playing || narrow.matches || !!document.querySelector('dialog[open]');
   const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
@@ -265,7 +283,8 @@ function start() {
   }
 
   const host: GameHost = {
-    away: () => narrow.matches,
+    // A game waits while the settings are open over it.
+    away: () => narrow.matches || settings.open,
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
     award,
@@ -303,17 +322,7 @@ function start() {
   }
 
   const hud = createHud(root, {
-    blocked: () => !!playing,
-    onStartOver() {
-      dialogue.say({
-        lines: [words.startAsk],
-        // Keeping comes first, so that a stray Enter loses nothing.
-        choices: [
-          { label: words.keepGoing, lines: [] },
-          { label: words.startOver, lines: [], action: 'forget' },
-        ],
-      });
-    },
+    blocked: () => !!playing || settings.open,
     onOpen() {
       keys.clear();
       heading = null;
@@ -348,6 +357,7 @@ function start() {
       root.style.setProperty('--stamps', `url("${stampsUrl}")`);
       mapAt = map;
       hud.ready();
+      settings.opener.hidden = false;
       hud.stamps(stamps);
       hud.secrets(secrets.found.size);
       if (visit) keep();
@@ -477,7 +487,8 @@ function start() {
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (playing) {
-      if (event.code === 'Escape') leave();
+      // With the settings open, Escape closes them and the game goes on.
+      if (event.code === 'Escape' && !settings.open) leave();
       return;
     }
     if (away()) return;

@@ -20,7 +20,6 @@ export function createHud(
   options: {
     onJump(game: string): void;
     onOpen(): void;
-    onStartOver(): void;
     /** Whether something else has the screen, so the map stays shut. */
     blocked(): boolean;
   },
@@ -67,12 +66,7 @@ export function createHud(
     });
   }
   dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
-  dialog.querySelector('[data-start-over]')!.addEventListener('click', () => {
-    dialog.close();
-    options.onStartOver();
-  });
-  // Leave nothing focused, so the next Enter or Space is not taken by the Map button. A question
-  // asked on the way out keeps the focus on its answers.
+  // Leave nothing focused, so the next Enter or Space is not taken by the Map button.
   dialog.addEventListener('close', () => {
     if (openers.includes(document.activeElement as HTMLButtonElement)) {
       (document.activeElement as HTMLElement).blur();

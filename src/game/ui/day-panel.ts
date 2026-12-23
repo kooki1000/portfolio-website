@@ -1,15 +1,13 @@
-/* What the screen says about the day: the part of it, the time command and the news of dusk. */
+/* What the screen says about the day: the part of it, the time chosen and the news of dusk. */
 import type { Mode, Part } from '../logic/day.ts';
 
 export interface DayWords {
   parts: Record<Part, string>;
-  /** What the time command reads in each mode. */
-  time: Record<Mode, string>;
 }
 
 export function createDayPanel(root: HTMLElement, words: DayWords) {
   const part = root.querySelector<HTMLElement>('[data-part]')!;
-  const time = root.querySelector<HTMLButtonElement>('[data-time]')!;
+  const modes = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
   const news = root.querySelector<HTMLElement>('[data-news]')!;
   let timer = 0;
   const hush = () => {
@@ -21,13 +19,16 @@ export function createDayPanel(root: HTMLElement, words: DayWords) {
   };
 
   return {
-    time,
     /** Take back the news, as when the visitor changes the time themselves. */
     hush,
     show(now: Part, mode: Mode) {
       write(part, words.parts[now]);
-      write(time, words.time[mode]);
-      time.hidden = false;
+      for (const button of modes) {
+        const pressed = String(button.dataset.mode === mode);
+        if (button.getAttribute('aria-pressed') !== pressed) {
+          button.setAttribute('aria-pressed', pressed);
+        }
+      }
     },
     /** Say something for a few seconds. */
     tell(message: string) {

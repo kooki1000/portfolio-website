@@ -65,7 +65,7 @@ The light changes gradually, and the title shows which part of the day it is.
 - Each stamp moves the clock on by 45 seconds, so two games bring night. The change waits until the visitor is back from the game, so it is seen.
 - The day runs once and stays at night. It does not loop back to morning.
 - A line at the bottom of the screen says when the sun is setting and when night falls.
-- The **Time** command, or the N key, cycles between auto, day and night.
+- **Settings** holds the choice of auto, day or night. The N key cycles between them.
 - Ringing the temple bell turns day into night, or night into day. When that is what the clock shows anyway, the town goes back to following it.
 - The clock and the choice are kept between visits.
 
@@ -117,7 +117,7 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Run | Shift |
 | Talk, check, play | Enter, Space, E, or click |
 | Map | M |
-| Time of day | N, or the Time command |
+| Time of day | N, or Settings |
 | Go to the next stamp | Click the pointer |
 | Drop a lantern (Lantern Merge) | Move the mouse and click |
 | Cast and bank (Greedy Koi) | Click the buttons |
@@ -127,7 +127,9 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 
 While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
 
-The map jumps straight to any of the four games, and darkens with the town. It also has **Start over**, which asks first and then clears the stamps and best scores.
+The map jumps straight to any of the four games, and darkens with the town.
+
+**Settings**, in the menu at the top right, holds the time of day, the language and **Start over**, which asks first and then clears the stamps and best scores. The town holds still while it is open, and so does a game. During a game it offers only the language. A globe beside the word lets someone who does not read this language find the other. Sound will join it.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
 

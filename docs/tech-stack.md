@@ -73,7 +73,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 ## Languages
 
 - English at `/` and Japanese at `/ja/`. The game is at `/game/` and `/ja/game/`.
-- A visible toggle on both pages opens the same page in the other language.
+- A toggle on both pages opens the same page in the other language. In the game it is in Settings, which a globe marks.
 - No automatic redirect based on the browser's language.
 - The Japanese is written to read naturally to a native speaker, not translated line by line from the English.
 - Each version points to the other with `hreflang` tags. They need full addresses, so they are written only when the build has `SITE_URL` set to the domain.

@@ -11,6 +11,8 @@ export async function arrive(page: Page) {
 
 export const hero = (page: Page) => page.evaluate(() => window.lanternTown!.hero());
 
+export const openSettings = (page: Page) => page.locator('[data-open-settings]').click();
+
 /** Walk somewhere without waiting for it. */
 export const walkTo = (page: Page, x: number, y: number) =>
   page.evaluate(

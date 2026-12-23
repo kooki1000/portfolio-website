@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, walkTo } from './visit.ts';
+import { arrive, openSettings, walkTo } from './visit.ts';
 
 const part = (page: Page) => page.locator('[data-part]');
-const time = (page: Page) => page.locator('[data-time]');
+/** The time of day chosen in the settings, whether or not they are open. */
+const time = (page: Page) => page.locator('[data-mode][aria-pressed="true"]');
 const news = (page: Page) => page.locator('[data-news]');
 const hint = (page: Page) => page.locator('[data-hint]');
 const said = (page: Page) => page.locator('[data-typed]');
@@ -25,17 +26,20 @@ test('passes from afternoon through evening into night, and says so', async ({ p
 
 test('lets the visitor hold the day or the night, and remembers it', async ({ page }) => {
   await arrive(page);
-  await expect(time(page)).toHaveText('Time: auto');
+  await expect(time(page)).toHaveText('Auto');
   await page.keyboard.press('KeyN');
-  await expect(time(page)).toHaveText('Time: day');
-  await time(page).click();
-  await expect(time(page)).toHaveText('Time: night');
+  await expect(time(page)).toHaveText('Day');
+  await openSettings(page);
+  // The town turns behind the menu, which stays open.
+  await page.getByRole('button', { name: 'Night', exact: true }).click();
+  await expect(time(page)).toHaveText('Night');
   await expect(part(page)).toHaveText('Night');
+  await page.getByRole('button', { name: 'Close' }).click();
   // Night was asked for, so it is not news.
   await expect(news(page)).toBeHidden();
   await page.reload();
   await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
-  await expect(time(page)).toHaveText('Time: night');
+  await expect(time(page)).toHaveText('Night');
   await expect(part(page)).toHaveText('Night');
   await page.keyboard.press('KeyN');
   await expect(part(page)).toHaveText('Afternoon');

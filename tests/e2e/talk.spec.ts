@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
 import { isBuilt } from '../../src/game/logic/script.ts';
-import { arrive, hero, walkTo } from './visit.ts';
+import { arrive, hero, openSettings, walkTo } from './visit.ts';
 
 const message = (page: Page) => page.locator('[data-message]');
 const said = (page: Page) => page.locator('[data-typed]');
@@ -35,6 +35,7 @@ test('welcomes a visitor again who left during the welcome', async ({ page }) =>
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/game/');
   await expect(said(page)).toContainText('You arrive in Lantern Town');
+  await openSettings(page);
   await page.getByRole('link', { name: '日本語' }).click();
   await expect(said(page)).toContainText('やってきました');
 });
@@ -153,14 +154,14 @@ test('keeps the Japanese name of the town on one line', async ({ page }) => {
 test('starts over only when asked twice', async ({ page }) => {
   await arrive(page);
   await walkTo(page, spot('sign').x, spot('sign').y);
-  await page.keyboard.press('KeyM');
+  await openSettings(page);
   await page.getByRole('button', { name: 'Start over' }).click();
   await expect(said(page)).toContainText('Start over?');
   await expect(page.getByRole('button', { name: 'Keep going' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(message(page)).toBeHidden();
 
-  await page.keyboard.press('KeyM');
+  await openSettings(page);
   await page.getByRole('button', { name: 'Start over' }).click();
   await page.locator('[data-choice]').getByRole('button', { name: 'Start over' }).click();
   await expect(said(page)).toContainText('You arrive in Lantern Town');
