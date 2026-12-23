@@ -226,9 +226,10 @@ function start() {
     const direction = directionOf(event.code);
     if (event.code === 'Escape') {
       dialogue.close();
-    } else if (dialogue.choosing && (direction === 'up' || direction === 'down')) {
+    } else if (dialogue.choosing && direction) {
+      // The answers sit in a column, or in a row in short windows.
       event.preventDefault();
-      dialogue.move(direction === 'up' ? -1 : 1);
+      dialogue.move(direction === 'up' || direction === 'left' ? -1 : 1);
     } else if (direction && !event.repeat) {
       // Walking off ends a talk.
       heading = null;

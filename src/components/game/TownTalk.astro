@@ -100,6 +100,14 @@ const { words } = Astro.props;
     cursor: pointer;
   }
 
+  /* In a short window a tall choice would cover the menu, so the answers sit side by side. */
+  @media (max-height: 500px) {
+    .choice {
+      flex-direction: row;
+      gap: 28px;
+    }
+  }
+
   .said {
     position: absolute;
     width: 1px;

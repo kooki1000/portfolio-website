@@ -112,3 +112,15 @@ test('puts the map away when the window turns narrow', async ({ page }) => {
   await page.getByRole('link', { name: 'About me' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('keeps the answers clear of the menu in a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 440 });
+  await arrive(page);
+  await walkTo(page, spot('steamed').x, spot('steamed').y);
+  await prompt(page).click();
+  const choice = (await page.locator('[data-choice]').boundingBox())!;
+  const menu = (await page.getByRole('navigation').boundingBox())!;
+  expect(choice.y).toBeGreaterThanOrEqual(menu.y + menu.height);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: 'Fried' })).toBeFocused();
+});
