@@ -1,4 +1,4 @@
-/* Where the hero and companions go in the town, in art pixels on the 480 x 300 scene.
+/* Where the hero goes in the town, in art pixels on the 480 x 300 scene.
    A position is the top left of a 16 x 25 character frame. */
 import type { SectionId } from './sections.ts';
 
@@ -33,9 +33,6 @@ export const NORTH_BANK_Y = 177;
 
 /** Art pixels per step. */
 const STRIDE = 8;
-/** How many steps each companion walks behind the one in front. */
-const FOLLOW_GAP = 3;
-const PARTY_SIZE = 3;
 
 export function planRoute(from: Point, to: Point): Point[] {
   const end = { x: to.x, y: to.y };
@@ -46,56 +43,43 @@ export function planRoute(from: Point, to: Point): Point[] {
 const approach = (from: number, to: number) =>
   from + Math.max(-STRIDE, Math.min(STRIDE, to - from));
 
-export class Party {
-  /** Where the hero has been, newest first. The companions stand on earlier entries. */
-  private trail: Walker[];
+export class Hero {
+  private here: Walker = { ...SPOTS.about, step: 0 };
   private path: Point[] = [];
   private restFace: Face = SPOTS.about.face;
 
-  constructor() {
-    const start = SPOTS.about;
-    const length = (PARTY_SIZE - 1) * FOLLOW_GAP + 1;
-    this.trail = Array.from({ length }, (_, i) => ({
-      x: start.x,
-      y: start.y + i * STRIDE,
-      face: start.face,
-      step: i % 2 === 0 ? 0 : 1,
-    }));
-  }
-
-  /** The hero, then the companions. */
-  get members(): Walker[] {
-    return Array.from({ length: PARTY_SIZE }, (_, i) => this.trail[i * FOLLOW_GAP]);
+  get walker(): Walker {
+    return this.here;
   }
 
   headTo(id: SectionId): void {
     const spot = SPOTS[id];
-    this.path = planRoute(this.trail[0], spot);
+    this.path = planRoute(this.here, spot);
     this.restFace = spot.face;
   }
 
   /** Takes one step. Returns false once the hero has arrived. */
   step(): boolean {
-    const head = this.trail[0];
-    while (this.path.length && this.path[0].x === head.x && this.path[0].y === head.y) {
+    const from = this.here;
+    while (this.path.length && this.path[0].x === from.x && this.path[0].y === from.y) {
       this.path.shift();
     }
 
     const goal = this.path[0];
     if (!goal) {
-      this.trail[0] = { ...head, face: this.restFace, step: 0 };
+      this.here = { ...from, face: this.restFace, step: 0 };
       return false;
     }
 
-    const next: Walker = { ...head, step: head.step === 0 ? 1 : 0 };
-    if (goal.x !== head.x) {
-      next.x = approach(head.x, goal.x);
-      next.face = goal.x < head.x ? FACE.left : FACE.right;
+    const next: Walker = { ...from, step: from.step === 0 ? 1 : 0 };
+    if (goal.x !== from.x) {
+      next.x = approach(from.x, goal.x);
+      next.face = goal.x < from.x ? FACE.left : FACE.right;
     } else {
-      next.y = approach(head.y, goal.y);
-      next.face = goal.y < head.y ? FACE.up : FACE.down;
+      next.y = approach(from.y, goal.y);
+      next.face = goal.y < from.y ? FACE.up : FACE.down;
     }
-    this.trail = [next, ...this.trail.slice(0, -1)];
+    this.here = next;
     return true;
   }
 }

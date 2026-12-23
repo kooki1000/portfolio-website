@@ -1,13 +1,9 @@
 ---
 import town from '../assets/art/town.png';
 import hero from '../assets/art/walk_hero.png';
-import knight from '../assets/art/walk_knight.png';
-import mage from '../assets/art/walk_mage.png';
-import { Party } from '../lib/walk';
+import { Hero } from '../lib/walk';
 
-// The hero comes first, then the companions in the order they follow.
-const sheets = [hero, mage, knight];
-const start = new Party().members;
+const { x, y, face, step } = new Hero().walker;
 ---
 
 <div class="scene" aria-hidden="true">
@@ -18,14 +14,12 @@ const start = new Party().members;
     <img class="after" src={town.src} alt="" />
   </div>
   <div class="dim"></div>
-  <div class="stage party">
-    {start.map((walker, i) => (
-      <span
-        class="walker"
-        data-walker
-        style={`--x: ${walker.x}; --y: ${walker.y}; --face: ${walker.face}; --step: ${walker.step}; z-index: ${walker.y}; background-image: url(${sheets[i].src})`}
-      />
-    ))}
+  <div class="stage actors">
+    <span
+      class="walker"
+      data-walker
+      style={`--x: ${x}; --y: ${y}; --face: ${face}; --step: ${step}; background-image: url(${hero.src})`}
+    />
   </div>
 </div>
 
@@ -58,8 +52,8 @@ const start = new Party().members;
     }
   }
 
-  /* Characters appear only in the wide layout. */
-  .party {
+  /* The hero appears only in the wide layout. */
+  .actors {
     display: none;
   }
 
@@ -77,7 +71,7 @@ const start = new Party().members;
 
   /* Beside the text column: move the temple to the right of it. */
   @media (min-width: 1180px) and (min-height: 640px) {
-    .party {
+    .actors {
       display: block;
     }
 

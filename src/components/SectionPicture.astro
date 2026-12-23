@@ -31,7 +31,7 @@ const art = { business, tech, background, beyond, contact };
       你好
     </span>
     <span class="bubble" lang="zh-HK">
-      早晨
+      哈囉
     </span>
     <span class="hero" style={`background-image: url(${hero.src})`} />
   </div>
@@ -63,6 +63,18 @@ const art = { business, tech, background, beyond, contact };
 
   .greetings {
     background: #3c3060;
+  }
+
+  /* DotGothic16 lacks 你 and 囉, so the Chinese greetings use four characters cut from Unifont,
+     which is drawn on the same grid. See src/assets/fonts/README.txt. */
+  @font-face {
+    font-family: 'Greetings';
+    src: url('../assets/fonts/unifont-greetings.woff2') format('woff2');
+  }
+
+  .bubble:lang(zh-Hans),
+  .bubble:lang(zh-HK) {
+    font-family: 'Greetings', 'DotGothic16', monospace;
   }
 
   .bubble {
