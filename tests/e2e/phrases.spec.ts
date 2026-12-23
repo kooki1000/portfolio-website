@@ -11,13 +11,19 @@ const faults = (page: Page, selector: string) =>
       if (box.scrollWidth > box.clientWidth + 1 && getComputedStyle(box).display !== 'inline') {
         found.push(`runs over: ${box.textContent!.trim()}`);
       }
-      const nodes = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      const nodes = document.createTreeWalker(box, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      let last: DOMRect | undefined;
+      let before = '';
       for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+        if (node instanceof Element) {
+          // Only the spans round a phrase or a line leave the text running on.
+          if (!node.matches('span:not([class]), .whole')) last = undefined;
+          continue;
+        }
         const text = node.textContent!;
-        let last: DOMRect | undefined;
         for (let i = 0; i < text.length; i++) {
-          if (/[\s\u200b、。！？」]/.test(text[i])) {
-            // A line may break here, or after any closing mark.
+          if (/[\s\u200b]/.test(text[i])) {
+            // A line may break here.
             last = undefined;
             continue;
           }
@@ -26,9 +32,10 @@ const faults = (page: Page, selector: string) =>
           const rect = range.getClientRects()[0];
           if (!rect) continue;
           if (last && rect.top > last.top + last.height / 2) {
-            found.push(`${text.slice(0, i)} / ${text.slice(i)}`);
+            found.push(`${before} / ${text.slice(i)}`);
           }
           last = rect;
+          before = (before + text[i]).slice(-12);
         }
       }
     }
@@ -40,15 +47,19 @@ for (const width of [360, 1000, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/ja/');
     await page.evaluate(() => document.fonts.ready);
-    expect(await faults(page, 'h1, h2, h3, p, a, dt, dd, figcaption')).toEqual([]);
+    expect(await faults(page, 'h1, h2, h3, p, a, dt, dd, .title')).toEqual([]);
   });
 }
 
-// Not narrower: WebKit may leave an opening 「 at the end of a line, whatever the page asks for, and
-// a few lines do so in a small window.
-for (const width of [1000, 1280, 1440]) {
-  test(`keeps phrases whole in the game, ${width} wide`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
+for (const [width, height] of [
+  [700, 700],
+  [720, 460],
+  [1000, 700],
+  [1280, 720],
+  [1440, 900],
+]) {
+  test(`keeps phrases whole in the game, ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/ja/game/');
     await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
@@ -71,7 +82,7 @@ for (const width of [1000, 1280, 1440]) {
             const line = document.createElement('span');
             line.className = 'line-under-test';
             line.style.display = 'block';
-            line.textContent = text;
+            window.lanternTown!.setLine(line, text);
             return line;
           }),
         );
@@ -84,10 +95,20 @@ for (const width of [1000, 1280, 1440]) {
     });
     expect(said).toBeGreaterThan(150);
     expect(await faults(page, '.line-under-test')).toEqual([]);
-    // The games' windows, each with its how-to text.
+    // The games' windows, with their how-to texts, labels and buttons.
     await page.evaluate(() => {
       for (const ui of document.querySelectorAll<HTMLElement>('[data-game-ui]')) ui.hidden = false;
     });
-    expect(await faults(page, '[data-game-ui] p')).toEqual([]);
+    expect(await faults(page, '[data-game-ui] :is(h2, p, dt, button)')).toEqual([]);
   });
 }
+
+test('leaves no marks in text copied from the information page', async ({ page }) => {
+  await page.goto('/ja/');
+  const copied = await page.evaluate(() => {
+    getSelection()!.selectAllChildren(document.querySelector('main')!);
+    return getSelection()!.toString();
+  });
+  expect(copied).toContain('自己紹介');
+  expect(copied).not.toContain('\u200b');
+});
