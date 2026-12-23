@@ -31,8 +31,6 @@ def still(cv,x,y,facing=0,shadow=True,**look):
     if shadow: cv.blendell(x+1,y+22,14,5,'#1a1030',90)
     figure(cv,x,y,a,flip,side=0 if facing<2 else (-1 if facing==2 else 1),**look)
 HERO=dict(hair='#2e2436',shirt='#d8503c',pants='#34406a',cape='#f0b040')
-MAGE=dict(hair='#d8d0e8',shirt='#4a5cc0',pants='#2c2c58',hat='point')
-KNIGHT=dict(hair='#a85a30',shirt='#4c8c5c',pants='#5a4a34',hat='helm')
 ELDER=dict(hair='#e8e4f0',shirt='#8c5a9c',pants='#4a3a58')
 CHILD=dict(hair='#8a4a28',shirt='#40a0b0',pants='#3a4468',hat='straw')
 FISHER=dict(hair='#5a3a2a',shirt='#d89a38',pants='#4a4a30',hat='straw')

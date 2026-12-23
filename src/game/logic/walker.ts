@@ -1,5 +1,5 @@
-/* The visitor's character: walking by keys or along a route, with companions following behind. */
-import { hits, step, type Ground, type Point } from './collision.ts';
+/* The visitor's character: walking by keys or along a route. */
+import { step, type Ground, type Point } from './collision.ts';
 import { router } from './route.ts';
 
 /** Art pixels a second. */
@@ -26,25 +26,6 @@ export const NO_KEYS: Readonly<Keys> = {
   run: false,
 };
 
-export interface Footprint extends Point {
-  facing: Facing;
-}
-
-/** How much of the path behind is remembered for the companions, in art pixels. */
-const TRAIL = 60;
-/** The step from a walker to the space behind them, for each facing. */
-const BEHIND = [
-  [0, -1],
-  [0, 1],
-  [1, 0],
-  [-1, 0],
-] as const;
-
-/** A footprint, and how far the walker had gone when leaving it. */
-interface Mark extends Footprint {
-  at: number;
-}
-
 export const facingTowards = (dx: number, dy: number): Facing =>
   Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : dy < 0 ? 1 : 0;
 
@@ -56,8 +37,6 @@ export class Walker {
   /** How far the walker has gone, which times the walk animation. */
   distance = 0;
   private path: Point[] = [];
-  /** The path behind, newest first. */
-  private trail: Mark[] = [];
   private ground!: Ground;
   private route!: (from: Point, to: Point) => Point[];
 
@@ -66,7 +45,6 @@ export class Walker {
     this.y = y;
     this.facing = facing;
     this.walkOn(ground);
-    this.lineUp();
   }
 
   /** Walk on other ground from now on: another place, or the same one with something moved. */
@@ -111,25 +89,6 @@ export class Walker {
     this.facing = facing;
     this.path = [];
     this.moving = false;
-    this.lineUp();
-  }
-
-  /** Where the companion who walks this far behind stands. */
-  follower(behind: number): Footprint {
-    const at = this.distance - behind;
-    let newer: Mark = { x: this.x, y: this.y, facing: this.facing, at: this.distance };
-    for (const older of this.trail) {
-      if (older.at <= at) {
-        const k = newer.at > older.at ? (at - older.at) / (newer.at - older.at) : 0;
-        return {
-          x: older.x + (newer.x - older.x) * k,
-          y: older.y + (newer.y - older.y) * k,
-          facing: newer.facing,
-        };
-      }
-      newer = older;
-    }
-    return newer;
   }
 
   update(seconds: number, keys: Readonly<Keys>) {
@@ -153,11 +112,6 @@ export class Walker {
     this.moving = moved > 0.01;
     if (!this.moving) return;
     this.distance += moved;
-    this.trail.unshift({ x: this.x, y: this.y, facing: this.facing, at: this.distance });
-    // Keep one mark beyond the length needed, to measure from.
-    while (this.trail.length > 1 && this.trail[this.trail.length - 2].at < this.distance - TRAIL) {
-      this.trail.pop();
-    }
   }
 
   private follow(distance: number) {
@@ -178,18 +132,6 @@ export class Walker {
         this.y += (dy / gap) * left;
         left = 0;
       }
-    }
-  }
-
-  /** Put the companions in a line behind the walker, as far back as there is room. */
-  private lineUp() {
-    const [bx, by] = BEHIND[this.facing];
-    let at = { x: this.x, y: this.y };
-    this.trail = [];
-    for (let i = 0; i < TRAIL; i++) {
-      const next = { x: at.x + bx, y: at.y + by };
-      if (!hits(this.ground, next.x, next.y)) at = next;
-      this.trail.push({ ...at, facing: this.facing, at: this.distance - i - 1 });
     }
   }
 }

@@ -18,7 +18,7 @@ from PIL import Image, ImageChops, ImageDraw
 from layout import (BOAT, CAT_BRIDGE, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVER, START, STREET, W, block,
                     blocked, spot, spots)
 from lib import C, BODY, Canvas
-from party import CHILD, ELDER, FISHER, HERO, KNIGHT, MAGE, sheet
+from party import CHILD, ELDER, FISHER, HERO, sheet
 import wish
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1177,12 +1177,12 @@ NEW_LOOKS = {
     'guard': dict(hair='#40302c', shirt='#6a6478', pants='#38304c', hat='helm'),
     'scholar': dict(hair='#1f3a3c', shirt='#2c8c7c', pants='#24343c', hat='point'),
 }
-PEOPLE = ['hero', 'mage', 'knight', 'elder', 'child', 'fisher', 'monk', 'pyro', 'wisher', 'auntie', 'uncle',
+PEOPLE = ['hero', 'elder', 'child', 'fisher', 'monk', 'pyro', 'wisher', 'auntie', 'uncle',
           'guard', 'scholar']
 
 
 def people():
-    looks = dict(hero=HERO, mage=MAGE, knight=KNIGHT, elder=ELDER, child=CHILD, fisher=FISHER)
+    looks = dict(hero=HERO, elder=ELDER, child=CHILD, fisher=FISHER)
     strip = Image.new('RGBA', (32 * len(PEOPLE), 100), (0, 0, 0, 0))
     tmp = ART / '_sheet.png'
     for i, name in enumerate(PEOPLE):
