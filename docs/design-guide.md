@@ -150,6 +150,8 @@ These are the sizes for game screens. The information page uses [its own, smalle
 
 **Language coverage:** DotGothic16 covers Japanese, including all JIS X 0208 kanji. It does not cover enough Chinese: about 64% of the most common Simplified characters (GB2312 level 1) and 83% of the most common Traditional ones (Big5 level 1). Chinese needs a second font. Checked on 22 December 2026 against version 5.3.2 of the `@fontsource/dotgothic16` package. For now, the information page's two Chinese greetings, 你好 and 哈囉, use four characters cut from [Unifont](../src/assets/fonts/README.txt), which is drawn on the same 16-dot grid.
 
+**Japanese line breaks:** a line breaks only at the end of a phrase, never inside a word. Only Chromium can do that by itself, so the build marks the places with [BudouX](https://github.com/google/budoux) in every text of the content files (`src/lib/phrases.ts`), and `theme.css` keeps the rest whole. In a finished page the marks become `<wbr>`, and titles and what a screen reader takes from an attribute lose them (`src/lib/marks.ts`). The game’s script shows a marked line with `setLine`. A phrase with punctuation inside it, such as くせに！」, gets an element of its own, because Safari’s engine would break there. If BudouX splits a word, add the word to the list in `phrases.ts`.
+
 ## Spacing and layout
 
 Everything keeps a 24 px margin from the screen edge. All sizes here are screen px on the 1440 × 900 screen.

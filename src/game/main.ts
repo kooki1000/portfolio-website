@@ -48,11 +48,14 @@ import {
   loadSound,
   loadVisit,
 } from './ui/storage.ts';
+import { setLine } from '../lib/marks.ts';
 
 declare global {
   interface Window {
     /** For the browser tests. Each mini-game adds its own, under its key. */
     lanternTown?: GameTests & {
+      /** Show a line as the game does. */
+      setLine(element: Element, line: string): void;
       hero(): { x: number; y: number; walking: boolean };
       /** The building the visitor is in. */
       room(): string | null;
@@ -134,12 +137,6 @@ function start() {
       goOut: string;
       rooms: Record<RoomKey, RoomWords>;
     };
-  if (document.documentElement.lang === 'ja') {
-    // A Japanese line must not break inside the town's name. Word joiners hold it together.
-    const name = root.querySelector('h1')!.textContent!.trim();
-    const whole = Array.from(name).join('\u2060');
-    words.opening.ready = words.opening.ready.replaceAll(name, whole);
-  }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia(NARROW);
   const walker = new Walker(TOWN, TOWN.start[0], TOWN.start[1], 1);
@@ -866,6 +863,7 @@ function start() {
   });
 
   window.lanternTown = {
+    setLine,
     hero: () => ({ x: walker.x, y: walker.y, walking: walker.walking }),
     room: () => indoors.room,
     walkTo(x, y) {

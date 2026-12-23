@@ -58,9 +58,16 @@
   unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B;
 }
 
-/* Japanese lines break between phrases where the browser can do it. */
+/* Japanese lines break only between phrases, which the build marks (src/lib/phrases.ts), unless one
+   phrase alone is too long for its line. */
 :lang(ja) {
-  word-break: auto-phrase;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* A phrase with punctuation inside it. */
+.whole {
+  display: inline-block;
 }
 
 html {

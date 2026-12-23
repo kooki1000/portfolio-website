@@ -152,13 +152,12 @@ test('keeps the Japanese name of the town on one line', async ({ page }) => {
   const caption = page.locator('[data-scene-caption]');
   await expect(caption).toContainText('支度');
   const lines = await caption.evaluate((element) => {
-    const node = element.firstChild!;
+    // The name stands in the caption's first run of text.
+    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
     const text = node.textContent!;
     const range = document.createRange();
     const tops = new Set<number>();
     for (let i = text.indexOf('「'); i <= text.indexOf('」'); i++) {
-      // Word joiners hold the name together and take no room.
-      if (text[i] === '\u2060') continue;
       range.setStart(node, i);
       range.setEnd(node, i + 1);
       tops.add(Math.round(range.getClientRects()[0].top));

@@ -1,5 +1,6 @@
 /* The opening's two bars: the count, the caption and the ways past it. */
 import { OPENING, type SceneKey } from '../data/opening.ts';
+import { setLine } from '../../lib/marks.ts';
 
 export function createOpeningPanel(
   root: HTMLElement,
@@ -29,7 +30,7 @@ export function createOpeningPanel(
     },
     say(scene: SceneKey) {
       if (caption.textContent === captions[scene]) return;
-      caption.textContent = captions[scene];
+      setLine(caption, captions[scene]);
       const number = OPENING.findIndex(({ key }) => key === scene) + 1;
       count.textContent = `${number} / ${OPENING.length}`;
     },

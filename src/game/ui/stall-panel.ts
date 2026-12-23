@@ -4,6 +4,7 @@
 import { STALL } from '../data/stall.ts';
 import type { CardKey, Step } from '../logic/stall.ts';
 import { placeBox, type StallPlace, type StallResult, type StallState } from '../scenes/stall.ts';
+import { plain, setLine } from '../../lib/marks.ts';
 
 interface Words {
   /** Has {n} for the course and {total} for how many there are. */
@@ -89,8 +90,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
   let laid = { left: 0, top: 0, zoom: 1 };
 
   const write = (name: string, text: string) => {
-    const element = part(name);
-    if (element.textContent !== text) element.textContent = text;
+    setLine(part(name), text);
   };
   const fill = (text: string, values: Record<string, number>) =>
     text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
@@ -184,7 +184,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
 
     write('course', fill(words.course, { n: state.course + 1, total: STALL.courses.length }));
     const bells = part('rings');
-    bells.setAttribute('aria-label', fill(words.rings, { n: state.rings }));
+    bells.setAttribute('aria-label', plain(fill(words.rings, { n: state.rings })));
     bells
       .querySelectorAll('i')
       .forEach((bell, i) => bell.classList.toggle('used', i >= state!.rings));

@@ -1,6 +1,7 @@
 /* The parts of the screen drawn in HTML over the town: name plates, the small map and the large one. */
 import { TOWN } from '../data/town.ts';
 import type { Point } from '../logic/collision.ts';
+import { plain } from '../../lib/marks.ts';
 
 export interface Hud {
   /** Call once the town is drawn. */
@@ -90,7 +91,10 @@ export function createHud(
       for (const slot of slots.querySelectorAll<HTMLElement>('[data-slot]')) {
         slot.classList.toggle('got', won.has(slot.dataset.slot!));
       }
-      slots.setAttribute('aria-label', slots.dataset.label!.replace('{got}', String(won.size)));
+      slots.setAttribute(
+        'aria-label',
+        plain(slots.dataset.label!.replace('{got}', String(won.size))),
+      );
     },
 
     secrets(found) {

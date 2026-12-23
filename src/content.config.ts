@@ -1,11 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { phrases } from './lib/phrases';
 
 /* The wording of the information page: one YAML file per language in src/content/info/.
    A misspelled or missing key fails the build. */
 
-const text = z.string().min(1);
+/* With the places marked where a Japanese line may break. */
+const text = z.string().min(1).transform(phrases);
 const link = z.strictObject({ label: text, href: text });
 
 const section = z.strictObject({

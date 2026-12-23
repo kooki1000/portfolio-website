@@ -1,6 +1,7 @@
 /* The message box along the bottom, the choice above it and the "Talk" or "Check" prompt. */
 import type { Action, Script } from '../logic/script.ts';
 import { Talk } from '../logic/talk.ts';
+import { plain, setLine } from '../../lib/marks.ts';
 
 export function createDialogue(
   root: HTMLElement,
@@ -25,7 +26,7 @@ export function createDialogue(
 
   function show() {
     if (!talk) return;
-    typed.textContent = talk.shown;
+    setLine(typed, talk.shown);
     more.hidden = !talk.typed || talk.choosing;
     if (talk.choosing && talk.typed && choice.hidden) offer();
   }
@@ -36,7 +37,7 @@ export function createDialogue(
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'cmd';
-        button.textContent = label;
+        setLine(button, label);
         button.addEventListener('focus', () => (cursor = button));
         button.addEventListener('click', () => {
           close();
@@ -69,7 +70,7 @@ export function createDialogue(
     talk = new Talk(next.lines, { asks: !!next.choices, instant: options.instant() });
     box.hidden = false;
     root.dataset.talking = 'true';
-    said.textContent = talk.line;
+    said.textContent = plain(talk.line);
     options.spoke();
     show();
   }
@@ -82,7 +83,7 @@ export function createDialogue(
       return;
     }
     if (talk.line !== line) {
-      said.textContent = talk.line;
+      said.textContent = plain(talk.line);
       options.spoke();
     }
     show();

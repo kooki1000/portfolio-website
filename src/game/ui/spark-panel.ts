@@ -1,6 +1,7 @@
 /* What is drawn in HTML around One-Spark Fireworks: the count, the news of a stamp and the end of a
    round. */
 import { SPARK } from '../data/spark.ts';
+import { setLine } from '../../lib/marks.ts';
 
 /** `panel` holds One-Spark Fireworks' windows and nothing else. */
 export function createSparkPanel(panel: HTMLElement) {
@@ -50,13 +51,15 @@ export function createSparkPanel(panel: HTMLElement) {
       news = window.setTimeout(() => (earned.hidden = true), 4000);
     },
     over(lit: number, stamped: boolean) {
-      find('result').textContent = resultWords!
-        .replace('{lit}', String(lit))
-        .replace('{total}', String(SPARK.shells));
+      setLine(
+        find('result'),
+        resultWords!.replace('{lit}', String(lit)).replace('{total}', String(SPARK.shells)),
+      );
       // How far off the stamp was, for those still without it.
-      find('short').textContent = stamped
-        ? ''
-        : shortWords!.replace('{short}', String(SPARK.goal - lit));
+      setLine(
+        find('short'),
+        stamped ? '' : shortWords!.replace('{short}', String(SPARK.goal - lit)),
+      );
       earned.hidden = true;
       end.hidden = false;
       again.focus({ preventScroll: true });

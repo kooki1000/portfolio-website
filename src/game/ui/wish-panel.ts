@@ -1,6 +1,7 @@
 /* What is drawn in HTML around Wish Lanterns: the score, the tags and lanterns, the news of a stamp
    and the end of a round. */
 import { WISH } from '../data/wish.ts';
+import { setLine } from '../../lib/marks.ts';
 
 /** `root` holds Wish Lanterns' windows and nothing else. */
 export function createWishPanel(root: HTMLElement) {
@@ -48,8 +49,8 @@ export function createWishPanel(root: HTMLElement) {
       news = window.setTimeout(() => (earned.hidden = true), 4000);
     },
     over(score: number, best: number, all: boolean, stamped: boolean) {
-      part('result').textContent = all ? root.dataset.all! : root.dataset.overText!;
-      part('hint').textContent = stamped ? '' : root.dataset.goal!;
+      setLine(part('result'), all ? root.dataset.all! : root.dataset.overText!);
+      setLine(part('hint'), stamped ? '' : root.dataset.goal!);
       part('final').textContent = String(score);
       part('record').textContent = String(best);
       earned.hidden = true;
