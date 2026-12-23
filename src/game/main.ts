@@ -369,11 +369,12 @@ function start() {
   };
 
   /**
-   * Where the foot of the prompt goes: over the thing, unless that is under a corner window, as for
-   * things high on a room's back wall. Then it comes down to just below the window.
+   * Where the foot of the prompt goes: over the thing, unless that would cut it off at the top of the
+   * screen or put it under a corner window, as for things high on a room's back wall. Then it comes
+   * down to where all of it shows.
    */
   function clearOfCorners(at: { x: number; y: number }, half: number, height: number) {
-    let foot = at.y;
+    let foot = Math.max(at.y, height + 8);
     for (const corner of corners) {
       const { width, left, right, top, bottom } = corner.getBoundingClientRect();
       // A window that is put away has no width.

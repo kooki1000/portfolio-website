@@ -278,14 +278,15 @@ test('moves the view so that the message box does not hide what is being read', 
   await expect.poll(hidden).toBeLessThanOrEqual(0);
 });
 
-test('keeps the prompt out from under the windows in the corners', async ({ page }) => {
+test('keeps the prompt on the screen, and out from under the windows in the corners', async ({
+  page,
+}) => {
   await arrive(page);
-  await goIn(page, 'shop');
-  /** The corner windows that the prompt lies over. */
+  /** What the prompt lies under, or off. */
   const covered = () =>
     page.evaluate(() => {
       const bubble = document.querySelector('[data-prompt]')!.getBoundingClientRect();
-      return ['[data-indoors]', '[data-game] nav'].filter((name) => {
+      const corners = ['[data-indoors]', '[data-game] nav'].filter((name) => {
         const box = document.querySelector(name)!.getBoundingClientRect();
         return (
           bubble.left < box.right &&
@@ -294,18 +295,27 @@ test('keeps the prompt out from under the windows in the corners', async ({ page
           bubble.bottom > box.top
         );
       });
+      return bubble.top < 0 ? [...corners, 'the top edge'] : corners;
     });
-  for (const size of [
-    { width: 1440, height: 900 },
-    { width: 700, height: 440 },
-  ]) {
-    await page.setViewportSize(size);
-    for (const { key, x, y, verb, when } of ROOMS.shop.spots) {
-      if (verb === 'Out' || when === 'night') continue;
-      await walkTo(page, x, y);
-      await expect(prompt(page), key).toBeVisible();
-      await expect.poll(covered, `${key} at ${size.width}x${size.height}`).toEqual([]);
+  // Rooms with things high on the back wall, or beside a corner.
+  for (const door of ['shop', 'tea', 'workshopWest']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await goIn(page, door);
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 600 },
+      { width: 700, height: 440 },
+    ]) {
+      await page.setViewportSize(size);
+      for (const { key, x, y, verb, when } of ROOMS[roomBehind(door)].spots) {
+        if (verb === 'Out' || when === 'night') continue;
+        await walkTo(page, x, y);
+        await expect(prompt(page), key).toBeVisible();
+        await expect.poll(covered, `${key} at ${size.width}x${size.height}`).toEqual([]);
+      }
     }
+    await page.keyboard.press('Escape');
+    await expect(game(page)).not.toHaveAttribute('data-room');
   }
 });
 
