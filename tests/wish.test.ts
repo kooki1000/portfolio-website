@@ -129,6 +129,21 @@ test('catches a tag only once', () => {
   assert.deepEqual([game.caught, game.score], [caught, score]);
 });
 
+test('pays for the spare lanterns once, when the last tag is caught', () => {
+  const game = rules();
+  const pull = { x: 0, y: 40 };
+  const flown = path(game, pull);
+  // Count every tag as caught already, but one that this pull meets.
+  const last = game.tags.find((tag) => flown.some((at) => touches(WISH, at, tag)))!;
+  for (const tag of game.tags) (tag as { caught: boolean }).caught = tag !== last;
+  game.caught = game.tags.length - 1;
+  game.release(pull);
+  finish(game);
+  assert.equal(game.score, WISH.points + WISH.spare * (WISH.lanterns - 1));
+  assert.equal(game.over, true);
+  assert.equal(game.ready, false);
+});
+
 test('ends the round with the last lantern', () => {
   const game = rules();
   for (let i = 0; i < WISH.lanterns; i++) {

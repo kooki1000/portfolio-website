@@ -201,7 +201,8 @@ export class WishRules {
       this.caught++;
       this.score += this.settings.points * ++lantern.caught;
     }
-    if (this.cleared) this.score += this.settings.spare * this.left;
+    // Paid once, on the step that catches the last tag.
+    if (caught.length && this.cleared) this.score += this.settings.spare * this.left;
     // Once the last tag is caught, the lantern still flies on out of the sky.
     if (gone(this.settings, lantern)) this.flight = null;
     return caught;
