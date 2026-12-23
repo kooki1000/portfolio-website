@@ -49,6 +49,15 @@
   box-sizing: border-box;
 }
 
+/* DotGothic16 draws the bar of ā, ē, ī, ō and ū over the next letter, so those come from another font. */
+@font-face {
+  font-family: 'ToneFallback';
+  src:
+    local('Menlo Regular'), local('Menlo'), local('Courier New'), local('DejaVu Sans Mono'),
+    local('Liberation Mono');
+  unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B;
+}
+
 /* Japanese lines break between phrases where the browser can do it. */
 :lang(ja) {
   word-break: auto-phrase;
@@ -69,7 +78,7 @@ body {
   margin: 0;
   background: var(--window-bottom);
   color: #fff;
-  font-family: 'DotGothic16', monospace;
+  font-family: 'ToneFallback', 'DotGothic16', monospace;
   line-height: 1.5;
 }
 

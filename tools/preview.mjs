@@ -37,7 +37,10 @@ for (const [source, target] of [
   // Styles go into the page, without the rules for the self-hosted font files.
   for (const [link, name] of html.matchAll(/<link rel="stylesheet" href="\/_astro\/([^"]+)">/g)) {
     const css = await readFile(new URL(name, assets), 'utf8');
-    html = html.replace(link, () => `<style>${css.replace(/@font-face\{[^}]*\}/g, '')}</style>`);
+    html = html.replace(
+      link,
+      () => `<style>${css.replace(/@font-face\{[^}]*url\([^}]*\}/g, '')}</style>`,
+    );
   }
   html = html
     .replace('</title>', () => `</title>\n${search}`)
