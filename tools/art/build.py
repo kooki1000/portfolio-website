@@ -61,9 +61,10 @@ class Art(Canvas):
 ground = Art(W, H, '#7ca04c')
 sprites = {}  # name -> (image, anchor x, anchor y)
 props = []  # [name, x, y, base]
-lamps = []  # [x, y] of lamp glass
-panes = []  # [x, y] of lit windows
-strings = []  # [x, y] of hanging lanterns
+lights = []  # [kind, x, y]: what lights the town after dark
+windows = []  # [x, y, width, height]: glass and doorways that stay bright after dark
+glowing = []  # [sprite, x, y]: whole things that stay bright after dark
+strings = []  # [x, y, game]: hanging lanterns, lit by that game's stamp
 
 
 def sprite(name, w, h, ax, ay, draw):
@@ -247,7 +248,8 @@ def rooftop():
     ground.rect(x0 + 7, 232, x1 - x0 - 14, 3, '#80503c')
     for x in (872, 912, 990):
         window(ground, x, 204, 14, 13)
-        panes.append([x + 7, 210])
+        lights.append(['pane', x + 7, 210])
+        windows.append([x + 1, 205, 12, 11])
     for x, cloth in ((948, '#2c5c8c'), (1012, '#a02c44')):
         ground.box(x, 208, 20, 28, '#8a5434', O)
         ground.rect(x - 2, 206, 24, 9, cloth)
@@ -422,7 +424,8 @@ def temple():
     for i, y in enumerate((166, 170, 174)):
         ground.rect(548 - i * 5, y, 56 + i * 10, 4, '#e0d0c0')
         ground.rect(548 - i * 5, y + 3, 56 + i * 10, 1, '#9a847c')
-    panes.extend([[519, 142], [634, 142], [576, 150]])
+    lights.extend([['temple', 518, 142], ['temple', 633, 142], ['doorway', 576, 155]])
+    windows.extend([[514, 136, 9, 13], [629, 136, 9, 13], [567, 146, 18, 20]])
     block(ox + 6, oy + 40, 180, 96)
     spot('temple', 'Check', 576, 182, 16, (548, 130, 56, 46))
 
@@ -465,7 +468,10 @@ def house(name, x, y, colours, sign, door=True):
     sprite(name, 96, 86, 0, 0, draw)
     place(name, x, y, base=y + 84)
     shadow([(x + 90, y + 24), (x + 122, y + 42), (x + 122, y + 92), (x + 84, y + 84)])
-    panes.extend([[x + 24, y + 68], [x + 68, y + 68]])
+    for px in (x + 24, x + 68):
+        lights.append(['pane', px, y + 68])
+        windows.append([px - 5, y + 63, 11, 10])
+    lights.append(['door', x + 46, y + 80])
     block(x + 2, y + 34, 90, 51)
 
 
@@ -493,7 +499,9 @@ def farmhouse(x, y):
     sprite('farmhouse', 93, 80, 0, 0, draw)
     place('farmhouse', x, y, base=y + 78)
     shadow([(x + 86, y + 20), (x + 114, y + 36), (x + 114, y + 86), (x + 84, y + 78)])
-    panes.extend([[x + 24, y + 62], [x + 68, y + 62]])
+    for px in (x + 24, x + 68):
+        lights.append(['pane', px, y + 62])
+        windows.append([px - 5, y + 57, 11, 10])
     block(x + 4, y + 36, 84, 43)
 
 
@@ -543,7 +551,8 @@ def lamp(x, y):
     sprite('lamp', 15, 24, 7, 22, draw)
     place('lamp', x, y)
     ground.blendpoly([(x + 3, y), (x + 18, y + 5), (x + 16, y + 9), (x, y + 5)], '#3a2058', 100)
-    lamps.append([x, y - 13])
+    lights.append(['lamp', x, y - 13])
+    windows.append([x - 3, y - 15, 7, 4])
     block(x - 4, y - 3, 9, 6)
 
 
@@ -650,6 +659,8 @@ def merge_stall(x, y):
 
     sprite('mergestall', 49, 31, 24, 29, draw)
     place('mergestall', x, y)
+    lights.append(['table', x, y - 8])
+    glowing.append(['mergestall', x, y])
     soft(x + 6, y - 2, 56, 12)
     block(x - 24, y - 12, 48, 13)
 
@@ -701,6 +712,7 @@ def stall(name, x, y, cloth, goods):
     place(name + '-counter', x, y)
     place(name + '-awning', x, y - 2, base=y - 1)
     soft(x + 8, y - 1, 58, 12)
+    lights.append(['stall', x, y - 16])
     block(x - 24, y - 14, 48, 15)
 
 
@@ -764,6 +776,10 @@ def boat():
             cv.px(bx + 7, 10, '#90e8ff')
 
     sprite('boat', 90, 36, 45, 30, draw)
+    # The fire basket at the bow, measured from where the boat floats.
+    fx, fy = BOAT[0] + 38, BOAT[1] - 22
+    lights.append(['fire', fx, fy])
+    windows.append([fx - 3, fy - 5, 8, 8])
 
     def bird(cv):
         cv.ell(1, 4, 9, 8, '#241c30', O)
@@ -929,11 +945,12 @@ def hidden_lantern(key, x, y):
 
     sprite('hidden-lantern', 24, 34, 12, 33, draw)
     place('hidden-lantern', x, y)
+    lights.append(['hidden', x, y - 14])
     soft(x + 3, y, 14, 5, 90)
     spot(key, 'Check', x, y + 8, 22, (x - 12, y - 33, 24, 34))
 
 
-def lantern_string(name, a, b, sag, base):
+def lantern_string(name, a, b, sag, base, game):
     xs, ys = [a[0], b[0]], [a[1], b[1]]
     ox, oy = min(xs) - 5, min(ys) - 2
     w, h = max(xs) - ox + 10, max(ys) - oy + sag + 14
@@ -946,7 +963,7 @@ def lantern_string(name, a, b, sag, base):
             x, y = pts[i]
             cv.ell(x - 3, y + 1, 7, 8, '#f06038' if i % 2 else '#ffb040', O)
             cv.rect(x - 1, y + 3, 2, 3, '#ffe8a0')
-            strings.append([x + ox, y + oy + 4])
+            strings.append([x + ox, y + oy + 4, game])
 
     sprite(name, w, h, 0, 0, draw)
     place(name, ox, oy, base=base)
@@ -1045,11 +1062,11 @@ def build_town():
                  (122, 184), (282, 170), (250, 402), (132, 400), (222, 540), (400, 556), (326, 678), (668, 562),
                  (956, 668), (726, 448), (868, 448), (986, 352)]:
         lamp(x, y)
-    lantern_string('string-w', (434, 96), (494, 116), 12, 190)
-    lantern_string('string-e', (658, 116), (718, 96), 12, 190)
-    lantern_string('string-s', (536, 292), (616, 292), 9, 318)
-    lantern_string('string-roof-w', (880, 92), (968, 92), 8, 118)
-    lantern_string('string-roof-e', (984, 92), (1072, 92), 8, 118)
+    lantern_string('string-w', (434, 96), (494, 116), 12, 190, 'merge')
+    lantern_string('string-e', (658, 116), (718, 96), 12, 190, 'merge')
+    lantern_string('string-s', (536, 292), (616, 292), 9, 318, 'merge')
+    lantern_string('string-roof-w', (880, 92), (968, 92), 8, 118, 'spark')
+    lantern_string('string-roof-e', (984, 92), (1072, 92), 8, 118, 'spark')
 
     for x, y in [(440, 296), (722, 296), (868, 250), (880, 252)]:
         barrel(x, y)
@@ -1354,6 +1371,9 @@ def merge_lanterns():
             cv.box(r - cap // 2, d - high - 1, cap + 1 - cap % 2, high + 1, '#4a2430', O)
 
         sprite(f'merge{i}', 2 * r + 1, 2 * r + 1, r, r, draw)
+        if i == len(sizes) - 1:
+            # The same lantern, smaller, for the town's sky once it has flown.
+            sprite('skylantern', 31, 31, 15, 15, lambda cv: draw(cv, r=15))
 
 
 # ====================================================================== write
@@ -1393,7 +1413,7 @@ people()
 game_pictures()
 stamps()
 data = dict(w=W, h=H, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
-            props=props, lamps=lamps, panes=panes, strings=strings, folk=folk, people=PEOPLE,
+            props=props, lights=lights, windows=windows, glowing=glowing, strings=strings, folk=folk, people=PEOPLE,
             plates=PLATES, places=PLACES, chimes=chimes)
 DATA.parent.mkdir(parents=True, exist_ok=True)
 DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

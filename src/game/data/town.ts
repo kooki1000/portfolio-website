@@ -11,6 +11,14 @@ export interface Town extends Ground {
   sprites: Record<string, [number, number, number, number, number, number]>;
   /** Standing objects: [frame, x, y, depth]. */
   props: [string, number, number, number][];
+  /** What lights the town after dark: [kind of light, x, y]. */
+  lights: [string, number, number][];
+  /** Glass and doorways that stay bright after dark: [x, y, width, height]. */
+  windows: [number, number, number, number][];
+  /** Whole things that stay bright after dark: [frame, x, y]. */
+  glowing: [string, number, number][];
+  /** Hanging lanterns: [x, y, the mini-game whose stamp lights them]. */
+  strings: [number, number, string][];
   /** The four wind chimes: [x, y, depth]. */
   chimes: [number, number, number][];
   /** Townsfolk: [look, x, y, facing, key]. Facing: 0 down, 1 up, 2 left, 3 right. */
