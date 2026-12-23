@@ -230,6 +230,19 @@ function start() {
     prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
   }
 
+  /**
+   * Every game wins its stamp here. The stamp lights that game's lanterns and brings evening closer.
+   * Returns false if the visitor had it already.
+   */
+  function award(key: string) {
+    if (stamps.has(key)) return false;
+    stamps.add(key);
+    day.pass(DAY.stamp);
+    hud.stamps(stamps);
+    keep();
+    return true;
+  }
+
   const panel = createMergePanel(root);
   const merge = new MergeScene({
     away: () => narrow.matches,
@@ -242,13 +255,7 @@ function start() {
       panel.change(score, best.merge ?? 0, next);
     },
     flew() {
-      if (stamps.has('merge')) return;
-      stamps.add('merge');
-      // A stamp brings evening closer.
-      day.pass(DAY.stamp);
-      hud.stamps(stamps);
-      panel.stamp();
-      keep();
+      if (award('merge')) panel.stamp();
     },
     over: (score) => panel.over(score, best.merge ?? 0),
   });
