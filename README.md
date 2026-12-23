@@ -40,6 +40,7 @@ python3 -B tools/art/rooms.py   # the building interiors, after build.py
 | `npm run e2e`           | Browser tests, in Chromium                                              |
 | `npm run e2e:browsers`  | The same tests in Firefox and WebKit, Safari's engine                   |
 | `npm run build:preview` | A copy of the game page to share privately, in `dist-preview/`          |
+| `npm run build:stall`   | A page for trying the dumpling stall, in `dist-stall/`                  |
 
 The first time on a new machine, run `npx playwright install chromium firefox webkit` before the
 browser tests. On Linux without a screen, put `xvfb-run -a` in front of `npm run e2e:browsers`, or
@@ -61,3 +62,4 @@ Remove each override once an `svgo` release depends on a fixed version.
 - [Design guide](docs/design-guide.md)
 - [Lantern Town, the game's setting](docs/town.md)
 - [Lantern Town's building interiors](docs/interiors.md)
+- [The dumpling stall](docs/stall.md)
