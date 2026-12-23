@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import town from '../src/game/data/town.json' with { type: 'json' };
+import { readSave, writeSave } from '../src/game/logic/save.ts';
+import { scriptFor, type Words } from '../src/game/logic/script.ts';
+import { nearest, type Spot } from '../src/game/logic/spots.ts';
+import { Talk } from '../src/game/logic/talk.ts';
+
+test('types a line two characters at a time, then moves on', () => {
+  const talk = new Talk(['Hello there', 'Bye']);
+  assert.equal(talk.shown, 'He');
+  talk.tick(28);
+  assert.equal(talk.shown, 'Hell');
+  assert.ok(talk.advance(), 'the first press finishes the line');
+  assert.equal(talk.shown, 'Hello there');
+  assert.ok(talk.advance());
+  assert.equal(talk.line, 'Bye');
+  talk.tick(1000);
+  assert.ok(!talk.advance(), 'the last press ends the talk');
+});
+
+test('shows text at once when motion is reduced', () => {
+  assert.equal(new Talk(['Hello there'], { instant: true }).shown, 'Hello there');
+});
+
+test('stays open while a choice is waiting', () => {
+  const talk = new Talk(['Which?'], { asks: true, instant: true });
+  assert.ok(talk.choosing);
+  assert.ok(talk.advance());
+});
+
+test('has something to say for every person and thing', () => {
+  const lines = new Proxy({} as Words['lines'], { get: (_, key) => [String(key)] });
+  const words: Words = {
+    lines,
+    dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
+  };
+  for (const { key } of town.spots) assert.ok(scriptFor(key, words).lines.length, key);
+  assert.equal(scriptFor('fried', words).choices?.length, 2);
+  assert.deepEqual(scriptFor('lanternA', words).lines, ['lantern']);
+});
+
+test('picks the closest thing in reach', () => {
+  const spots = town.spots as unknown as Spot[];
+  const [first] = spots;
+  assert.equal(nearest(spots, first.x, first.y)?.key, first.key);
+  assert.equal(nearest(spots, town.start[0], town.start[1]), undefined);
+});
+
+test('keeps a visit between pages, and ignores anything it cannot read', () => {
+  const saved = { x: 100, y: 200, stamps: ['merge'] };
+  assert.deepEqual(readSave(writeSave(saved)), saved);
+  for (const text of [
+    null,
+    '',
+    'nonsense',
+    '{}',
+    '{"version":9,"x":1,"y":1,"stamps":[]}',
+    'null',
+  ]) {
+    assert.equal(readSave(text), null, String(text));
+  }
+  assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[2]}'), null);
+});

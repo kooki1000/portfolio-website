@@ -79,6 +79,14 @@ export class Walker {
     this.path = this.route({ x: this.x, y: this.y }, { x, y });
   }
 
+  /** Stop, and turn to look at a point. */
+  lookAt(x: number, y: number) {
+    this.path = [];
+    this.moving = false;
+    // From the face, not the feet.
+    this.facing = facingTowards(x - this.x, y - (this.y - 10));
+  }
+
   /** Go straight to a place, as the map does. */
   jump(x: number, y: number, facing: Facing) {
     this.x = x;
