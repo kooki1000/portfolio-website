@@ -57,8 +57,12 @@ export class Day {
     return this.level >= 0.5;
   }
 
-  /** The temple bell turns day into night and night into day. */
+  /**
+   * The temple bell turns day into night and night into day. Where the clock would show the same
+   * by itself, the town goes back to following it.
+   */
   ring() {
-    this.mode = this.dark ? 'day' : 'night';
+    const night = !this.dark;
+    this.mode = night === this.clock >= DAY.end / 2 ? 'auto' : night ? 'night' : 'day';
   }
 }

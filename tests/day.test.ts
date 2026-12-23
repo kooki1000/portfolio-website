@@ -39,7 +39,18 @@ test('lets the temple bell turn day into night and back', () => {
   assert.equal(day.mode, 'night');
   day.follow(10);
   day.ring();
+  // The clock says afternoon anyway, so night can still fall by itself.
+  assert.equal(day.mode, 'auto');
+  day.follow(10);
+  assert.equal(day.part, 'afternoon');
+  // Ringing back and forth after dark ends on the clock too.
+  day.pass(DAY.end);
+  day.follow(10);
+  day.ring();
   assert.equal(day.mode, 'day');
+  day.follow(10);
+  day.ring();
+  assert.equal(day.mode, 'auto');
 });
 
 test('can be held at day or night while the clock runs on', () => {
