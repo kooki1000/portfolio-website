@@ -94,4 +94,4 @@ The repository is private. The owner works on a Mac, so `.gitignore` covers macO
 ## Still open
 
 - The domain name, to be chosen once the site is finished.
-- What the visitor does in the game.
+- How the game shows technical skill. The town and its mini-games are described in [town.md](town.md).

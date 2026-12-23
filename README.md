@@ -35,3 +35,4 @@ fixed version.
 
 - [Tech stack and structure](docs/tech-stack.md)
 - [Design guide](docs/design-guide.md)
+- [Lantern Town, the game's setting](docs/town.md)

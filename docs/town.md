@@ -1,0 +1,168 @@
+# Lantern Town
+
+Lantern Town is where the game page takes place: a small festival town that visitors walk around, seen from above like a 16-bit RPG. Its windows, type and colours follow the [design guide](design-guide.md).
+
+The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
+
+Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [mini-games](#mini-games), [people](#people), [secrets](#secrets), [open questions](#still-open).
+
+## The plan
+
+- **Easy to grasp, playable for a while.** It is not an action game and needs no special controls. It is made for a laptop; the information page covers phones.
+- **One town, no mode menu.** Visitors walk wherever they like from the start.
+- **A light story.** You arrive on the afternoon of the lantern festival, and the goal is to get the town ready.
+- **Stamps.** Each finished game gives one, lights part of the town and brings evening closer. A small hint points to the next stop, and nothing is locked.
+- **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The full festival only happens once the stamps are collected, and the town stays open afterwards.
+- **Day or night.** The visitor can switch between them.
+
+Not in the mock-up yet: the goal being stated, parts of town lighting up for each stamp, the next-stop hint and the full festival.
+
+## Layout
+
+![The whole town from above by day, with numbered places](images/town/layout.png)
+
+| # | Place | What is there |
+| --- | --- | --- |
+| 1 | Temple and courtyard | The temple with its open door and lantern strings, and the monk's lantern table. **Lantern Merge** |
+| 2 | Hilltop | A raised lawn up a flight of stairs, with a golden tree and a rack of wishes. **Wish Lanterns** |
+| 3 | Rooftops | A deck over three roofs, with firework tubes. **One-Spark Fireworks** |
+| 4 | Pond | Koi, reeds and a fisher on the bank. **Greedy Koi** |
+| 5 | Inn | Full for the festival |
+| 6 | Item shop | Sells paper lanterns |
+| 7 | Dumpling stalls | Two shopkeepers who never agree |
+| 8 | Teahouse | Smells of roasted tea |
+| 9 | Wind chimes | Four chimes, one for each Mandarin tone |
+| 10 | Cat bridge | A plain wooden bridge with four cats on it |
+| 11 | Main bridge | The red bridge. The visitor starts just north of it |
+| 12 | Jetty and boat | A cormorant fishing boat with its fire basket |
+| 13 | Farm | A farmhouse, vegetable plots and haystacks |
+
+- One main street runs east to west, with the river below it and two bridges across.
+- North of the street are the hilltop (west), temple (centre) and rooftops (east).
+- South of the river are the farm (west) and the pond (east).
+- The town is 1152 × 736 art px, about two and a half screens each way. Walking straight across takes about 11 seconds.
+
+The same view at night:
+
+![The whole town from above at night, lit by lanterns and windows](images/town/layout-night.png)
+
+## Day and night
+
+| Afternoon | Evening | Night |
+| --- | --- | --- |
+| ![The temple courtyard in the afternoon](images/town/time-afternoon.png) | ![The temple courtyard in the evening](images/town/time-evening.png) | ![The temple courtyard at night](images/town/time-night.png) |
+
+The light changes gradually, and the title shows which part of the day it is.
+
+| Time | When (mock-up) | How it looks |
+| --- | --- | --- |
+| Afternoon | From the start | Daylight that slowly warms |
+| Evening | From 27 seconds | Peach to violet light, lamps and windows glowing |
+| Night | From 68 seconds, darkest at 90 | Blue air, pools of lantern light, bright windows, fireflies |
+
+- Each stamp moves the clock on by 45 seconds, so two games bring night.
+- The day runs once and stays at night. It does not loop back to morning.
+- The **Time** command, or the N key, cycles between auto, day and night.
+
+These timings are first values and easy to change.
+
+## Places
+
+All shown at night.
+
+### Hilltop
+
+![The hilltop at night, with the wish rack and golden tree](images/town/hilltop.png)
+
+### Rooftops
+
+![The rooftop deck at night, with lantern strings and firework tubes](images/town/rooftops.png)
+
+### Pond
+
+![The pond at night, with koi and a star shining in the water](images/town/pond.png)
+
+### West side: teahouse, chimes and cat bridge
+
+![The teahouse, wind chimes and cat bridge at night](images/town/west.png)
+
+### Market street and river
+
+![The dumpling stalls, jetty and cormorant boat at night](images/town/market.png)
+
+### South bank
+
+![The farmhouse and fields at night](images/town/south.png)
+
+## Screen and controls
+
+The screen shows 480 × 300 art px at ×3. The town's name, the time and four stamp slots sit top left, commands top right, a small map bottom right and dialogue along the bottom. Two companions follow the visitor.
+
+![The arrival screen with the first line of dialogue](images/town/screen-arrival.png)
+
+| Action | Keys and mouse |
+| --- | --- |
+| Walk | Arrow keys, WASD, or click where to go |
+| Run | Shift |
+| Talk, check, play | Enter, Space, E, or click |
+| Map | M |
+| Time of day | N |
+| Close | Escape |
+
+The map jumps straight to any of the four games.
+
+![The town map with a pin on each game](images/town/screen-map.png)
+
+## Mini-games
+
+Each is meant to use only the mouse, with no timer and a score to beat.
+
+| Game | Where | Host | How you play |
+| --- | --- | --- | --- |
+| Lantern Merge | Temple courtyard | Monk | Drop paper lanterns. Two alike join into a bigger, brighter one. Don't let the pile overflow. |
+| One-Spark Fireworks | Rooftops | Firework maker | You get one click. Each burst sets off its neighbours. |
+| Greedy Koi | Pond | Fisher | Keep fishing to fill your bucket, or bank it before a grumpy turtle tips it over. |
+| Wish Lanterns | Hilltop | Girl | Pull back and let go to float a lantern on the wind and catch wish tags. |
+
+In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
+
+![The preview card for Lantern Merge](images/town/screen-game.png)
+
+## People
+
+Besides the four game hosts:
+
+| Who | Where | What they do |
+| --- | --- | --- |
+| Elder | Beside the courtyard | Hints at the two hidden lanterns |
+| Child | By the wind chimes | Hints at the chimes |
+| Guard | East end of the main street | Hints at the cats |
+| Scholar | South bank path | Hints at the pond |
+| Auntie and Uncle | Dumpling stalls | Argue steamed against fried, and ask you to pick |
+
+The temple door, inn, item shop, teahouse, signpost, well and a napping cat also answer with a line.
+
+## Secrets
+
+Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only after the first.
+
+| Secret | How to find it | What happens |
+| --- | --- | --- |
+| Cormorant boat | Check it from the jetty | A bird dives and surfaces with a golden fish that floats up as a lantern |
+| Two hidden lanterns | One behind the golden tree on the hilltop, one in the south-east grove | With both found, a warm ray of light sweeps across town |
+| Cats on the bridge | Look at them | They are playing a hand of bridge |
+| Lonely whale | Stand still by the pond for five seconds | A whale's shadow glides under the water |
+| Wind chimes | Ring the third tone, mǎ | A horse (马) trots past |
+| Dumpling argument | Pick a side | They argue twice as hard, and both slip you a free dumpling |
+| Blinking star | Click the star in the pond three times | A tiny rocket crosses the water |
+
+## Still open
+
+- Which mini-game is built first.
+- How many stamps bring the full festival, and what it looks like.
+- How the visitor switches day and night in the finished game: a command, or something in town such as ringing the temple bell.
+- Whether cormorant fishing replaces Greedy Koi.
+- What the inside of the temple hall holds, if it is built.
+- What visitors should remember about the owner.
+
+The mock-up and the scripts that draw it are not in this repository. They are in the project's shared files, in `design-samples/5-lantern-town/`.

@@ -190,7 +190,7 @@ Motion is small and regular, and the writing is short and warm.
 
 In the game:
 
-- Write in the present tense, to the visitor: "You arrive in Lantern Town just as the lamps come on."
+- Write in the present tense, to the visitor: "You arrive in Lantern Town on the afternoon of the lantern festival."
 - Give speakers a name and quotes: Farmer: "Evening!"
 - Keep commands to one or two words: Talk, Check, Give snack.
 
@@ -293,6 +293,6 @@ The information page art is in `src/assets/art/`. The scripts that draw the art 
 
 ## Still open
 
-- What the visitor does in the game, and how it shows technical and business skills.
+- How the game shows technical and business skills. Its town, story and mini-games are described in [town.md](town.md).
 - Whether the walking characters on the information page are fun or distracting, and how opaque the layer behind the text should be.
 - Which font Chinese text will use.
