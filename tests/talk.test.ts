@@ -48,7 +48,7 @@ test('picks the closest thing in reach', () => {
 });
 
 test('keeps a visit between pages, and ignores anything it cannot read', () => {
-  const saved = { x: 100, y: 200, stamps: ['merge'] };
+  const saved = { x: 100, y: 200, stamps: ['merge'], best: { merge: 42 } };
   assert.deepEqual(readSave(writeSave(saved)), saved);
   for (const text of [
     null,
@@ -61,4 +61,7 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
     assert.equal(readSave(text), null, String(text));
   }
   assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[2]}'), null);
+  assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"best":{"merge":"9"}}'), null);
+  // A visit from before there were games.
+  assert.deepEqual(readSave('{"version":1,"x":1,"y":1,"stamps":[]}')?.best, {});
 });

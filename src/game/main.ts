@@ -82,12 +82,13 @@ function start() {
   // A returning visitor carries on where they were.
   const visit = loadVisit();
   const stamps = new Set(visit?.stamps);
+  const best: Record<string, number> = { ...visit?.best };
   if (visit && !hits(TOWN, visit.x, visit.y)) walker.jump(visit.x, visit.y, 0);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
   // language during it sees it again.
   let welcomed = !!visit;
   const keep = () => {
-    if (welcomed) keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps] });
+    if (welcomed) keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps], best });
   };
   addEventListener('pagehide', keep);
 
