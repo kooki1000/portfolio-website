@@ -55,10 +55,12 @@ parts:
   afternoon: Afternoon
   evening: Evening
   night: Night
+settings: Settings
 time:
-  auto: 'Time: auto'
-  day: 'Time: day'
-  night: 'Time: night'
+  label: Time of day
+  auto: Auto
+  day: Day
+  night: Night
 news:
   evening: The sun is setting.
   night: Night falls. The town’s lamps come on.

@@ -1,0 +1,127 @@
+---
+/* The settings, opened from the menu: the time of day, the language and starting over. */
+import type { CollectionEntry } from 'astro:content';
+import { MODES } from '../../game/logic/day.ts';
+import { GAME_PATHS, type Lang } from '../../lib/sections';
+import LanguageToggle from '../LanguageToggle.astro';
+
+interface Props {
+  lang: Lang;
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { lang, words } = Astro.props;
+---
+
+<dialog class="window" data-settings aria-labelledby="settings-title">
+  <h2 id="settings-title">{words.settings}</h2>
+  <div class="row town" role="group" aria-labelledby="setting-time">
+    <span class="label" id="setting-time">
+      {words.time.label}
+    </span>
+    <div class="choices">
+      {MODES.map((mode) => (
+        <button class="cmd" type="button" data-mode={mode} aria-pressed="false">
+          {words.time[mode]}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="row">
+    <span class="label" aria-hidden="true">
+      {words.language}
+    </span>
+    <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
+  </div>
+  {/* Sound goes here, as a row of choices like the time's. */}
+  <div class="foot">
+    <button class="cmd quiet town" type="button" data-start-over>
+      {words.startOver}
+    </button>
+    <button class="cmd" type="button" data-close>
+      {words.close}
+    </button>
+  </div>
+</dialog>
+
+<style>
+  /* It drops from the menu, in the same corner, and leaves the town in sight. */
+  dialog {
+    position: fixed;
+    inset: 24px 24px auto auto;
+    margin: 0;
+    padding: 14px 22px;
+    /* Wide enough to hide the menu behind it, during a game too. */
+    min-width: 240px;
+    max-width: calc(100% - 48px);
+    max-height: calc(100% - 48px);
+    color: #fff;
+    font-size: 24px;
+  }
+
+  dialog::backdrop {
+    background: transparent;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  .row {
+    margin-top: 8px;
+  }
+
+  .label {
+    display: block;
+    font-size: 19px;
+    color: var(--soft);
+  }
+
+  .choices {
+    display: flex;
+    gap: 14px;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: 14px;
+  }
+
+  /* The language links are styled by their own component. */
+  .cmd,
+  dialog :global(.language .cmd) {
+    padding: 0;
+    font: inherit;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .cmd[aria-pressed='true']::before {
+    visibility: visible;
+  }
+
+  .cmd:hover,
+  dialog :global(.language .cmd:hover) {
+    color: var(--accent);
+  }
+
+  .quiet {
+    color: var(--soft);
+  }
+
+  /* A game has no use for the time of day, and starting over would pull it from under the player. */
+  :global(.game[data-playing]) .town {
+    display: none;
+  }
+
+  :global(.game[data-playing]) .foot {
+    justify-content: flex-end;
+  }
+</style>

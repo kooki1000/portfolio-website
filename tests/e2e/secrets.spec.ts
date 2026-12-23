@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, walkTo } from './visit.ts';
+import { arrive, openSettings, walkTo } from './visit.ts';
 
 const count = (page: Page) => page.locator('[data-secrets]');
 const said = (page: Page) => page.locator('[data-said]');
@@ -68,7 +68,7 @@ test('counts the seven secrets as they are found, and keeps them', async ({ page
 
   await page.reload();
   await expect(count(page)).toHaveText('7 of 7 secrets found');
-  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: 'Start over' }).click();
   await page.getByRole('button', { name: 'Start over' }).click();
   await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');

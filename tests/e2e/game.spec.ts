@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './visit.ts';
 
 /** Errors the page reports while a test runs. */
 function errorsOf(page: Page) {
@@ -59,6 +60,7 @@ for (const path of ['/game/', '/ja/game/']) {
 
 test('links to the other language and to the information page', async ({ page }) => {
   await page.goto('/game/');
+  await openSettings(page);
   await page.getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL(/\/ja\/game\/$/);
   await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');

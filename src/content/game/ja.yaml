@@ -54,10 +54,12 @@ parts:
   afternoon: 昼下がり
   evening: 夕方
   night: 夜
+settings: 設定
 time:
-  auto: 時間帯：自動
-  day: 時間帯：昼
-  night: 時間帯：夜
+  label: 時間帯
+  auto: 自動
+  day: 昼
+  night: 夜
 news:
   evening: 日が傾いてきました。
   night: 夜になりました。町に灯りがともります。
