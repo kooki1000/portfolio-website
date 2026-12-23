@@ -72,6 +72,27 @@ bell:
     - The bell rings. Night falls at once.
 hint: 'Next stamp: {place}'
 
+# The lantern festival, which comes with all four stamps.
+festival:
+  captions:
+    begin: All four stamps! The lantern festival begins.
+    wish: Up on the hill, every wish takes flight at once.
+    merge: Your big lantern leads the way up from the temple.
+    spark: Over the roofs, the firework maker lets every shell go.
+    koi: Lanterns drift on the pond, and the koi leap.
+    finale: The whole town is out, and every street is bright.
+  skip: Skip
+  title: The lantern festival
+  thanks: Thanks to you, the town is ready. Enjoy the night.
+  noSecrets: Seven secrets are still hiding in town.
+  stay: Stay for the festival
+  again: Watch the festival
+  afterwards:
+    elder: 'Elder: “I have seen many festivals, but few as bright as this one.”'
+    child: 'Child: “Did you see? The sky was full of lanterns!”'
+    guard: 'Guard: “Even the cats looked up from their cards.”'
+    scholar: 'Scholar: “Tonight there are more lights in the pond than stars.”'
+
 # The seven secrets: the count, shown after the first, and what is said as they go off.
 secrets:
   count: '{got} of 7 secrets found'
@@ -219,7 +240,7 @@ rooms:
       - One of the Great Lantern’s four faces is glowing.
       - Two of the Great Lantern’s four faces are glowing.
       - Three faces are glowing. Just one game to go.
-      - All four faces glow, and the Great Lantern rises. The festival can begin.
+      - All four faces glow, and the Great Lantern floats.
     lines:
       offering:
         - You drop in a coin and wish the town a fine night.

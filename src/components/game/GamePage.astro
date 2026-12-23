@@ -4,6 +4,7 @@ import { TOWN } from '../../game/data/town.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GAME_PATHS, LANG_PATHS, type Lang } from '../../lib/sections';
 import LanguageToggle from '../LanguageToggle.astro';
+import Festival from './Festival.astro';
 import KoiGame from './KoiGame.astro';
 import MergeGame from './MergeGame.astro';
 import SettingsMenu from './SettingsMenu.astro';
@@ -41,6 +42,8 @@ const script = JSON.stringify({
   hint: words.hint,
   places: words.places,
   secrets: words.secrets,
+  festival: words.festival.captions,
+  afterwards: words.festival.afterwards,
 }).replaceAll('<', '\\u003c');
 ---
 
@@ -68,6 +71,9 @@ const script = JSON.stringify({
         ))}
       </div>
       <p class="found" data-secrets data-label={words.secrets.count} role="status" hidden></p>
+      <button class="cmd replay" type="button" data-replay hidden>
+        {words.festival.again}
+      </button>
     </div>
     {/* Indoors, the room's name and the way out take the place of the town's. */}
     <div class="window indoors" data-indoors hidden>
@@ -108,6 +114,7 @@ const script = JSON.stringify({
     <TownTalk words={words} />
     <TownMap words={words} />
     <SettingsMenu lang={lang} words={words} />
+    <Festival lang={lang} words={words} />
     <MergeGame words={words} />
     <SparkGame words={words} />
     <KoiGame words={words} />
@@ -266,6 +273,38 @@ const script = JSON.stringify({
     }
   }
 
+  /* The festival's show has the screen too, but for the way to the information page. */
+  .game[data-festival]
+    :is(.plates, .minimap, .place, [data-open-map], [data-open-settings], .news) {
+    display: none;
+  }
+
+  /* With the last stamp in, the way back to town stands out. */
+  .game[data-due] .commands .leave {
+    color: var(--accent);
+  }
+
+  .game[data-due] .leave::before {
+    visibility: visible;
+  }
+
+  .replay {
+    min-height: 36px;
+    margin-top: 6px;
+    padding: 0;
+    font: inherit;
+    font-size: 20px;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .replay:hover {
+    color: var(--accent);
+  }
+
   .part,
   .found {
     margin: 4px 0 0;
@@ -340,8 +379,13 @@ const script = JSON.stringify({
       column-gap: 14px;
     }
     .place h1,
-    .place .slots {
+    .place .slots,
+    .place .replay {
       grid-column: 1 / -1;
+    }
+    .place .replay {
+      justify-self: start;
+      margin-top: 2px;
     }
     .place .part,
     .place .found {

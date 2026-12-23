@@ -1,0 +1,184 @@
+---
+/* The lantern festival: the line along the bottom while its show runs and the card at its end. */
+import type { CollectionEntry } from 'astro:content';
+import { TOWN } from '../../game/data/town.ts';
+import { LANG_PATHS, type Lang } from '../../lib/sections';
+
+interface Props {
+  lang: Lang;
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { lang, words } = Astro.props;
+const { festival } = words;
+---
+
+<div class="window bar" data-festival-bar hidden>
+  <p data-caption role="status"></p>
+  <button class="cmd" type="button" data-skip>
+    {festival.skip}
+  </button>
+</div>
+
+<dialog class="window" data-festival-card aria-labelledby="festival-title">
+  <h2 id="festival-title">{festival.title}</h2>
+  <p>{festival.thanks}</p>
+  <ul>
+    {TOWN.places.map(([game]) => (
+      <li>
+        <span class="stamp" data-stamp={game} aria-hidden="true" />
+        {words.games[game as keyof typeof words.games]}
+      </li>
+    ))}
+  </ul>
+  <p class="found" data-found data-some={words.secrets.count} data-none={festival.noSecrets}></p>
+  <div class="foot">
+    <a class="cmd" href={LANG_PATHS[lang]}>
+      {words.about}
+    </a>
+    <button class="cmd" type="button" data-stay autofocus>
+      {festival.stay}
+    </button>
+  </div>
+</dialog>
+
+<style>
+  .bar {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    width: min(1040px, 100% - 48px);
+    min-height: 96px;
+    padding: 14px 30px;
+    font-size: 28px;
+    transform: translateX(-50%);
+  }
+
+  .bar p {
+    flex: 1;
+    margin: 0;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  dialog {
+    width: min(760px, 100% - 48px);
+    max-height: calc(100% - 32px);
+    padding: 22px 36px;
+    font-size: 24px;
+    color: #fff;
+    text-align: center;
+  }
+
+  dialog::backdrop {
+    background: rgba(16, 8, 40, 0.35);
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    line-height: 1.2;
+    color: var(--accent);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 18px 0 14px;
+    padding: 0;
+    list-style: none;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stamp {
+    width: 64px;
+    height: 64px;
+    background: var(--stamps) 0 0 / 256px 64px;
+    image-rendering: pixelated;
+  }
+
+  .stamp[data-stamp='spark'] {
+    background-position-x: -64px;
+  }
+
+  .stamp[data-stamp='koi'] {
+    background-position-x: -128px;
+  }
+
+  .stamp[data-stamp='wish'] {
+    background-position-x: -192px;
+  }
+
+  .found {
+    color: var(--soft);
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    margin-top: 14px;
+    font-size: 28px;
+  }
+
+  .cmd {
+    padding: 0;
+    font: inherit;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .cmd:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 899px), (max-height: 599px) {
+    .bar {
+      gap: 18px;
+      min-height: 72px;
+      padding: 10px 20px;
+      font-size: 21px;
+    }
+
+    dialog {
+      padding: 14px 24px;
+      font-size: 20px;
+    }
+
+    h2 {
+      font-size: 28px;
+    }
+
+    ul {
+      margin: 10px 0 8px;
+      font-size: 16px;
+    }
+
+    .foot {
+      margin-top: 8px;
+      font-size: 22px;
+    }
+  }
+</style>

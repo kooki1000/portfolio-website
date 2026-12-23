@@ -33,11 +33,11 @@ async function goIn(page: Page, door: string) {
 }
 
 /** Open the town with a visit already kept. */
-async function returnWith(page: Page, stamps: string[]) {
+async function returnWith(page: Page, stamps: string[], more: Record<string, unknown> = {}) {
   const [x, y] = town.start;
   await page.addInitScript(
     (save) => localStorage.setItem('lantern-town', save),
-    JSON.stringify({ version: 1, x, y, stamps }),
+    JSON.stringify({ version: 1, x, y, stamps, ...more }),
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/game/');
@@ -155,12 +155,13 @@ test('lights a face of the Great Lantern for each stamp', async ({ page }) => {
 });
 
 test('raises the Great Lantern once all four stamps are won', async ({ page }) => {
-  await returnWith(page, ['merge', 'spark', 'koi', 'wish']);
+  // The festival has been had, so that it does not begin on the way to the door.
+  await returnWith(page, ['merge', 'spark', 'koi', 'wish'], { festival: true });
   await goIn(page, 'temple');
   const lantern = thing('temple', 'lantern');
   await walkTo(page, lantern.x, lantern.y);
   await page.keyboard.press('Enter');
-  await expect(said(page)).toContainText('the Great Lantern rises');
+  await expect(said(page)).toContainText('the Great Lantern floats');
 });
 
 test('brings a visitor who left indoors back to that door', async ({ page }) => {

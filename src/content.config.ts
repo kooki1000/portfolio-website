@@ -198,6 +198,25 @@ const game = defineCollection({
     ring: text,
     bell: z.strictObject({ day: lines, night: lines }),
     hint: text,
+    festival: z.strictObject({
+      /* The line said at each part of the show. */
+      captions: z.strictObject({
+        begin: text,
+        wish: text,
+        merge: text,
+        spark: text,
+        koi: text,
+        finale: text,
+      }),
+      skip: text,
+      title: text,
+      thanks: text,
+      noSecrets: text,
+      stay: text,
+      again: text,
+      /* What some townsfolk say once it has come. */
+      afterwards: z.strictObject({ elder: text, child: text, guard: text, scholar: text }),
+    }),
     secrets: z.strictObject({ count: text, whale: text, horse: text, ray: text, rocket: text }),
     arrival: lines,
     /* Every person and thing needs its lines, so a missing one fails the build. */

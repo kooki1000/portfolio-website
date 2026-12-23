@@ -5,6 +5,8 @@ export interface Words {
   notNow: string;
   /** What is said of the secrets, and how many are found. */
   secrets: { count: string; whale: string; horse: string; ray: string; rocket: string };
+  /** What some townsfolk say first, once the festival has come. */
+  afterwards?: Partial<Record<string, string>>;
   /** Ring the temple bell, and what it brings: by the time it is rung to. */
   ring: string;
   bell: { day: readonly string[]; night: readonly string[] };
@@ -40,7 +42,12 @@ export interface Script {
 }
 
 /** The two dumpling sellers answer as one, and a game's keeper offers to play. */
-export function scriptFor(key: string, words: Words, stamps = new Set<string>()): Script {
+export function scriptFor(
+  key: string,
+  words: Words,
+  stamps = new Set<string>(),
+  festive = false,
+): Script {
   // A keeper says something else once their stamp is won, under the key with "Won" after it.
   if (isBuilt(key)) {
     return {
@@ -64,5 +71,6 @@ export function scriptFor(key: string, words: Words, stamps = new Set<string>())
   // The two hidden lanterns look alike.
   const lines = words.lines[key.startsWith('lantern') ? 'lantern' : key];
   if (!lines) throw new Error(`Nothing to say for ${key}`);
-  return { lines };
+  const news = festive ? words.afterwards?.[key] : undefined;
+  return { lines: news ? [news, ...lines] : lines };
 }
