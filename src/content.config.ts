@@ -110,6 +110,14 @@ const game = defineCollection({
       short: text,
       earned: text,
     }),
+    wish: z.strictObject({
+      how: text,
+      tags: text,
+      lanterns: text,
+      over: text,
+      all: text,
+      goal: text,
+    }),
     startOver: text,
     startAsk: text,
     keepGoing: text,
@@ -147,6 +155,7 @@ const game = defineCollection({
       sparkWon: lines,
       koi: lines,
       wish: lines,
+      wishWon: lines,
     }),
     dumplings: z.strictObject({
       ask: text,

@@ -5,11 +5,13 @@ import type { GameKey } from '../logic/script.ts';
 import { createMergeGame, type MergeTests } from './merge.ts';
 import { createSparkGame, type SparkTests } from './spark.ts';
 import type { GameHost, MiniGame } from './types.ts';
+import { createWishGame, type WishTests } from './wish.ts';
 
 /** What each game offers the browser tests. */
 export interface GameTests {
   merge: MergeTests;
   spark: SparkTests;
+  wish: WishTests;
 }
 
 export function createGames(root: HTMLElement, host: GameHost): Record<GameKey, MiniGame> {
@@ -18,5 +20,6 @@ export function createGames(root: HTMLElement, host: GameHost): Record<GameKey, 
   return {
     merge: createMergeGame(windows('merge'), host),
     spark: createSparkGame(windows('spark'), host),
+    wish: createWishGame(windows('wish'), host),
   };
 }
