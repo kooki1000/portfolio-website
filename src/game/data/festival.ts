@@ -1,8 +1,8 @@
 /* The lantern festival: how long its show lasts, where the view looks and where things are put.
    Positions are in art pixels. */
 
-/** A place to look at: the middle of the view. Null is wherever the visitor stands. */
-export type Stop = readonly [number, number] | null;
+/** A place to look at: the middle of the view. */
+export type Stop = readonly [number, number];
 
 export const FESTIVAL = {
   /** Seconds in town, with all four stamps, before the show begins. */
@@ -11,7 +11,7 @@ export const FESTIVAL = {
   glide: 1.1,
   /** The show, in order: the line said, where the view is and how long it stays. */
   show: [
-    { key: 'begin', at: null, seconds: 2.8 },
+    { key: 'begin', at: [576, 320], seconds: 2.8 },
     { key: 'wish', at: [220, 150], seconds: 3.2 },
     { key: 'merge', at: [576, 190], seconds: 3.2 },
     { key: 'spark', at: [930, 150], seconds: 3.2 },

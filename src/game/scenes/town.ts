@@ -238,10 +238,11 @@ export class TownScene extends Phaser.Scene {
     const y = along(look.y, height, TOWN.h);
     this.cameras.main.setScroll(x, y);
     const bob = this.hooks.calm() ? 0 : Math.round(Math.sin(time / 260) * 1.5);
+    const showing = this.hooks.festival().show !== null;
     for (const [game, top, marker] of this.markers) {
       const won = this.hooks.stamped(game);
       marker.setY(top + bob).setVisible(!won);
-      this.seals.get(game)!.setVisible(won);
+      this.seals.get(game)!.setVisible(won && !showing);
     }
     this.hooks.frame(x, y, milliseconds);
     // After the frame has moved the day on.

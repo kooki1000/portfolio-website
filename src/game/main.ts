@@ -127,7 +127,9 @@ function start() {
   let welcomed = !!visit;
   const keep = () => {
     if (!welcomed) return;
-    const { clock, mode: time } = day;
+    const { clock } = day;
+    // The show's night is not the visitor's choice, so it is not what is kept.
+    const time = festival.choice ?? day.mode;
     keepVisit({
       x: walker.x,
       y: walker.y,
@@ -278,17 +280,17 @@ function start() {
     prompt.hidden = true;
     hint.hide();
     // The festival is held at night, whatever the visitor had the clock at.
+    festival.start(day.mode);
     changeTime(() => {
       day.pass(DAY.end);
       day.mode = 'auto';
     });
-    festival.start();
     festivalPanel.begin();
   }
 
   function endFestival() {
-    festival.end();
-    keep();
+    const choice = festival.end();
+    changeTime(() => (day.mode = choice ?? day.mode));
     festivalPanel.replayable(true);
     festivalPanel.end(secrets.found.size);
   }

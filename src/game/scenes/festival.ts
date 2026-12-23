@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import {
   BRIDGE_LANTERNS,
+  FESTIVAL,
   GARLANDS,
   GUESTS,
   HIDDEN_WATER,
@@ -296,10 +297,11 @@ export class Festivities {
     BRIDGE_LANTERNS.forEach(([x, y], i) => hang(x, y - 4, i >> 1));
   }
 
-  /** The garlands come alight from west to east as the show begins. */
-  private garlands({ show }: Night, dark: number) {
+  /** The garlands come alight from west to east, once the view has reached the main street. */
+  private garlands({ show, calm }: Night, dark: number) {
     for (const { x, image, halo } of this.hung) {
-      const lit = show === null || show > 0.4 + (x / TOWN.w) * 1.8;
+      const across = Phaser.Math.Clamp((x - 320) / 520, 0, 1);
+      const lit = calm || show === null || show > FESTIVAL.glide + across * 1.2;
       image.setTexture(lit ? (image.getData('paper') as string) : 'fest-dim');
       halo.setVisible(lit && dark > 0.01).setAlpha(0.6 * dark);
     }

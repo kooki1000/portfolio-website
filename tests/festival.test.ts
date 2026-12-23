@@ -25,14 +25,17 @@ test('visits its parts in order and stays on the last', () => {
 });
 
 test('glides from place to place, or cuts for a visitor who wants less motion', () => {
+  const [street, hill] = FESTIVAL.show.map(({ at: [x, y] }) => ({ x, y }));
   const wish = startOf('wish');
-  const [x, y] = FESTIVAL.show[1].at!;
+  // It sets out from the visitor to the main street.
   assert.deepEqual(viewAt(0, visitor, false), visitor);
-  assert.deepEqual(viewAt(wish, visitor, false), visitor);
+  assert.deepEqual(viewAt(FESTIVAL.glide, visitor, false), street);
+  assert.deepEqual(viewAt(wish, visitor, false), street);
   const half = viewAt(wish + FESTIVAL.glide / 2, visitor, false);
-  assert.ok(half.x > visitor.x && half.x < x);
-  assert.deepEqual(viewAt(wish + FESTIVAL.glide, visitor, false), { x, y });
-  assert.deepEqual(viewAt(wish, visitor, true), { x, y });
+  assert.ok(half.x < street.x && half.x > hill.x);
+  assert.deepEqual(viewAt(wish + FESTIVAL.glide, visitor, false), hill);
+  assert.deepEqual(viewAt(0, visitor, true), street);
+  assert.deepEqual(viewAt(wish, visitor, true), hill);
 });
 
 test('begins once the town has been in view for a moment, and only once', () => {
@@ -42,7 +45,7 @@ test('begins once the town has been in view for a moment, and only once', () => 
   assert.ok(!festival.due(1, false));
   assert.ok(!festival.due(FESTIVAL.wait / 2, true));
   assert.ok(festival.due(FESTIVAL.wait, true));
-  festival.start();
+  festival.start('auto');
   assert.ok(festival.running && festival.on && !festival.seen);
   assert.ok(!festival.due(60, true), 'not while it runs');
   assert.ok(!festival.advance(SHOW_SECONDS - 1));
@@ -56,11 +59,13 @@ test('can be played again, and brings the view back to the visitor afterwards', 
   const festival = new Festival(true);
   assert.ok(festival.on);
   assert.deepEqual(festival.view(visitor, false), visitor);
-  festival.start();
+  festival.start('day');
   festival.advance(startOf('spark') + FESTIVAL.glide);
   const there = festival.view(visitor, false);
   assert.notDeepEqual(there, visitor);
-  festival.end();
+  assert.equal(festival.choice, 'day');
+  assert.equal(festival.end(), 'day', 'the choice of time is given back');
+  assert.equal(festival.choice, null);
   assert.deepEqual(festival.view(visitor, false), there);
   festival.advance(FESTIVAL.glide);
   assert.deepEqual(festival.view(visitor, false), visitor);

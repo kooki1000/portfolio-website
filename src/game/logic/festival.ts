@@ -1,6 +1,7 @@
 /* When the lantern festival begins, what part of its show is on and where the view looks. */
 import { FESTIVAL, type ShowKey } from '../data/festival.ts';
 import type { Point } from './collision.ts';
+import type { Mode } from './day.ts';
 
 /** How long the whole show takes, in seconds. */
 export const SHOW_SECONDS = FESTIVAL.show.reduce((sum, part) => sum + part.seconds, 0);
@@ -36,9 +37,11 @@ const between = (from: Point, to: Point, k: number): Point => {
 /** Where the view is centred at this second of the show. `calm` cuts from place to place. */
 export function viewAt(time: number, visitor: Point, calm: boolean): Point {
   const { index, into } = partAtSecond(time);
+  // The view sets out from the visitor.
   const place = (i: number): Point => {
-    const at = FESTIVAL.show[Math.max(0, i)].at;
-    return at ? { x: at[0], y: at[1] } : visitor;
+    if (i < 0) return visitor;
+    const [x, y] = FESTIVAL.show[i].at;
+    return { x, y };
   };
   return calm ? place(index) : between(place(index - 1), place(index), into / FESTIVAL.glide);
 }
@@ -48,6 +51,8 @@ export class Festival {
   seen: boolean;
   /** Seconds into the show while it runs. */
   time: number | null = null;
+  /** The time of day the visitor had chosen, while the show has its night. */
+  choice: Mode | null = null;
   private waited = 0;
   /** Seconds since a show ended, for the view's way back to the visitor. */
   private since = Infinity;
@@ -76,8 +81,9 @@ export class Festival {
     return this.waited >= FESTIVAL.wait;
   }
 
-  /** Begin the show, for the first time or again. */
-  start() {
+  /** Begin the show, for the first time or again, holding on to the visitor's choice of time. */
+  start(choice: Mode) {
+    this.choice = choice;
     this.time = 0;
     this.waited = 0;
   }
@@ -90,11 +96,14 @@ export class Festival {
     return this.time >= SHOW_SECONDS;
   }
 
-  /** End the show, whether it ran out or was skipped. */
+  /** End the show, whether it ran out or was skipped, and give back the choice of time. */
   end() {
+    const { choice } = this;
+    this.choice = null;
     this.time = null;
     this.seen = true;
     this.since = 0;
+    return choice;
   }
 
   /** Where the view is centred: on the show, on its way back, or on the visitor. */

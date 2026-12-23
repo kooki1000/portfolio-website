@@ -158,13 +158,13 @@ Greedy Koi is built. Each cast brings a koi into the bucket, or the turtle, whic
 
 ## The lantern festival
 
-The festival begins when the visitor has all four stamps and is back in the town. It is night for it, whatever the time was set to.
+The festival begins when the visitor has all four stamps and is back in the town. It is night for the show, whatever the time was set to, and a visitor who had chosen day or night gets that choice back afterwards.
 
 A show of about twenty seconds goes round the town, with one line for each stop, so that each game’s gift comes back:
 
 | Stop | What is seen |
 | --- | --- |
-| Where the visitor stands | Garlands of lanterns over the main street come alight from west to east |
+| Main street | Garlands of lanterns come alight from west to east |
 | Hilltop | Wish lanterns rise, each with its tag |
 | Temple courtyard | Lanterns rise about the big one from Lantern Merge |
 | Rooftops | Fireworks |

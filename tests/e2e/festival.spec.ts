@@ -110,6 +110,20 @@ test('can be skipped, is not repeated by itself and can be watched again', async
   await expect(card(page)).toBeVisible();
 });
 
+test('has its night without changing the time the visitor chose', async ({ page }) => {
+  const mode = () => page.evaluate(() => window.lanternTown!.day.state().mode);
+  const kept = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('lantern-town')!).time as string);
+  await comeBack(page, GAMES, { time: 'day' });
+  await running(page);
+  expect(await mode()).toBe('auto');
+  // Leaving part way through keeps the choice too.
+  expect(await kept()).toBe('day');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  expect(await mode()).toBe('day');
+  expect(await kept()).toBe('day');
+});
+
 test('gives townsfolk something new to say afterwards', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await comeBack(page, GAMES, { festival: true });
