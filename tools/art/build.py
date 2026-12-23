@@ -20,6 +20,7 @@ from layout import (BOAT, CAT_BRIDGE, GUEST, H, MAIN_BRIDGE, PLACES, PLATES, PON
 from lib import C, BODY, Canvas
 from party import CHILD, ELDER, FISHER, HERO, sheet
 import guest
+import stall
 import wish
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1490,6 +1491,7 @@ people()
 game_pictures()
 stamps()
 wish.build(ART)
+stall.build(ART)
 data = dict(w=W, h=H, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
             props=props, lights=lights, windows=windows, glowing=glowing, strings=strings, folk=folk, people=PEOPLE,
             plates=PLATES, places=PLACES, chimes=chimes, guest=big)
