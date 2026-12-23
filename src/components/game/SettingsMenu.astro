@@ -2,6 +2,7 @@
 /* The settings, opened from the menu: the time of day, the language, sound and starting over. */
 import type { CollectionEntry } from 'astro:content';
 import { MODES } from '../../game/logic/day.ts';
+import { FULL, USUAL } from '../../game/logic/volume.ts';
 import { GAME_PATHS, type Lang } from '../../lib/sections';
 import LanguageToggle from '../LanguageToggle.astro';
 
@@ -46,6 +47,22 @@ const { lang, words } = Astro.props;
       </button>
     </div>
   </div>
+  {(['music', 'effects'] as const).map((kind) => (
+    <div class="row volume">
+      <label class="label" for={`volume-${kind}`}>
+        {words.sound[kind]}
+      </label>
+      <input
+        id={`volume-${kind}`}
+        type="range"
+        min="0"
+        max={FULL}
+        step="1"
+        value={USUAL}
+        data-volume={kind}
+      />
+    </div>
+  ))}
   <div class="foot">
     <button class="cmd quiet town" type="button" data-start-over>
       {words.startOver}
@@ -128,8 +145,69 @@ const { lang, words } = Astro.props;
     color: var(--soft);
   }
 
+  /* A volume and its slider share a line. */
+  .volume {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  /* A bar with a gold fill and a cream knob, in the look of the windows. */
+  input[type='range'] {
+    appearance: none;
+    width: 150px;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 10px;
+    background: linear-gradient(90deg, var(--accent) var(--filled), var(--ink) var(--filled));
+    border: 2px solid var(--ring-light);
+    border-radius: 5px;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 24px;
+    /* Centred on the track, inside its border. */
+    margin-top: -9px;
+    background: var(--cream);
+    border: 2px solid var(--ring-dark);
+    border-radius: 4px;
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 6px;
+    background: var(--ink);
+    border: 2px solid var(--ring-light);
+    border-radius: 5px;
+  }
+
+  input[type='range']::-moz-range-progress {
+    height: 6px;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 10px;
+    height: 20px;
+    background: var(--cream);
+    border: 2px solid var(--ring-dark);
+    border-radius: 4px;
+  }
+
+  input[type='range'][data-off] {
+    opacity: 0.45;
+  }
+
   /* In a short window each name shares a line with its choices, so that nothing scrolls. */
-  @media (max-height: 460px) {
+  @media (max-height: 540px) {
     dialog {
       font-size: 20px;
     }
@@ -144,6 +222,10 @@ const { lang, words } = Astro.props;
       justify-content: space-between;
       gap: 16px;
       margin-top: 4px;
+    }
+
+    .volume {
+      align-items: center;
     }
 
     .foot {

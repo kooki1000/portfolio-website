@@ -65,6 +65,8 @@ sound:
   label: Sound
   on: 'On'
   off: 'Off'
+  music: Music
+  effects: Effects
 news:
   evening: The sun is setting.
   night: Night falls. The town’s lamps come on.
