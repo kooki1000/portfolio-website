@@ -61,6 +61,8 @@ for (const door of town.spots.filter(({ verb }) => verb === 'Enter').map(({ key 
       await openSettings(page);
       await page.getByRole('button', { name: time, exact: true }).click();
       await page.getByRole('button', { name: 'Close' }).click();
+      // The Settings button has the keys until a frame after closing, and Enter would reopen it.
+      await expect(page.locator('[data-open-settings]')).not.toBeFocused();
       await expect(page.locator('[data-part]')).toHaveText(part);
       for (const { key, x, y, verb, when } of ROOMS[room].spots) {
         if (verb === 'Out' || (when !== 'both' && when !== time.toLowerCase())) continue;
