@@ -85,6 +85,7 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
     time: 'night' as const,
     secrets: ['cats'],
     lanterns: ['lanternA'],
+    festival: true,
   };
   assert.deepEqual(readSave(writeSave(saved)), saved);
   for (const text of [
@@ -101,9 +102,21 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
   assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"best":{"merge":"9"}}'), null);
   assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"clock":"9"}'), null);
   assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"time":"noon"}'), null);
-  // A visit from before there were games, or before the day passed.
+  assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"festival":"yes"}'), null);
+  // A visit from before there were games, before the day passed, or before the festival.
   const old = readSave('{"version":1,"x":1,"y":1,"stamps":[]}');
   assert.deepEqual(old?.best, {});
   assert.equal(old?.clock, 0);
   assert.equal(old?.time, 'auto');
+  assert.equal(old?.festival, false);
+});
+
+test('has some townsfolk speak of the festival once it has come, before what they always say', () => {
+  const lines = new Proxy({} as Words['lines'], { get: (_, key) => [String(key)] });
+  const words = { lines, afterwards: { elder: 'What a night.' } } as unknown as Words;
+  const say = (key: string, festive: boolean) =>
+    scriptFor(key, words, new Set(), false, festive).lines;
+  assert.deepEqual(say('elder', false), ['elder']);
+  assert.deepEqual(say('elder', true), ['What a night.', 'elder']);
+  assert.deepEqual(say('well', true), ['well']);
 });

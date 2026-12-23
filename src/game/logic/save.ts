@@ -14,6 +14,8 @@ export interface Saved {
   /** The secrets found, and the hidden lanterns touched. */
   secrets: string[];
   lanterns: string[];
+  /** Whether the visitor has had the lantern festival. */
+  festival: boolean;
 }
 
 const VERSION = 1;
@@ -21,7 +23,17 @@ const VERSION = 1;
 const words = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((word) => typeof word === 'string');
 
-export const writeSave = ({ x, y, stamps, best, clock, time, secrets, lanterns }: Saved) =>
+export const writeSave = ({
+  x,
+  y,
+  stamps,
+  best,
+  clock,
+  time,
+  secrets,
+  lanterns,
+  festival,
+}: Saved) =>
   JSON.stringify({
     version: VERSION,
     x: Math.round(x),
@@ -32,22 +44,24 @@ export const writeSave = ({ x, y, stamps, best, clock, time, secrets, lanterns }
     time,
     secrets,
     lanterns,
+    festival,
   });
 
 /** The saved visit, or null if there is none or it can't be read. */
 export function readSave(text: string | null): Saved | null {
   try {
-    // Visits saved before there were games have no scores, before the day passed no clock, and
-    // before the secrets none of those.
+    // Visits saved before there were games have no scores, before the day passed no clock, before
+    // the secrets none of those and before the festival no word of it.
     const saved = JSON.parse(text ?? 'null') ?? {};
     const { version, x, y, stamps, best = {}, clock = 0, time = 'auto' } = saved;
-    const { secrets = [], lanterns = [] } = saved;
+    const { secrets = [], lanterns = [], festival = false } = saved;
     if (version !== VERSION || !Number.isFinite(x) || !Number.isFinite(y)) return null;
     if (!words(stamps) || !words(secrets) || !words(lanterns)) return null;
     if (!best || typeof best !== 'object' || !Object.values(best).every(Number.isFinite))
       return null;
     if (!Number.isFinite(clock) || !MODES.includes(time)) return null;
-    return { x, y, stamps, best, clock, time, secrets, lanterns };
+    if (typeof festival !== 'boolean') return null;
+    return { x, y, stamps, best, clock, time, secrets, lanterns, festival };
   } catch {
     return null;
   }

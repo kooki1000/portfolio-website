@@ -7,14 +7,17 @@ import { createGames, type GameTests } from './games/index.ts';
 import type { GameHost } from './games/types.ts';
 import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
+import { Festival, partAtSecond } from './logic/festival.ts';
 import { isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
 import { TownScene } from './scenes/town.ts';
+import type { ShowKey } from './data/festival.ts';
 import { createDayPanel, type DayWords } from './ui/day-panel.ts';
 import { createDialogue } from './ui/dialogue.ts';
+import { createFestivalPanel } from './ui/festival.ts';
 import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
@@ -35,6 +38,12 @@ declare global {
         state(): { clock: number; mode: Mode; level: number; part: Part };
         /** Move the festival day on. */
         pass(seconds: number): void;
+      };
+      festival: {
+        /** Seconds into the show while it runs, and whether it has been had. */
+        state(): { time: number | null; seen: boolean };
+        /** Move the show on, so that tests need not wait. */
+        advance(seconds: number): void;
       };
     };
   }
@@ -82,6 +91,7 @@ function start() {
       /** The pointer toward the next stamp, with {place} for where. */
       hint: string;
       places: Record<string, string>;
+      festival: Record<ShowKey, string>;
     };
   if (document.documentElement.lang === 'ja') {
     // A Japanese line must not break inside the town's name. Word joiners hold it together.
@@ -107,6 +117,9 @@ function start() {
   if (visit && !hits(TOWN, visit.x, visit.y)) walker.jump(visit.x, visit.y, 0);
   const day = new Day(visit?.clock, visit?.time);
   const secrets = new Secrets(visit?.secrets, visit?.lanterns);
+  const festival = new Festival(visit?.festival);
+  /** Whether all the stamps are in, which brings the festival. */
+  const allWon = () => TOWN.places.every(([game]) => stamps.has(game));
   /** The part of the day the visitor has been told of. */
   let told = partAt(day.clock);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
@@ -124,6 +137,7 @@ function start() {
       time,
       secrets: [...secrets.found],
       lanterns: [...secrets.lanterns],
+      festival: festival.seen,
     });
   };
   addEventListener('pagehide', keep);
@@ -178,14 +192,15 @@ function start() {
   /** Whether the town can be seen, with no game or map over it. The settings leave it in sight. */
   const seen = () => !playing && !document.querySelector('dialog[open]:not([data-settings])');
   /** Whether something is in the way of walking and talking. */
-  const away = () => !!playing || narrow.matches || !!document.querySelector('dialog[open]');
+  const away = () =>
+    !!playing || festival.running || narrow.matches || !!document.querySelector('dialog[open]');
   const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
 
   function use(spot: Spot) {
     heading = null;
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
-    const script = scriptFor(spot.key, words, stamps, day.dark);
+    const script = scriptFor(spot.key, words, stamps, day.dark, festival.seen);
     const pieces = secrets.use(spot.key);
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
@@ -244,8 +259,47 @@ function start() {
     const now = partAt(day.clock);
     if (!seen() || now === told || now === 'afternoon') return;
     told = now;
-    if (day.mode === 'auto') dayPanel.tell(words.news[now]);
+    if (day.mode === 'auto' && !festival.running) dayPanel.tell(words.news[now]);
     keep();
+  }
+
+  const festivalPanel = createFestivalPanel(root, words.festival, {
+    onSkip: endFestival,
+    onReplay() {
+      if (!away()) beginFestival();
+    },
+  });
+
+  function beginFestival() {
+    heading = null;
+    keys.clear();
+    walker.stop();
+    dialogue.close();
+    prompt.hidden = true;
+    hint.hide();
+    // The festival is held at night, whatever the visitor had the clock at.
+    changeTime(() => {
+      day.pass(DAY.end);
+      day.mode = 'auto';
+    });
+    festival.start();
+    festivalPanel.begin();
+  }
+
+  function endFestival() {
+    festival.end();
+    keep();
+    festivalPanel.replayable(true);
+    festivalPanel.end(secrets.found.size);
+  }
+
+  /** Begin the show once it is due, move it along and end it. */
+  function holdFestival(seconds: number) {
+    if (narrow.matches) return;
+    if (festival.advance(seconds)) endFestival();
+    const ready = allWon() && !away() && !dialogue.open && root.dataset.state === 'ready';
+    if (festival.due(seconds, ready)) beginFestival();
+    if (festival.time !== null) festivalPanel.say(partAtSecond(festival.time).key);
   }
 
   /** Show "Talk" or "Check" over whatever is in reach. */
@@ -278,6 +332,7 @@ function start() {
     stamps.add(key);
     day.pass(DAY.stamp);
     hud.stamps(stamps);
+    if (allWon()) festivalPanel.waiting();
     keep();
     return true;
   }
@@ -322,7 +377,7 @@ function start() {
   }
 
   const hud = createHud(root, {
-    blocked: () => !!playing || settings.open,
+    blocked: () => !!playing || festival.running || settings.open,
     onOpen() {
       keys.clear();
       heading = null;
@@ -351,6 +406,8 @@ function start() {
     stamped: (key) => stamps.has(key),
     lanterns: () => secrets.lanterns,
     level: () => day.level,
+    festival: () => ({ show: festival.time, on: festival.on }),
+    view: (visitor) => festival.view(visitor, calm.matches),
     seen,
     ready(map) {
       loading.hidden = true;
@@ -360,6 +417,7 @@ function start() {
       settings.opener.hidden = false;
       hud.stamps(stamps);
       hud.secrets(secrets.found.size);
+      festivalPanel.replayable(festival.seen);
       if (visit) keep();
       else {
         dialogue.say({ lines: words.arrival }, () => {
@@ -377,6 +435,7 @@ function start() {
         else heading = null;
       }
       passTime(milliseconds / 1000);
+      holdFestival(milliseconds / 1000);
       dialogue.update(milliseconds);
       // Standing about by the pond, with nothing open or being said.
       const still = !walker.moving && !away() && !dialogue.open;
@@ -452,6 +511,7 @@ function start() {
   // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
     (document.activeElement as HTMLElement | null)?.blur();
+    if (festival.running) return;
     if (playing) {
       miniGames[playing].click?.(fromMiddle(event));
       return;
@@ -489,6 +549,15 @@ function start() {
     if (playing) {
       // With the settings open, Escape closes them and the game goes on.
       if (event.code === 'Escape' && !settings.open) leave();
+      return;
+    }
+    if (festival.time !== null && event.code === 'Escape') {
+      // Not in its first moment, so that an Escape too many on leaving a game does not skip it.
+      if (!event.repeat && festival.time > 0.6) {
+        // Or the same press would close the card as it opens.
+        event.preventDefault();
+        endFestival();
+      }
       return;
     }
     if (away()) return;
@@ -534,6 +603,12 @@ function start() {
     day: {
       state: () => ({ clock: day.clock, mode: day.mode, level: day.level, part: day.part }),
       pass: (seconds) => day.pass(seconds),
+    },
+    festival: {
+      state: () => ({ time: festival.time, seen: festival.seen }),
+      advance(seconds) {
+        if (festival.advance(seconds)) endFestival();
+      },
     },
     ...(Object.fromEntries(
       Object.entries(miniGames).map(([key, { tests }]) => [key, tests]),

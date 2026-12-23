@@ -5,7 +5,9 @@ import groundUrl from '../../assets/game/ground.png?url';
 import { TOWN } from '../data/town.ts';
 import type { SetPiece } from '../logic/secrets.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
+import type { Point } from '../logic/collision.ts';
 import { Air } from './air.ts';
+import { Festivities } from './festival.ts';
 import { Light, OVERHEAD } from './light.ts';
 import { SetPieces } from './set-pieces.ts';
 import { SkyLantern } from './sky.ts';
@@ -42,6 +44,10 @@ export interface TownHooks {
   lanterns(): Iterable<string>;
   /** How dark it is: 0 afternoon, 0.5 evening, 1 night. */
   level(): number;
+  /** The festival: seconds into its show while it runs, and whether the town is dressed for it. */
+  festival(): { show: number | null; on: boolean };
+  /** Where the view is centred, given where the visitor is. */
+  view(visitor: Point): Point;
   /** Whether the town can be seen, with nothing opened over it. */
   seen(): boolean;
   /** The town is drawn. `map` draws the whole of it as it looks at a level of dark. */
@@ -89,6 +95,7 @@ export class TownScene extends Phaser.Scene {
   private light!: Light;
   private lantern!: SkyLantern;
   private pieces!: SetPieces;
+  private festivities!: Festivities;
   private chimes: Phaser.GameObjects.Image[] = [];
   private sellers: [Person, number, number, number][] = [];
   /**
@@ -152,6 +159,7 @@ export class TownScene extends Phaser.Scene {
       },
       flare: (on) => (this.light.flare = on),
     });
+    this.festivities = new Festivities(this);
     this.draw(0, 0);
     this.hooks.ready(this.maps());
   }
@@ -219,14 +227,15 @@ export class TownScene extends Phaser.Scene {
       person.place(at.x, at.y, at.facing, walker.moving ? (step + i + 1) % 2 : 0);
     });
 
-    // The view follows the visitor and stops at the town's edges.
+    // The view follows the visitor, or the festival, and stops at the town's edges.
     const { width, height } = this.scale;
     const along = (centre: number, view: number, town: number) =>
       view > town
         ? Math.round((town - view) / 2)
         : Math.round(Phaser.Math.Clamp(centre - view / 2, 0, town - view));
-    const x = along(walker.x, width, TOWN.w);
-    const y = along(walker.y - 14, height, TOWN.h);
+    const look = this.hooks.view({ x: walker.x, y: walker.y - 14 });
+    const x = along(look.x, width, TOWN.w);
+    const y = along(look.y, height, TOWN.h);
     this.cameras.main.setScroll(x, y);
     const bob = this.hooks.calm() ? 0 : Math.round(Math.sin(time / 260) * 1.5);
     for (const [game, top, marker] of this.markers) {
@@ -241,6 +250,12 @@ export class TownScene extends Phaser.Scene {
     const calm = this.hooks.calm();
     this.pieces.update(milliseconds / 1000, calm);
     this.light.update(time, { level, lit: this.lit, visitor: walker, calm });
+    this.festivities.update(milliseconds / 1000, {
+      ...this.hooks.festival(),
+      level,
+      calm,
+      view: { x, y, width, height },
+    });
     this.lantern.update(milliseconds, this.lit.has('merge'), level, calm);
   }
 
