@@ -285,7 +285,8 @@ export class MergeScene extends Phaser.Scene {
         .fillRect(x, y, w, h)
         .fillStyle(0x8c5c44)
         .fillRect(x + 1, y + 1, w - 2, h - 2);
-    wood.fillStyle(0x120c30, 0.6).fillRect(LEFT, TOP, MERGE.table.width, MERGE.table.height);
+    // Solid, so that nobody standing in the town behind shows through it.
+    wood.fillStyle(0x191238).fillRect(LEFT, TOP, MERGE.table.width, MERGE.table.height);
     box(LEFT - 6, TOP - 4, 6, MERGE.table.height + 4);
     box(RIGHT, TOP - 4, 6, MERGE.table.height + 4);
     box(LEFT - 8, BOTTOM, MERGE.table.width + 16, 8);
