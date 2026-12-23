@@ -187,6 +187,10 @@ test('keeps the room still while the settings are open', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(await inRoom(page)).toBe('teahouse');
+  // The room takes in the night on the first frame after the menu has gone.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
   const dozing = thing('teahouse', 'dozing');
   await walkTo(page, dozing.x, dozing.y);
   await page.keyboard.press('Enter');
