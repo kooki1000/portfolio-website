@@ -2,14 +2,21 @@ import Phaser from 'phaser';
 import atlasUrl from '../../assets/game/atlas.png?url';
 import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
+import guestUrl from '../../assets/game/guest.png?url';
+import type { SoundName } from '../data/sound.ts';
 import { TOWN } from '../data/town.ts';
+import { faceOf, type Mood } from '../logic/guest.ts';
+import { quakeAt } from '../logic/opening.ts';
 import { HIDDEN, PAIR, type SetPiece } from '../logic/secrets.ts';
 import { scrollAlong } from '../logic/view.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import type { Point } from '../logic/collision.ts';
 import { Air } from './air.ts';
 import { Festivities } from './festival.ts';
+import type { Show } from '../logic/festival.ts';
+import { BigGuest } from './guest.ts';
 import { Light, OVERHEAD } from './light.ts';
+import { OpeningShow, type Beat } from './opening.ts';
 import { SetPieces } from './set-pieces.ts';
 import { SkyLantern } from './sky.ts';
 
@@ -29,6 +36,8 @@ const STANDING: [string, number, number, number][] = [
 
 /** The mini-games, whose keepers stand under a little lantern. */
 const GAMES = TOWN.places.map(([game]) => game);
+/** Every game's lanterns, as the opening's glimpse of the festival shows them. */
+const ALL_LIT: ReadonlySet<string> = new Set(GAMES);
 
 export interface TownHooks {
   keys(): Keys;
@@ -39,8 +48,13 @@ export interface TownHooks {
   lanterns(): Iterable<string>;
   /** How dark it is: 0 afternoon, 0.5 evening, 1 night. */
   level(): number;
-  /** The festival: seconds into its show while it runs, and whether the town is dressed for it. */
-  festival(): { show: number | null; on: boolean };
+  /** The scene of the opening that is on, if it is running. */
+  opening(): Beat | null;
+  /** How the Big Guest feels. */
+  mood(): Mood;
+  sound(name: SoundName): void;
+  /** The festival: its show, seconds into it while it runs, and whether the town is dressed for it. */
+  festival(): { show: number | null; on: boolean; parts: Show };
   /** Where the view is centred, given where the visitor is. */
   view(visitor: Point): Point;
   /** A firework of the festival's show has gone off. */
@@ -99,6 +113,8 @@ export class TownScene extends Phaser.Scene {
   private lantern!: SkyLantern;
   private pieces!: SetPieces;
   private festivities!: Festivities;
+  private guest!: BigGuest;
+  private opening!: OpeningShow;
   private chimes: Phaser.GameObjects.Image[] = [];
   private sellers: [Person, number, number, number][] = [];
   /**
@@ -119,6 +135,7 @@ export class TownScene extends Phaser.Scene {
     this.load.image('ground', groundUrl);
     this.load.image('atlas', atlasUrl);
     this.load.image('chars', charsUrl);
+    this.load.image('guest', guestUrl);
   }
 
   create() {
@@ -162,6 +179,13 @@ export class TownScene extends Phaser.Scene {
       flare: (on) => (this.light.flare = on),
     });
     this.festivities = new Festivities(this, () => this.hooks.bang());
+    this.guest = new BigGuest(this);
+    this.opening = new OpeningShow(this, {
+      sound: (name) => this.hooks.sound(name),
+      sellers: (dx) => {
+        for (const [person, x, y, facing] of this.sellers) person.place(x + dx, y, facing);
+      },
+    });
     this.draw(0, 0);
     this.hooks.ready(this.maps());
   }
@@ -226,20 +250,25 @@ export class TownScene extends Phaser.Scene {
   private draw(time: number, milliseconds: number) {
     const { walker } = this;
     const step = walker.moving ? Math.floor(walker.distance / 9) % 2 : 0;
-    // A shade in front of whatever stands on the same line.
-    this.hero.place(walker.x, walker.y + 0.2, walker.facing, step);
+    const beat = this.hooks.opening();
+    const calm = this.hooks.calm();
+    // A shade in front of whatever stands on the same line. In the opening they look up at the
+    // lanterns, and then at who has arrived.
+    const facing = beat ? (beat.key === 'ready' || beat.key === 'shake' ? 1 : 3) : walker.facing;
+    this.hero.place(walker.x, walker.y + 0.2, facing, step);
 
     // The view follows the visitor, or the festival, and stops at the town's edges.
     const { width, height } = this.scale;
     const look = this.hooks.view({ x: walker.x, y: walker.y - 14 });
     const x = scrollAlong(look.x, width, TOWN.w);
     const y = scrollAlong(look.y, height, TOWN.h);
-    this.cameras.main.setScroll(x, y);
-    const bob = this.hooks.calm() ? 0 : Math.round(Math.sin(time / 260) * 1.5);
+    const quake = beat ? quakeAt(beat.key, beat.time, calm) : { x: 0, y: 0 };
+    this.cameras.main.setScroll(x + quake.x, y + quake.y);
+    const bob = calm ? 0 : Math.round(Math.sin(time / 260) * 1.5);
     const showing = this.hooks.festival().show !== null;
     for (const [game, top, marker] of this.markers) {
       const won = this.hooks.stamped(game);
-      marker.setY(top + bob).setVisible(!won);
+      marker.setY(top + bob).setVisible(!won && !beat);
       this.seals.get(game)!.setVisible(won && !showing);
     }
     this.hooks.frame(x, y, milliseconds);
@@ -248,16 +277,35 @@ export class TownScene extends Phaser.Scene {
     // After the frame has moved the day on.
     if (this.hooks.seen()) this.gather();
     const level = this.hooks.level();
-    const calm = this.hooks.calm();
+    // The frame may have begun or ended the opening.
+    const scene = this.hooks.opening();
+    const glimpse = scene?.key === 'feed';
     this.pieces.update(milliseconds / 1000, calm);
-    this.light.update(time, { level, lit: this.lit, visitor: walker, calm });
+    this.light.update(time, {
+      level,
+      lit: glimpse ? ALL_LIT : this.lit,
+      visitor: walker,
+      calm,
+    });
     this.festivities.update(milliseconds / 1000, {
       ...this.hooks.festival(),
       level,
       calm,
       view: { x, y, width, height },
+      // The garlands go up in the first scene, and swing when the ground shakes.
+      hung: scene?.key === 'ready' && !calm ? Math.min(1, Math.max(0, scene.time - 0.5) / 4.3) : 1,
+      swing: scene?.key === 'shake' && !calm && scene.time > 0.4 ? 3 : 0,
     });
     this.lantern.update(milliseconds, this.lit.has('merge'), level, calm);
+    this.opening.update(scene, walker, calm, milliseconds / 1000);
+    const mood = this.hooks.mood();
+    const idle = {
+      face: faceOf(mood, calm ? 0 : time / 1000),
+      hungry: mood !== 'full',
+    };
+    this.guest.draw(scene ? this.opening.pose(scene.key, scene.time, calm) : idle, bob);
+    // Before they drop in, their shadow grows where they will land.
+    if (scene?.key === 'shake') this.guest.loom(calm ? 0 : (scene.time - 2) / 1.8);
   }
 
   /** The whole town as it looks by day or night, for the maps. Each is drawn once. */
@@ -304,6 +352,9 @@ export class TownScene extends Phaser.Scene {
       const [sx, sy, w, h, anchorX, anchorY] = TOWN.sprites[name];
       context.drawImage(sheet('atlas'), sx, sy, w, h, x - anchorX, y - anchorY, w, h);
     }
+    // The Big Guest is large enough to be found on the map.
+    const { x, y, w, h, anchor } = TOWN.guest;
+    context.drawImage(sheet('guest'), 0, 0, w, h, x - anchor[0], y - anchor[1], w, h);
     return canvas;
   }
 
@@ -313,6 +364,11 @@ export class TownScene extends Phaser.Scene {
     for (const [name, [x, y, width, height]] of Object.entries(TOWN.sprites)) {
       atlas.add(name, 0, x, y, width, height);
     }
+    const guest = this.textures.get('guest');
+    TOWN.guest.faces.forEach((face, i) =>
+      guest.add(face, 0, i * TOWN.guest.w, 0, TOWN.guest.w, TOWN.guest.h),
+    );
+    guest.add('bubble', 0, ...TOWN.guest.bubble);
     const chars = this.textures.get('chars');
     const { width, height } = FRAME;
     TOWN.people.forEach((look, i) => {

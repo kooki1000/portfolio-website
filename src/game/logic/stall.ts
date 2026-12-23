@@ -40,7 +40,9 @@ export type StallEvent =
   | { kind: 'trouble'; at: Step }
   /** The ring ended, with the guest full or still hungry. */
   | { kind: 'filled'; lanterns: number }
-  | { kind: 'missed' };
+  | { kind: 'missed' }
+  /** A practice run ended. */
+  | { kind: 'shown' };
 
 export type Phase = 'choosing' | 'running' | 'filled' | 'yawn';
 
@@ -72,6 +74,8 @@ export class StallRules {
   private done: Record<Step, number> = { cook: 0, steamer: 0, helper: 0 };
   private tick = 0;
   private owed = 0;
+  /** How many ticks a practice run lasts, or 0 for a ring that counts. */
+  private practice = 0;
   private readonly draw: () => number;
 
   constructor(settings: StallSettings, seed: number, lanterns: readonly number[] = []) {
@@ -153,6 +157,15 @@ export class StallRules {
     return true;
   }
 
+  /** Run the stall for a while without using a ring, to show where dumplings pile up. */
+  rehearse(seconds: number) {
+    if (this.phase !== 'choosing' || this.now.trouble) return false;
+    this.clear();
+    this.practice = seconds * TICKS;
+    this.phase = 'running';
+    return true;
+  }
+
   ring() {
     if (this.phase !== 'choosing') return false;
     this.clear();
@@ -179,6 +192,7 @@ export class StallRules {
     this.eaten = 0;
     this.tick = 0;
     this.owed = 0;
+    this.practice = 0;
     this.order = [];
     this.done = { cook: 0, steamer: 0, helper: 0 };
     // One already waits at each step, so that the guest is not kept waiting for the first.
@@ -228,7 +242,12 @@ export class StallRules {
   }
 
   private end(events: StallEvent[]) {
-    if (this.eaten >= this.now.target) {
+    if (this.practice) {
+      if (this.tick < this.practice) return;
+      this.practice = 0;
+      this.phase = 'choosing';
+      events.push({ kind: 'shown' });
+    } else if (this.eaten >= this.now.target) {
       const lanterns = this.settings.rings - this.rung + 1;
       this.phase = 'filled';
       this.lanterns[this.course] = Math.max(this.lanterns[this.course], lanterns);

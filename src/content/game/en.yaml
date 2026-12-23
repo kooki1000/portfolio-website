@@ -30,6 +30,33 @@ games:
   spark: One-Spark Fireworks
   koi: Greedy Koi
   wish: Wish Lanterns
+  stall: Dumpling Stall
+
+# The five scenes shown before a first visit, one caption each.
+opening:
+  ready: The town is getting ready for the Lantern Festival.
+  shake: Then the ground begins to shake.
+  arrive: A very big guest has arrived. They’re hungry.
+  stall: The dumpling stall can’t keep up. Find what’s slow and fix it.
+  feed: Feed them, and let the festival begin.
+
+# The Big Guest, by how full they are, and what townsfolk say of them while they are hungry.
+guest:
+  hungry:
+    - The Big Guest’s stomach growls. Grrrrr.
+    - 'Big Guest: “So… hungry…”'
+  better:
+    - 'Big Guest: “Mmm! That was good. Is there more?”'
+  happy:
+    - 'Big Guest: “Just a little more, and I’ll be ready for the festival.”'
+  full:
+    - 'Big Guest: “I’m so full. This is the best festival ever.”'
+about_guest:
+  elder: 'Elder: “A guest that size brings luck. An unfed one brings noise.”'
+  child: 'Child: “Did you see them? They’re bigger than the stalls!”'
+  guard: 'Guard: “I asked our big visitor to move along. They asked me for dumplings.”'
+  scholar: 'Scholar: “The old books say no festival begins while a guest is hungry.”'
+  sellers: 'Uncle: “That one ate every dumpling I had, and is still looking at me.”'
 
 # Shown instead of the town on a phone or a very narrow window.
 narrow:
@@ -77,13 +104,15 @@ bell:
   night:
     - The bell rings. Night falls at once.
 hint: 'Next stamp: {place}'
+hintGuest: Feed the Big Guest
 
-# The lantern festival, which comes with all four stamps.
+# The lantern festival, which comes once the Big Guest is fed. Each game played adds its part.
 festival:
   captions:
-    begin: All four stamps! The lantern festival begins.
+    begin: Your guest is full! The lantern festival begins.
     wish: Up on the hill, every wish takes flight at once.
     merge: Your big lantern leads the way up from the temple.
+    mergeSmall: Lanterns rise from the temple, one after another.
     spark: Over the roofs, the firework maker lets every shell go.
     koi: Lanterns drift on the pond, and the koi leap.
     finale: The whole town is out, and every street is bright.
@@ -95,7 +124,7 @@ festival:
   again: Watch the festival
   afterwards:
     elder: 'Elder: “I have seen many festivals, but few as bright as this one.”'
-    child: 'Child: “Did you see? The sky was full of lanterns!”'
+    child: 'Child: “Did you see? The Big Guest clapped for the fireworks!”'
     guard: 'Guard: “Even the cats looked up from their cards.”'
     scholar: 'Scholar: “Tonight there are more lights in the pond than stars.”'
 
@@ -108,14 +137,57 @@ secrets:
   rocket: A tiny rocket zips out across the water!
 
 arrival:
-  - You arrive in Lantern Town on the afternoon of the lantern festival.
-  - The town is not ready yet. Win a stamp at each of the four games to help it along.
+  - The Big Guest is waiting beside the dumpling stalls. Walk up to them to help.
+  - The four games around town give stamps, and each adds something to the festival.
   - Walk with the arrow keys or WASD, or click where to go. Press Enter to talk or check.
 
 # Said to a visitor who walks into the forest round the town.
 leaving: You step forward, but your shadow stays put. It likes the lanterns here too much to leave.
 
 # What each person and thing says. Use quotes and a name for speakers.
+stall:
+  how: The cook makes dumplings, the steamer cooks them and the helper throws them to your guest. Find the slow step and help it.
+  course: Course {n} of {total}
+  bells: Rings left
+  rings: 'Rings left: {n}'
+  lanterns: Lanterns
+  tummy: 'Tummy: {eaten} of {target}'
+  cards:
+    secondSteamer: Second steamer
+    bigSteamer: Big steamer
+    tray: Serving tray
+    closer: Steamer closer
+    secondCook: Second cook
+  spare: Spare helper
+  send:
+    cook: Send the spare helper to the cook
+    steamer: Send the spare helper to the steamer
+    helper: Send the spare helper to the helper
+  news:
+    pickOne: Pick a change, then ring the bell.
+    pickTwo: Pick two changes, then ring the bell.
+    pickSpare: Ring the bell. When a step gets stuck, click the spare helper, then that step.
+    place: Now click the glowing spot.
+    full1: Only one change. Click it again to take it back.
+    full2: Only two changes. Click one again to take it back.
+    watch: Watch where the dumplings pile up.
+    trouble: Trouble! Send the spare helper.
+    missed: Still hungry. Change something and ring again.
+    yawn: Your guest yawns. Let’s start this course again.
+    filled: 'Course filled! Lanterns earned: {n}.'
+    fed: Your guest is full, and the festival can begin.
+    fedAgain: Your guest is full once more.
+  next: Next course
+  again: Play again
+  festival: Start the festival
+  replay: Watch the festival again
+  guide:
+    line: Dumplings go from the cook to the steamer to the helper, who throws them to your guest.
+    pile: See them pile up? That is just before the slow step. Here it is the steamer.
+    card: Give the steamer some help. Click this card.
+    spot: Now click the glowing spot.
+    bell: Ring the bell, and watch the tummy bar fill.
+  skip: Skip the guide
 merge:
   how: Click to drop a lantern. Two alike join into a bigger one. Grow one big enough to fly and you get a stamp.
   score: Score

@@ -7,8 +7,10 @@ import LanguageToggle from '../LanguageToggle.astro';
 import Festival from './Festival.astro';
 import KoiGame from './KoiGame.astro';
 import MergeGame from './MergeGame.astro';
+import Opening from './Opening.astro';
 import SettingsMenu from './SettingsMenu.astro';
 import SparkGame from './SparkGame.astro';
+import StallGame from './StallGame.astro';
 import TownMap from './TownMap.astro';
 import TownTalk from './TownTalk.astro';
 import WishGame from './WishGame.astro';
@@ -41,10 +43,14 @@ const script = JSON.stringify({
   ring: words.ring,
   bell: words.bell,
   hint: words.hint,
+  hintGuest: words.hintGuest,
   places: words.places,
   secrets: words.secrets,
   festival: words.festival.captions,
   afterwards: words.festival.afterwards,
+  opening: words.opening,
+  guest: words.guest,
+  about: words.about_guest,
 }).replaceAll('<', '\\u003c');
 ---
 
@@ -116,10 +122,12 @@ const script = JSON.stringify({
     <TownMap words={words} />
     <SettingsMenu lang={lang} words={words} />
     <Festival lang={lang} words={words} />
+    <Opening lang={lang} words={words} />
     <MergeGame words={words} />
     <SparkGame words={words} />
     <KoiGame words={words} />
     <WishGame words={words} />
+    <StallGame words={words} />
     <script is:inline type="application/json" data-words set:html={script} />
     {/* Settings holds the language once the town is drawn. Until then, and if it never is, these do. */}
     <div class="window status" data-loading>
@@ -288,6 +296,12 @@ const script = JSON.stringify({
       min-height: 36px;
       font-size: 20px;
     }
+  }
+
+  /* So does the opening, whose bars hold their own ways on. */
+  .game[data-opening]
+    :is(.plates, .minimap, .place, .commands, .news, :global(.prompt), :global(.hint)) {
+    display: none;
   }
 
   /* The festival's show has the screen too, but for the way to the information page. */

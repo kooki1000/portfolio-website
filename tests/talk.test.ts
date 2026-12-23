@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import town from '../src/game/data/town.json' with { type: 'json' };
 import { readSave, writeSave } from '../src/game/logic/save.ts';
-import { BUILT, scriptFor, type Words } from '../src/game/logic/script.ts';
+import { scriptFor, STAMPED, type Words } from '../src/game/logic/script.ts';
 import { nearest, type Spot } from '../src/game/logic/spots.ts';
 import { Talk } from '../src/game/logic/talk.ts';
 
@@ -40,6 +40,8 @@ test('has something to say for every person and thing', () => {
     secrets: { count: '{got}', whale: 'w', horse: 'h', ray: 'r', rocket: 'k' },
     bell: { day: ['light'], night: ['dark'] },
     dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
+    about: { elder: 'big', sellers: 'ate' },
+    guest: { hungry: ['grr'], better: ['mm'], happy: ['more'], full: ['full'] },
   };
   // A door says nothing of its own: it leads inside.
   for (const { key, verb } of town.spots) {
@@ -48,7 +50,9 @@ test('has something to say for every person and thing', () => {
   assert.equal(scriptFor('fried', words).choices?.length, 2);
   // A hidden lantern is dim alone, and says so until both have been touched.
   assert.deepEqual(scriptFor('lanternA', words).lines, ['lanternA']);
-  assert.deepEqual(scriptFor('lanternB', words, new Set(), false, true).lines, ['lanternBWon']);
+  assert.deepEqual(scriptFor('lanternB', words, new Set(), false, 'hungry', true).lines, [
+    'lanternBWon',
+  ]);
   assert.deepEqual(scriptFor('merge', words).lines, ['merge']);
   assert.deepEqual(scriptFor('merge', words, new Set(['merge'])).lines, ['mergeWon']);
   assert.equal(scriptFor('merge', words).choices?.[0].action, 'merge');
@@ -59,12 +63,19 @@ test('has something to say for every person and thing', () => {
   assert.deepEqual(scriptFor('wish', words, new Set(['wish'])).lines, ['wishWon']);
   assert.deepEqual(scriptFor('koi', words, new Set(['koi'])).lines, ['koiWon']);
   assert.equal(scriptFor('koi', words).choices?.[0].action, 'koi');
+  // The Big Guest says how full they are, and is talked of until they are.
+  assert.deepEqual(scriptFor('guest', words).lines, ['grr']);
+  assert.deepEqual(scriptFor('guest', words, new Set(), false, 'happy').lines, ['more']);
+  assert.deepEqual(scriptFor('elder', words).lines, ['big', 'elder']);
+  assert.deepEqual(scriptFor('elder', words, new Set(), false, 'full').lines, ['elder']);
+  assert.deepEqual(scriptFor('fried', words).lines, ['ate', '?']);
+  assert.deepEqual(scriptFor('fried', words, new Set(), true, 'full').lines, ['?']);
 });
 
 test('gives every keeper of a game something to say once its stamp is won', () => {
   for (const lang of ['en', 'ja']) {
     const yaml = readFileSync(new URL(`../src/content/game/${lang}.yaml`, import.meta.url), 'utf8');
-    for (const key of BUILT) {
+    for (const key of STAMPED) {
       assert.match(yaml, new RegExp(`^  ${key}Won:\\n    - `, 'm'), `${lang}.yaml lacks ${key}Won`);
     }
   }
@@ -88,6 +99,7 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
     secrets: ['cats'],
     lanterns: ['lanternA'],
     festival: true,
+    played: ['koi'],
   };
   assert.deepEqual(readSave(writeSave(saved)), saved);
   for (const text of [

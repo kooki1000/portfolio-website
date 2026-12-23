@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, openSettings, walkTo } from './visit.ts';
+import { arrive, openSettings, skipOpening, walkTo } from './visit.ts';
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 const option = (page: Page, name: 'On' | 'Off') => menu(page).getByRole('button', { name });
@@ -56,7 +56,7 @@ test('is heard until it is switched off, and stays off', async ({ page }) => {
   await expect(option(page, 'Off')).toHaveAttribute('aria-pressed', 'true');
   await menu(page).getByRole('button', { name: 'Start over' }).click();
   await page.getByRole('button', { name: 'Start over' }).click();
-  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
+  await skipOpening(page);
   await openSettings(page);
   await expect(option(page, 'Off')).toHaveAttribute('aria-pressed', 'true');
   expect(await heard(page)).toBe(0);

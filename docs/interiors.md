@@ -30,7 +30,7 @@ In the tables, **Box** is the spot’s `x, y, width, height` in art px.
 
 ## Temple hall
 
-**お寺の本堂.** The oldest building in town. It keeps the Great Lantern, which is lit only on festival night. The lantern has four faces, one for each game, and each stamp you win lights one. With all four, it rises and the full festival begins.
+**お寺の本堂.** The oldest building in town. It keeps the Great Lantern, which is lit only on festival night. The lantern has four faces, one for each game, and each stamp you win lights one. With all four, it rises. The festival itself begins when the [Big Guest is fed](stall.md).
 
 - **Who is here:** A young novice, sweeping and polishing. The monk is outside at the lantern table.
 - **By night:** The novice has gone to see the lights. The broom waits by the door and the candles burn on.
@@ -39,7 +39,7 @@ In the tables, **Box** is the spot’s `x, y, width, height` in art px.
 | --- | --- |
 | ![Temple hall by day](images/interiors/temple-day.png) | ![Temple hall by night](images/interiors/temple-night.png) |
 
-The Great Lantern lights one face for each stamp: Lantern Merge, One-Spark Fireworks, Greedy Koi, then Wish Lanterns from left to right. With all four it rises. It is the town’s goal at a glance.
+The Great Lantern lights one face for each stamp: Lantern Merge, One-Spark Fireworks, Greedy Koi, then Wish Lanterns from left to right. With all four it rises. It shows at a glance which stamps are still to win.
 
 ![The Great Lantern with no stamps to four stamps](images/interiors/great-lantern.png)
 

@@ -8,7 +8,7 @@ import templeUrl from '../../assets/game/room-temple.png?url';
 import workshopUrl from '../../assets/game/room-workshop.png?url';
 import { AIR, ROOMS, type Frame, type Layer, type Room, type RoomKey } from '../data/rooms.ts';
 import { lightAt, shows } from '../logic/rooms.ts';
-import { BUILT } from '../logic/script.ts';
+import { STAMPED } from '../logic/script.ts';
 import { scrollAlong } from '../logic/view.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import { glow } from './air.ts';
@@ -209,7 +209,7 @@ export class RoomScene extends Phaser.Scene {
       const flicker = !wavers || calm ? 1 : 0.85 + 0.15 * Math.sin(time / 220 + i * 2.1);
       const strength = (byDay + (byNight - byDay) * night) * flicker;
       // The Great Lantern's own halo floats up with it.
-      const lift = wanted === BUILT.length ? Math.round(this.rise * below) : 0;
+      const lift = wanted === STAMPED.length ? Math.round(this.rise * below) : 0;
       halo
         .setVisible(shows({ stamps: wanted }, stamps) && strength > 0.01)
         .setAlpha(strength)

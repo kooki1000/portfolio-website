@@ -2,19 +2,26 @@
 import Phaser from 'phaser';
 import stampsUrl from '../assets/game/stamps.png?url';
 import { DAY } from './data/day.ts';
+import { FESTIVAL } from './data/festival.ts';
+import type { SceneKey } from './data/opening.ts';
 import type { RoomKey } from './data/rooms.ts';
+import { STALL } from './data/stall.ts';
 import { TOWN } from './data/town.ts';
 import { createGames, type GameTests } from './games/index.ts';
+import { courseScore } from './games/stall.ts';
 import type { GameHost } from './games/types.ts';
 import { createIndoors, type Usable as Spot } from './indoors.ts';
 import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
-import { Festival, partAtSecond } from './logic/festival.ts';
+import { Festival, partAtSecond, showFor, startOf } from './logic/festival.ts';
+import { moodOf } from './logic/guest.ts';
 import { Leaving } from './logic/leaving.ts';
-import { isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
+import { Opening } from './logic/opening.ts';
+import { gameAt, isBuilt, scriptFor, STAMPED, type GameKey, type Words } from './logic/script.ts';
 import type { RoomWords } from './logic/rooms.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
+import { coursesFilled } from './logic/stall.ts';
 import { viewFor } from './logic/view.ts';
 import type { Levels } from './logic/volume.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
@@ -27,14 +34,17 @@ import { createFestivalPanel } from './ui/festival.ts';
 import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
+import { createOpeningPanel } from './ui/opening.ts';
 import { createSettings } from './ui/settings.ts';
 import { createSound } from './ui/sound.ts';
 import {
   forgetVisit,
   keepLevel,
+  keepOpened,
   keepSound,
   keepVisit,
   loadLevels,
+  loadOpened,
   loadSound,
   loadVisit,
 } from './ui/storage.ts';
@@ -112,8 +122,13 @@ function start() {
       news: Record<Exclude<Part, 'afternoon'>, string>;
       /** The pointer toward the next stamp, with {place} for where. */
       hint: string;
+      /** The same pointer while the Big Guest is still hungry. */
+      hintGuest: string;
       places: Record<string, string>;
-      festival: Record<ShowKey, string>;
+      /** The captions of the festival's parts, one with another for a temple without its stamp. */
+      festival: Record<ShowKey | 'mergeSmall', string>;
+      /** The captions of the opening. */
+      opening: Record<SceneKey, string>;
       /** The prompts at a door, and the rooms behind the doors. */
       goIn: string;
       goOut: string;
@@ -123,7 +138,7 @@ function start() {
     // A Japanese line must not break inside the town's name. Word joiners hold it together.
     const name = root.querySelector('h1')!.textContent!.trim();
     const whole = Array.from(name).join('\u2060');
-    words.arrival = words.arrival.map((line) => line.replaceAll(name, whole));
+    words.opening.ready = words.opening.ready.replaceAll(name, whole);
   }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia(NARROW);
@@ -147,12 +162,20 @@ function start() {
   const day = new Day(visit?.clock, visit?.time);
   const secrets = new Secrets(visit?.secrets, visit?.lanterns);
   const festival = new Festival(visit?.festival);
-  /** Whether all the stamps are in, which brings the festival. */
-  const allWon = () => TOWN.places.every(([game]) => stamps.has(game));
+  /** The most lanterns earned at each course of the dumpling stall. */
+  const courses = () => STALL.courses.map((_, i) => best[courseScore(i)] ?? 0);
+  /** Whether every course has been filled, which brings the festival. */
+  const fed = () => coursesFilled(courses()) === STALL.courses.length;
+  /** The games the visitor has played, each of which adds its part to the festival's show. */
+  const played = new Set(visit?.played);
+  const hasPlayed = (game: string) => played.has(game) || stamps.has(game) || (best[game] ?? 0) > 0;
   /** The part of the day the visitor has been told of. */
   let told = partAt(day.clock);
+  const opening = new Opening();
+  /** How the Big Guest feels. */
+  const mood = () => moodOf(coursesFilled(courses()), festival.seen);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
-  // language during it sees it again.
+  // language during it is welcomed again. The opening is not shown again once it has ended.
   let welcomed = !!visit;
   const keep = () => {
     if (!welcomed) return;
@@ -171,6 +194,7 @@ function start() {
       secrets: [...secrets.found],
       lanterns: [...secrets.lanterns],
       festival: festival.seen,
+      played: [...played],
     });
   };
   addEventListener('pagehide', keep);
@@ -206,6 +230,33 @@ function start() {
     dayPanel.show(day.part, day.mode);
     keep();
   }
+  const openingPanel = createOpeningPanel(root, words.opening, {
+    onSkip: () => {
+      opening.skip();
+      welcome();
+    },
+    onNext: () => goOn(),
+  });
+
+  /** The opening is over, watched or skipped: the visitor is told what to do. */
+  function welcome() {
+    keepOpened();
+    openingPanel.end();
+    greet();
+  }
+
+  function greet() {
+    dialogue.say({ lines: words.arrival }, () => {
+      welcomed = true;
+      keep();
+    });
+  }
+
+  /** Go on to the opening's next scene without waiting for it. */
+  function goOn() {
+    if (opening.next()) welcome();
+  }
+
   const settings = createSettings(root, {
     // Whatever is being said stays, so that a visitor who changes language during the welcome is
     // welcomed again.
@@ -270,6 +321,7 @@ function start() {
   /** Whether something is in the way of walking and talking. */
   const away = () =>
     !!playing ||
+    opening.running ||
     festival.running ||
     narrow.matches ||
     indoors.arriving ||
@@ -286,7 +338,7 @@ function start() {
     if (secrets.lanterns.size > touched) sound.play('twinkle');
     // After the touch, so that the second lantern is bright as soon as it is found.
     const paired = secrets.found.has('lanterns');
-    const script = scriptFor(spot.key, words, stamps, festival.seen, paired);
+    const script = scriptFor(spot.key, words, stamps, festival.seen, mood(), paired);
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
       kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [words.secrets[kind]] : [],
@@ -308,9 +360,14 @@ function start() {
     keep();
   }
 
-  /** The nearest keeper of a game that can be played and has not given its stamp. */
+  /**
+   * The Big Guest until they are fed. After that, the nearest keeper of a game that has not given its
+   * stamp.
+   */
   function nextStop() {
-    const open = TOWN.spots.filter(({ key }) => isBuilt(key) && !stamps.has(key));
+    if (!fed() && !festival.seen) return TOWN.spots.find(({ key }) => key === 'guest');
+    const stamped: readonly string[] = STAMPED;
+    const open = TOWN.spots.filter(({ key }) => stamped.includes(key) && !stamps.has(key));
     const far = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y);
     return open.sort((a, b) => far(a) - far(b))[0];
   }
@@ -331,8 +388,9 @@ function start() {
     }
     const [x, y, w, h] = spot.hit;
     const at = toScreen(x + w / 2, y + h / 2);
-    const [, place] = TOWN.places.find(([game]) => game === spot.key)!;
-    hint.point(at.x, at.y, words.hint.replace('{place}', words.places[place]), underfoot());
+    const place = TOWN.places.find(([game]) => game === spot.key)?.[1];
+    const line = place ? words.hint.replace('{place}', words.places[place]) : words.hintGuest;
+    hint.point(at.x, at.y, line, underfoot());
   }
 
   /** While something is offered, where it and the visitor are on the screen, to be left in sight. */
@@ -354,7 +412,8 @@ function start() {
 
   /** Move the day on, and tell of dusk and nightfall as the visitor comes to see them. */
   function passTime(seconds: number) {
-    if (!narrow.matches) day.pass(seconds);
+    // The festival day begins once the opening is over.
+    if (!narrow.matches && !opening.running) day.pass(seconds);
     if (seen()) day.follow(seconds, calm.matches);
     dayPanel.show(day.part, day.mode);
     const now = partAt(day.clock);
@@ -379,7 +438,7 @@ function start() {
     prompt.hidden = true;
     hint.hide();
     // The festival is held at night, whatever the visitor had the clock at.
-    festival.start(day.mode);
+    festival.start(day.mode, showFor(hasPlayed));
     sound.play('bell');
     changeTime(() => {
       day.pass(DAY.end);
@@ -392,7 +451,7 @@ function start() {
     const choice = festival.end();
     changeTime(() => (day.mode = choice ?? day.mode));
     festivalPanel.replayable(true);
-    festivalPanel.end(secrets.found.size);
+    festivalPanel.end(secrets.found.size, stamps);
   }
 
   /** Begin the show once it is due, move it along and end it. It waits for the visitor to be outside. */
@@ -400,9 +459,11 @@ function start() {
     if (narrow.matches) return;
     if (festival.advance(seconds)) endFestival();
     const outside = !indoors.room && !away() && !dialogue.open && root.dataset.state === 'ready';
-    const ready = allWon() && outside;
+    const ready = fed() && outside;
     if (festival.due(seconds, ready)) beginFestival();
-    if (festival.time !== null) festivalPanel.say(partAtSecond(festival.time).key);
+    if (festival.time === null) return;
+    const { key } = partAtSecond(festival.time, festival.parts);
+    festivalPanel.say(key === 'merge' && !stamps.has('merge') ? 'mergeSmall' : key);
   }
 
   /** What the prompt reads for each way of using something. */
@@ -443,7 +504,7 @@ function start() {
     // Above the little lantern, where there is one.
     const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
     // Keepers of games that are not built yet only talk.
-    const verb = isBuilt(spot.key) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
+    const verb = isBuilt(gameAt(spot.key)) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
     if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
     const bottom = clearOfCorners(at, prompt.offsetWidth / 2, prompt.offsetHeight);
     prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(bottom)}px) translate(-50%, -100%)`;
@@ -459,7 +520,6 @@ function start() {
     day.pass(DAY.stamp);
     sound.play('stamp');
     hud.stamps(stamps);
-    if (allWon()) festivalPanel.waiting();
     keep();
     return true;
   }
@@ -469,12 +529,14 @@ function start() {
     away: () => narrow.matches || settings.open,
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
+    festive: () => festival.seen,
     award,
     sound: (name, pitch) => sound.play(name, pitch),
     score(key, score) {
       if (score > (best[key] ?? 0)) {
         best[key] = score;
         keep();
+        if (!festival.seen && fed()) festivalPanel.waiting();
       }
       return best[key] ?? 0;
     },
@@ -483,6 +545,7 @@ function start() {
 
   function play(key: GameKey) {
     playing = key;
+    played.add(key);
     heading = null;
     keys.clear();
     // In case a walk was under way.
@@ -505,7 +568,7 @@ function start() {
   }
 
   const hud = createHud(root, {
-    blocked: () => !!playing || festival.running || settings.open,
+    blocked: () => !!playing || opening.running || festival.running || settings.open,
     onOpen() {
       keys.clear();
       heading = null;
@@ -535,9 +598,17 @@ function start() {
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
     lanterns: () => secrets.lanterns,
-    level: () => day.shown(calm.matches),
-    festival: () => ({ show: festival.time, on: festival.on }),
-    view: (visitor) => festival.view(visitor, calm.matches),
+    level: () => (opening.running ? opening.level(calm.matches) : day.shown(calm.matches)),
+    // The opening's last scene is a glimpse of the festival's finale.
+    festival: () =>
+      opening.running && opening.scene === 'feed'
+        ? { show: startOf('finale') + opening.time!, on: true, parts: FESTIVAL.show }
+        : { show: festival.time, on: festival.on, parts: festival.parts },
+    view: (visitor) =>
+      opening.running ? opening.view(calm.matches) : festival.view(visitor, calm.matches),
+    opening: () => (opening.running ? { key: opening.scene, time: opening.time! } : null),
+    mood,
+    sound: (name) => sound.play(name),
     bang: () => sound.play('firework'),
     seen,
     indoors: () => !!indoors.room,
@@ -551,11 +622,11 @@ function start() {
       hud.secrets(secrets.found.size);
       festivalPanel.replayable(festival.seen);
       if (visit) keep();
+      else if (loadOpened()) greet();
       else {
-        dialogue.say({ lines: words.arrival }, () => {
-          welcomed = true;
-          keep();
-        });
+        opening.start();
+        openingPanel.begin();
+        openingPanel.say(opening.scene);
       }
       root.dataset.state = 'ready';
       sound.tune();
@@ -587,6 +658,11 @@ function start() {
       else heading = null;
     }
     indoors.tick();
+    // The opening waits with the town while the window is too small for it.
+    if (opening.running && !narrow.matches) {
+      if (opening.advance(milliseconds / 1000)) welcome();
+      else openingPanel.say(opening.scene);
+    }
     if (!indoors.room && !away() && !dialogue.open) {
       if (leaving.tries(walker, keys.current(), walker.walking)) {
         dialogue.say({ lines: [words.leaving] });
@@ -656,6 +732,11 @@ function start() {
   for (const button of root.querySelectorAll('[data-leave]')) {
     button.addEventListener('click', leave);
   }
+  // Once the show has been had it does not begin by itself, so the stall's button plays it again.
+  // The stall has been left by the time this runs.
+  root.querySelector('[data-stall-festival]')!.addEventListener('click', () => {
+    if (festival.seen && !away() && !indoors.room) beginFestival();
+  });
   /** A place on the screen, measured in art pixels from its middle, as the games measure. */
   const fromMiddle = (event: MouseEvent) => {
     const box = game.canvas.getBoundingClientRect();
@@ -682,6 +763,10 @@ function start() {
     (document.activeElement as HTMLElement | null)?.blur();
     // Nor while a room is on its way in: the click would be kept, and walked to once inside.
     if (festival.running || indoors.arriving) return;
+    if (opening.running) {
+      goOn();
+      return;
+    }
     if (playing) {
       miniGames[playing].click?.(fromMiddle(event));
       return;
@@ -720,6 +805,21 @@ function start() {
     if (playing) {
       // With the settings open, Escape closes them and the game goes on.
       if (event.code === 'Escape' && !settings.open) leave();
+      return;
+    }
+    if (opening.running) {
+      if (event.code === 'Escape') {
+        if (!event.repeat) {
+          opening.skip();
+          welcome();
+        }
+        return;
+      }
+      // A focused button or link answers Enter and Space by itself.
+      if (document.activeElement?.matches('a, button') && event.code !== 'ArrowRight') return;
+      if (!['Enter', 'Space', 'ArrowRight', 'KeyE'].includes(event.code)) return;
+      event.preventDefault();
+      if (!event.repeat) goOn();
       return;
     }
     if (festival.time !== null && event.code === 'Escape') {

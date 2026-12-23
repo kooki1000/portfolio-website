@@ -5,6 +5,7 @@ import type { GameKey } from '../logic/script.ts';
 import { createKoiGame, type KoiTests } from './koi.ts';
 import { createMergeGame, type MergeTests } from './merge.ts';
 import { createSparkGame, type SparkTests } from './spark.ts';
+import { createStallGame, type StallTests } from './stall.ts';
 import type { GameHost, MiniGame } from './types.ts';
 import { createWishGame, type WishTests } from './wish.ts';
 
@@ -14,6 +15,7 @@ export interface GameTests {
   spark: SparkTests;
   koi: KoiTests;
   wish: WishTests;
+  stall: StallTests;
 }
 
 export function createGames(root: HTMLElement, host: GameHost): Record<GameKey, MiniGame> {
@@ -24,5 +26,6 @@ export function createGames(root: HTMLElement, host: GameHost): Record<GameKey, 
     spark: createSparkGame(windows('spark'), host),
     koi: createKoiGame(windows('koi'), host),
     wish: createWishGame(windows('wish'), host),
+    stall: createStallGame(windows('stall'), host),
   };
 }

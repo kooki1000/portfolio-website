@@ -3,29 +3,38 @@ import { FESTIVAL, type ShowKey } from '../data/festival.ts';
 import type { Point } from './collision.ts';
 import type { Mode } from './day.ts';
 
-/** How long the whole show takes, in seconds. */
-export const SHOW_SECONDS = FESTIVAL.show.reduce((sum, part) => sum + part.seconds, 0);
+/** The parts of one show, in order. */
+export type Show = readonly (typeof FESTIVAL.show)[number][];
 
-/** The second of the show at which a part begins. */
-export function startOf(key: ShowKey) {
+/** The show a visitor gets: it always begins and ends, and each game they have played adds its part. */
+export const showFor = (played: (game: string) => boolean): Show =>
+  FESTIVAL.show.filter(({ key }) => key === 'begin' || key === 'finale' || played(key));
+
+const secondsOf = (show: Show) => show.reduce((sum, part) => sum + part.seconds, 0);
+
+/** How long the show takes with every part in it, in seconds. */
+export const SHOW_SECONDS = secondsOf(FESTIVAL.show);
+
+/** The second of the show at which a part begins, or never for one that is not in it. */
+export function startOf(key: ShowKey, show: Show = FESTIVAL.show) {
   let start = 0;
-  for (const part of FESTIVAL.show) {
-    if (part.key === key) break;
+  for (const part of show) {
+    if (part.key === key) return start;
     start += part.seconds;
   }
-  return start;
+  return Infinity;
 }
 
 /** The part of the show that is on at `time`, and how far into it that is. */
-export function partAtSecond(time: number) {
+export function partAtSecond(time: number, show: Show = FESTIVAL.show) {
   // The parts' lengths are added up as startOf() does, so that the two agree to the last fraction.
   let start = 0;
   let index = 0;
-  while (index < FESTIVAL.show.length - 1 && time >= start + FESTIVAL.show[index].seconds) {
-    start += FESTIVAL.show[index].seconds;
+  while (index < show.length - 1 && time >= start + show[index].seconds) {
+    start += show[index].seconds;
     index++;
   }
-  return { index, key: FESTIVAL.show[index].key, into: time - start };
+  return { index, key: show[index].key, into: time - start };
 }
 
 const between = (from: Point, to: Point, k: number): Point => {
@@ -35,12 +44,17 @@ const between = (from: Point, to: Point, k: number): Point => {
 };
 
 /** Where the view is centred at this second of the show. `calm` cuts from place to place. */
-export function viewAt(time: number, visitor: Point, calm: boolean): Point {
-  const { index, into } = partAtSecond(time);
+export function viewAt(
+  time: number,
+  visitor: Point,
+  calm: boolean,
+  show: Show = FESTIVAL.show,
+): Point {
+  const { index, into } = partAtSecond(time, show);
   // The view sets out from the visitor.
   const place = (i: number): Point => {
     if (i < 0) return visitor;
-    const [x, y] = FESTIVAL.show[i].at;
+    const [x, y] = show[i].at;
     return { x, y };
   };
   return calm ? place(index) : between(place(index - 1), place(index), into / FESTIVAL.glide);
@@ -51,6 +65,8 @@ export class Festival {
   seen: boolean;
   /** Seconds into the show while it runs. */
   time: number | null = null;
+  /** The parts of the show that is running, or of the last one. */
+  parts: Show = FESTIVAL.show;
   /** The time of day the visitor had chosen, while the show has its night. */
   choice: Mode | null = null;
   private waited = 0;
@@ -72,7 +88,7 @@ export class Festival {
   }
 
   /**
-   * Call while the show is still to come. `ready` says that all the stamps are in and the town is in
+   * Call while the show is still to come. `ready` says that the Big Guest is fed and the town is in
    * view with nothing else going on. True once that has been so for long enough to begin.
    */
   due(seconds: number, ready: boolean) {
@@ -82,8 +98,9 @@ export class Festival {
   }
 
   /** Begin the show, for the first time or again, holding on to the visitor's choice of time. */
-  start(choice: Mode) {
+  start(choice: Mode, parts: Show = FESTIVAL.show) {
     this.choice = choice;
+    this.parts = parts;
     this.time = 0;
     this.waited = 0;
   }
@@ -92,8 +109,9 @@ export class Festival {
   advance(seconds: number) {
     this.since += seconds;
     if (this.time === null) return false;
-    this.time = Math.min(SHOW_SECONDS, this.time + seconds);
-    return this.time >= SHOW_SECONDS;
+    const length = secondsOf(this.parts);
+    this.time = Math.min(length, this.time + seconds);
+    return this.time >= length;
   }
 
   /** End the show, whether it ran out or was skipped, and give back the choice of time. */
@@ -108,7 +126,9 @@ export class Festival {
 
   /** Where the view is centred: on the show, on its way back, or on the visitor. */
   view(visitor: Point, calm: boolean): Point {
-    if (this.time !== null) return (this.looked = viewAt(this.time, visitor, calm));
+    if (this.time !== null) {
+      return (this.looked = viewAt(this.time, visitor, calm, this.parts));
+    }
     if (calm || this.since >= FESTIVAL.glide) return visitor;
     return between(this.looked, visitor, this.since / FESTIVAL.glide);
   }

@@ -7,6 +7,7 @@ boxes and the places the visitor can use stay in step.
 W, H = 1152, 736
 START = (576, 438)  # feet position: just north of the main bridge
 BOAT = (1000, 498)  # where the cormorant boat floats, beside the jetty
+GUEST = (690, 424)  # the Big Guest's feet, on the grass beside the dumpling stalls
 
 RIVER = (456, 520)  # top and bottom of the water
 MAIN_BRIDGE = (556, 596)  # left and right of the walkway

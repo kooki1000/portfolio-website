@@ -129,7 +129,19 @@ const game = defineCollection({
       inn: text,
       shop: text,
     }),
-    games: z.strictObject({ merge: text, spark: text, koi: text, wish: text }),
+    games: z.strictObject({ merge: text, spark: text, koi: text, wish: text, stall: text }),
+    /* The captions of the opening's five scenes. */
+    opening: z.strictObject({ ready: text, shake: text, arrive: text, stall: text, feed: text }),
+    /* What the Big Guest says, by how full they are. */
+    guest: z.strictObject({ hungry: lines, better: lines, happy: lines, full: lines }),
+    /* What some townsfolk say first while the Big Guest is hungry. */
+    about_guest: z.strictObject({
+      elder: text,
+      child: text,
+      guard: text,
+      scholar: text,
+      sellers: text,
+    }),
     narrow: z.strictObject({ title: text, body: text }),
     talk: text,
     check: text,
@@ -141,6 +153,51 @@ const game = defineCollection({
     play: text,
     notNow: text,
     back: text,
+    /* The dumpling stall. */
+    stall: z.strictObject({
+      how: text,
+      /** With {n} for the course and {total} for how many there are. */
+      course: text,
+      bells: text,
+      /** With {n} for the rings left, for those who cannot see the bells. */
+      rings: text,
+      lanterns: text,
+      tummy: text,
+      cards: z.strictObject({
+        secondSteamer: text,
+        bigSteamer: text,
+        tray: text,
+        closer: text,
+        secondCook: text,
+      }),
+      /** Names for the spare helper and for sending them to each step. */
+      spare: text,
+      send: z.strictObject({ cook: text, steamer: text, helper: text }),
+      /** What the window at the foot of the screen says. */
+      news: z.strictObject({
+        pickOne: text,
+        pickTwo: text,
+        pickSpare: text,
+        place: text,
+        full1: text,
+        full2: text,
+        watch: text,
+        trouble: text,
+        missed: text,
+        yawn: text,
+        /** With {n} for the lanterns earned. */
+        filled: text,
+        fed: text,
+        fedAgain: text,
+      }),
+      next: text,
+      again: text,
+      festival: text,
+      replay: text,
+      /** The first round's guide, one thing at a time, and the way out of it. */
+      guide: z.strictObject({ line: text, pile: text, card: text, spot: text, bell: text }),
+      skip: text,
+    }),
     merge: z.strictObject({
       how: text,
       score: text,
@@ -199,12 +256,14 @@ const game = defineCollection({
     ring: text,
     bell: z.strictObject({ day: lines, night: lines }),
     hint: text,
+    hintGuest: text,
     festival: z.strictObject({
       /* The line said at each part of the show. */
       captions: z.strictObject({
         begin: text,
         wish: text,
         merge: text,
+        mergeSmall: text,
         spark: text,
         koi: text,
         finale: text,

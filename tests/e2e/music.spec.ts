@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import town from '../../src/game/data/town.json' with { type: 'json' };
 import { arrive, hero, openSettings } from './visit.ts';
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
@@ -21,7 +22,12 @@ test('starts at the first press, and goes on being made', async ({ page }) => {
   });
   const notes = () => page.evaluate(() => (window as unknown as { notes: number }).notes);
 
-  // Not arrive(), which presses a key.
+  // Not arrive(), which presses a key. A visitor who has been before has no opening in the way.
+  const [x, y] = town.start;
+  await page.addInitScript(
+    (save) => localStorage.setItem('lantern-town', save),
+    JSON.stringify({ version: 1, x, y, stamps: [] }),
+  );
   await page.goto('/game/');
   await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
   expect((await sound(page)).music).toBe(false);

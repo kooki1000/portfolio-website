@@ -15,10 +15,12 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
 
-from layout import (BOAT, CAT_BRIDGE, EDGE, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVER, START, STREET, W, block,
+from layout import (BOAT, CAT_BRIDGE, EDGE, GUEST, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVER, START, STREET, W, block,
                     blocked, spot, spots)
 from lib import C, BODY, Canvas
 from party import CHILD, ELDER, FISHER, HERO, sheet
+import guest
+import stall as stall_art
 import wish
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1144,9 +1146,9 @@ def build_town():
     plot(142, 590, 70, 40)
     plot(64, 646, 70, 40)
     for x, y, r, c in [(236, 690, 16, ORANGE), (46, 560, 14, GOLD), (452, 660, 17, RED), (510, 696, 13, PINE),
-                       (648, 690, 14, ORANGE), (976, 610, 16, GOLD), (640, 434, 12, GOLD), (512, 434, 12, RED),
+                       (648, 690, 14, ORANGE), (976, 610, 16, GOLD), (616, 436, 12, GOLD), (512, 434, 12, RED),
                        (668, 298 - 126, 11, PINE), (430, 180, 14, GOLD), (724, 180, 15, RED), (330, 430, 13, ORANGE),
-                       (426, 432, 11, PINE), (740, 432, 13, GOLD), (980, 430, 15, ORANGE), (1060, 420, 13, RED),
+                       (426, 432, 11, PINE), (980, 430, 15, ORANGE), (1060, 420, 13, RED),
                        (1100, 300, 13, PINE), (356, 180, 14, PINE), (796, 178, 13, ORANGE), (980, 300 - 8, 11, GOLD),
                        (182, 556, 13, RED), (360, 540 + 4, 11, PINE), (900, 552, 12, PINE)]:
         tree(x, y, r, c)
@@ -1156,7 +1158,7 @@ def build_town():
     fence(54, 580, 222, 694)
     haystack(302, 678)
     haystack(286, 658)
-    bench(690, 444)
+    bench(380, 444)
     bench(424, 546)
     for x, y, c in [(330, 298, PINE), (438, 290, GOLD), (714, 300, RED), (822, 266, PINE), (470, 174, ORANGE),
                     (684, 174, RED), (210, 444, PINE), (356, 446, RED), (466, 444, PINE),
@@ -1239,6 +1241,24 @@ def townsfolk():
             # the visitor stops a few steps in front, so both can be seen
             spot(key, verb, x, y + 20, 34, (x - 9, y - 24, 18, 26))
     return [f[:4] + [f[4]] for f in folk]
+
+
+def big_guest():
+    """The Big Guest beside the dumpling stalls: their pictures, the ground they take up, where the
+    visitor stands to meet them and the glow of the bud on their head."""
+    x, y = GUEST
+    w, h = guest.SIZE
+    ax, ay = guest.ANCHOR
+    faces = guest.sheet()
+    bw, bh = guest.BUBBLE_SIZE
+    strip = Image.new('RGBA', (faces.width + bw, h), (0, 0, 0, 0))
+    strip.paste(faces, (0, 0))
+    strip.paste(guest.bubble(), (faces.width, 0))
+    strip.save(ART / 'guest.png')
+    block(x - 30, y - 16, 60, 18)
+    spot('guest', 'Talk', x, y + 16, 44, (x - 36, y - 80, 72, 82))
+    lights.append(['bud', x + 3, y - 83])
+    return dict(x=x, y=y, w=w, h=h, anchor=[ax, ay], faces=list(guest.FACES), bubble=[faces.width, 0, bw, bh])
 
 
 # ====================================================================== pictures for the mini-games
@@ -1457,6 +1477,7 @@ ART.mkdir(parents=True, exist_ok=True)
 build_town()
 fallen_leaves()
 folk = townsfolk()
+big = big_guest()
 spot('boat', 'Check', 956, 514, 24, (955, 468, 92, 44))
 chimes = []  # [x, y, depth] of the four wind chimes, which swing when rung
 for i in range(4):
@@ -1471,9 +1492,10 @@ people()
 game_pictures()
 stamps()
 wish.build(ART)
+stall_art.build(ART)
 data = dict(w=W, h=H, edge=EDGE, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
             props=props, lights=lights, windows=windows, glowing=glowing, strings=strings, folk=folk, people=PEOPLE,
-            plates=PLATES, places=PLACES, chimes=chimes)
+            plates=PLATES, places=PLACES, chimes=chimes, guest=big)
 DATA.parent.mkdir(parents=True, exist_ok=True)
 DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 print('sprites', len(sprites), 'placed', len(props), 'blocked', len(blocked), 'spots', len(spots))

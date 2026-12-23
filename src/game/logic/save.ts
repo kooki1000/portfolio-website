@@ -16,6 +16,8 @@ export interface Saved {
   lanterns: string[];
   /** Whether the visitor has had the lantern festival. */
   festival: boolean;
+  /** The mini-games the visitor has played. */
+  played: string[];
 }
 
 const VERSION = 1;
@@ -33,6 +35,7 @@ export const writeSave = ({
   secrets,
   lanterns,
   festival,
+  played,
 }: Saved) =>
   JSON.stringify({
     version: VERSION,
@@ -45,23 +48,25 @@ export const writeSave = ({
     secrets,
     lanterns,
     festival,
+    played,
   });
 
 /** The saved visit, or null if there is none or it can't be read. */
 export function readSave(text: string | null): Saved | null {
   try {
     // Visits saved before there were games have no scores, before the day passed no clock, before
-    // the secrets none of those and before the festival no word of it.
+    // the secrets none of those, before the festival no word of it and before the stall no list of
+    // the games played.
     const saved = JSON.parse(text ?? 'null') ?? {};
     const { version, x, y, stamps, best = {}, clock = 0, time = 'auto' } = saved;
-    const { secrets = [], lanterns = [], festival = false } = saved;
+    const { secrets = [], lanterns = [], festival = false, played = [] } = saved;
     if (version !== VERSION || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-    if (!words(stamps) || !words(secrets) || !words(lanterns)) return null;
+    if (!words(stamps) || !words(secrets) || !words(lanterns) || !words(played)) return null;
     if (!best || typeof best !== 'object' || !Object.values(best).every(Number.isFinite))
       return null;
     if (!Number.isFinite(clock) || !MODES.includes(time)) return null;
     if (typeof festival !== 'boolean') return null;
-    return { x, y, stamps, best, clock, time, secrets, lanterns, festival };
+    return { x, y, stamps, best, clock, time, secrets, lanterns, festival, played };
   } catch {
     return null;
   }
