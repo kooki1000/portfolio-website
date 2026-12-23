@@ -86,7 +86,7 @@ test('ends the round when the last burst has gone', () => {
   assert.equal(game.phase, 'done');
 });
 
-test('lets a casual first try earn the stamp, most of the time', () => {
+test('lets a casual first try earn the stamp more often than not', () => {
   // Someone who watches for a moment, then clicks somewhere around the middle.
   const hand = random(1);
   let wins = 0;
@@ -98,8 +98,8 @@ test('lets a casual first try earn the stamp, most of the time', () => {
     burnOut(game);
     if (game.won) wins++;
   }
-  assert.ok(wins >= rounds * 0.8, `${wins} of ${rounds} won`);
-  assert.ok(wins < rounds, 'the stamp should not be certain');
+  assert.ok(wins >= rounds * 0.6, `${wins} of ${rounds} won`);
+  assert.ok(wins <= rounds * 0.85, `${wins} of ${rounds} won, which is too easy`);
 });
 
 const SCREEN = { width: 480, height: 300 };

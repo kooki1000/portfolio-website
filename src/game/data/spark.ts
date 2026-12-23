@@ -6,7 +6,7 @@ export const SPARK = {
   /** How many shells are in the sky. */
   shells: 36,
   /** Lighting this many in one go earns the stamp. */
-  goal: 20,
+  goal: 30,
   /** A shell drifts this fast, at the slowest and the fastest. */
   speed: [5, 12],
   /** How far a shell's own body reaches. */
