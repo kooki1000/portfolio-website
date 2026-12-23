@@ -1,6 +1,7 @@
 /* The festival's windows: the line along the bottom while the show runs, the card that closes it and
    the command that plays it again. */
 import type { ShowKey } from '../data/festival.ts';
+import { setLine } from '../../lib/marks.ts';
 
 export function createFestivalPanel(
   root: HTMLElement,
@@ -37,7 +38,7 @@ export function createFestivalPanel(
       bar.hidden = false;
     },
     say(part: ShowKey | 'mergeSmall') {
-      if (caption.textContent !== lines[part]) caption.textContent = lines[part];
+      setLine(caption, lines[part]);
     },
     /** Put away the show and bring up the card, with the stamps won and the secrets found. */
     end(secrets: number, stamps: ReadonlySet<string>) {
@@ -47,9 +48,10 @@ export function createFestivalPanel(
       delete root.dataset.festival;
       bar.hidden = true;
       caption.textContent = '';
-      found.textContent = secrets
-        ? found.dataset.some!.replace('{got}', String(secrets))
-        : found.dataset.none!;
+      setLine(
+        found,
+        secrets ? found.dataset.some!.replace('{got}', String(secrets)) : found.dataset.none!,
+      );
       card.showModal();
     },
     /** Offer to play the show again. */

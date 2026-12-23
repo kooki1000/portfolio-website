@@ -1,9 +1,7 @@
 /* Where a Japanese line may break. Only Chromium can find the ends of phrases by itself, so they
    are marked when the site is built, for every browser alike. theme.css keeps the rest whole. */
 import { loadDefaultJapaneseParser } from 'budoux';
-
-/** A mark that takes no room and lets the line break there. */
-export const BREAK = '\u200b';
+import { BREAK } from './marks.ts';
 
 /** The town's name, and words that BudouX would otherwise split. */
 const WHOLE = [

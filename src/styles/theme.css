@@ -65,6 +65,11 @@
   overflow-wrap: anywhere;
 }
 
+/* A phrase with punctuation inside it. */
+.whole {
+  display: inline-block;
+}
+
 html {
   scroll-behavior: smooth;
   text-size-adjust: 100%;

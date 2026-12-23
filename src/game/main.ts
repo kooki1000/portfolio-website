@@ -48,11 +48,14 @@ import {
   loadSound,
   loadVisit,
 } from './ui/storage.ts';
+import { setLine } from '../lib/marks.ts';
 
 declare global {
   interface Window {
     /** For the browser tests. Each mini-game adds its own, under its key. */
     lanternTown?: GameTests & {
+      /** Show a line as the game does. */
+      setLine(element: Element, line: string): void;
       hero(): { x: number; y: number; walking: boolean };
       /** The building the visitor is in. */
       room(): string | null;
@@ -860,6 +863,7 @@ function start() {
   });
 
   window.lanternTown = {
+    setLine,
     hero: () => ({ x: walker.x, y: walker.y, walking: walker.walking }),
     room: () => indoors.room,
     walkTo(x, y) {

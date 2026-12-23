@@ -2,6 +2,7 @@
    news of a stamp and the end of a round. */
 import { KOI } from '../data/koi.ts';
 import type { KoiNews, KoiState } from '../scenes/koi.ts';
+import { setLine } from '../../lib/marks.ts';
 
 interface Words {
   moods: string[];
@@ -38,7 +39,7 @@ export function createKoiPanel(all: HTMLElement) {
 
   const stamped = () => seal.classList.contains('got');
   const fill = (line: string, n: number) => line.replace('{n}', String(n));
-  const write = (name: string, text: string | number) => (part(name).textContent = String(text));
+  const write = (name: string, text: string | number) => setLine(part(name), String(text));
   /** Greyed, not disabled, so that a button keeps the keyboard's focus between casts. */
   const grey = () => {
     cast.setAttribute('aria-disabled', String(busy || left === 0));

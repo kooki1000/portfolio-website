@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { BREAK, phrases } from '../src/lib/phrases.ts';
+import { BREAK, showMarks } from '../src/lib/marks.ts';
+import { phrases } from '../src/lib/phrases.ts';
 
 const lines = ['game', 'info'].flatMap((page) =>
   readFileSync(new URL(`../src/content/${page}/ja.yaml`, import.meta.url), 'utf8').split('\n'),
@@ -24,4 +25,16 @@ test('keeps the town’s name and a few other words whole', () => {
 test('starts no line with a small letter, a closing mark or a wide space', () => {
   for (const line of lines)
     assert.doesNotMatch(phrases(line), /\u200b[ぁぃぅぇぉっゃゅょー、。！？」…\u3000]/);
+});
+
+test('shows the marks in a page’s text, and leaves none in what is read out or copied', () => {
+  const line = phrases('この「提灯」を見て');
+  const page = `<title>${line}</title><p title="${line}" data-line="${line}"> ${line} </p>`;
+  assert.equal(
+    showMarks(page),
+    `<title>この「提灯」を見て</title><p title="この「提灯」を見て" data-line="${line}"> ` +
+      '<span>この<wbr><span class="whole">「提灯」を</span><wbr>見て</span> </p>',
+  );
+  const script = `<script type="application/json">{"a":"${line}"}</script>`;
+  assert.equal(showMarks(script), script);
 });

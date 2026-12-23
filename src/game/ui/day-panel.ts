@@ -1,5 +1,6 @@
 /* What the screen says about the day: the part of it, the time chosen and the news of dusk. */
 import type { Mode, Part } from '../logic/day.ts';
+import { setLine } from '../../lib/marks.ts';
 
 export interface DayWords {
   parts: Record<Part, string>;
@@ -32,7 +33,7 @@ export function createDayPanel(root: HTMLElement, words: DayWords) {
     },
     /** Say something for a few seconds. */
     tell(message: string) {
-      news.textContent = message;
+      setLine(news, message);
       news.hidden = false;
       window.clearTimeout(timer);
       timer = window.setTimeout(hush, 4000);
