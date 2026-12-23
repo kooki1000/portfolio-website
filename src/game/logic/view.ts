@@ -1,3 +1,5 @@
+import type { Point } from './collision.ts';
+
 /** How much of the town a window shows, and how big one art pixel is drawn. */
 export interface View {
   /** Device pixels for one art pixel. Always a whole number, so the art stays crisp. */
@@ -48,4 +50,57 @@ export function viewFor(cssWidth: number, cssHeight: number, dpr: number): View 
     height: toWholeCss(Math.ceil(deviceHeight / pixel), zoom),
     zoom,
   };
+}
+
+/** Something on the screen, in CSS pixels. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The room to leave beside what is in the way, and the least of it that will do. */
+const SPACE = 8;
+const ENOUGH = 6;
+
+/**
+ * Where to centre something of this size so that it covers none of the boxes and stays on the screen:
+ * as near to `wanted` as can be, moving up or down before sideways. Undefined where there is no room.
+ */
+export function clearOfBoxes(
+  wanted: Point,
+  size: { width: number; height: number },
+  boxes: readonly Box[],
+  screen: { width: number; height: number },
+): Point | undefined {
+  const halfWide = size.width / 2;
+  const halfHigh = size.height / 2;
+  const free = ({ x, y }: Point) =>
+    x >= halfWide &&
+    x <= screen.width - halfWide &&
+    y >= halfHigh &&
+    y <= screen.height - halfHigh &&
+    boxes.every(
+      (box) =>
+        x + halfWide <= box.left - ENOUGH ||
+        x - halfWide >= box.right + ENOUGH ||
+        y + halfHigh <= box.top - ENOUGH ||
+        y - halfHigh >= box.bottom + ENOUGH,
+    );
+  const far = ({ x, y }: Point) => Math.hypot(x - wanted.x, y - wanted.y);
+  const beside = boxes.flatMap((box) => [
+    box.left - SPACE - halfWide,
+    box.right + SPACE + halfWide,
+  ]);
+  const overAndUnder = boxes.flatMap((box) => [
+    box.top - SPACE - halfHigh,
+    box.bottom + SPACE + halfHigh,
+  ]);
+  for (const columns of [[wanted.x], [wanted.x, ...beside]]) {
+    const places = columns
+      .flatMap((x) => [wanted.y, ...overAndUnder].map((y) => ({ x, y })))
+      .filter(free);
+    if (places.length) return places.sort((a, b) => far(a) - far(b))[0];
+  }
 }

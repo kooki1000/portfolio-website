@@ -94,7 +94,8 @@ test('can be skipped, is not repeated by itself and can be watched again', async
     return true;
   });
   expect((await show(page)).time).not.toBeNull();
-  await page.waitForTimeout(900);
+  // Past that first moment by the show's own clock, which a slow machine falls behind on.
+  await expect.poll(async () => (await show(page)).time).toBeGreaterThan(0.7);
   await page.keyboard.press('Escape');
   await expect(card(page)).toContainText('1 of 7 secrets found');
   await page.getByRole('button', { name: 'Stay for the festival' }).click();
@@ -141,7 +142,9 @@ test('waits for a visitor who is indoors to step out, and is not offered there',
   await comeBack(page, GAMES, { x: door.x, y: door.y });
   const game = page.locator('[data-game]');
   await expect(game).toHaveAttribute('data-room', 'inn');
-  // Puts away what is said on coming in, which would hold the show back by itself.
+  // Puts away what is said on coming in, which would hold the show back by itself. It comes with
+  // the room's picture.
+  await expect(page.locator('[data-message]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-message]')).toBeHidden();
   // Longer than it takes to fall due out of doors.

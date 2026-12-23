@@ -1,7 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
+import { GAME_PATHS, QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
 import HeaderCard from './HeaderCard.astro';
 import InfoSection from './InfoSection.astro';
 import LanguageToggle from './LanguageToggle.astro';
@@ -28,7 +28,9 @@ const info = entry.data;
       </a>
     ))}
     <LanguageToggle lang={lang} label={info.ui.language} />
-    <span class="game-soon">{info.ui.gameSoon}</span>
+    <a class="cmd game-link" href={GAME_PATHS[lang]}>
+      {info.ui.game}
+    </a>
   </nav>
 
   <main class="column">
@@ -44,10 +46,10 @@ const info = entry.data;
     {SECTION_IDS.map((id) => (
       <InfoSection id={id} section={info.sections[id]} />
     ))}
-    <div class="play window">
+    <a class="play window" href={GAME_PATHS[lang]}>
       <span>{info.ui.play}</span>
-      <span class="soon">{info.ui.comingSoon}</span>
-    </div>
+      <span class="for-laptop">{info.ui.forLaptop}</span>
+    </a>
   </main>
 
   <SectionWindow sections={info.sections} />
@@ -87,11 +89,20 @@ const info = entry.data;
     align-items: center;
     padding: 10px 18px;
     font-size: var(--size-body);
+    text-decoration: none;
   }
 
-  .soon {
+  .for-laptop {
+    display: none;
     color: var(--accent);
     font-size: 16px;
+  }
+
+  /* Where the game page shows a card in place of the town. See NARROW in src/game/main.ts. */
+  @media (max-width: 699px), (max-height: 439px) and (pointer: coarse) {
+    .for-laptop {
+      display: block;
+    }
   }
 
   .side-menu {
@@ -138,11 +149,7 @@ const info = entry.data;
       font-size: 20px;
     }
 
-    .game-soon {
-      display: flex;
-      align-items: center;
-      min-height: 44px;
-      padding-left: 1.1em;
+    .game-link {
       border-top: 2px solid var(--ring-light);
       color: var(--accent);
       font-size: 18px;
@@ -155,8 +162,7 @@ const info = entry.data;
     }
 
     .side-menu > .cmd,
-    .side-menu .language .cmd,
-    .game-soon {
+    .side-menu .language .cmd {
       min-height: 34px;
     }
   }

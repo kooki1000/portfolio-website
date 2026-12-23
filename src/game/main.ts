@@ -119,6 +119,8 @@ function start() {
   let scroll = { x: 0, y: 0 };
   /** What the visitor is walking up to. */
   let heading: Spot | null = null;
+  /** What the prompt is offering. */
+  let offered: Spot | undefined;
   /** The mini-game that has the screen, if one has. */
   let playing: GameKey | null = null;
 
@@ -298,7 +300,19 @@ function start() {
     const [x, y, w, h] = spot.hit;
     const at = toScreen(x + w / 2, y + h / 2);
     const [, place] = TOWN.places.find(([game]) => game === spot.key)!;
-    hint.point(at.x, at.y, words.hint.replace('{place}', words.places[place]));
+    hint.point(at.x, at.y, words.hint.replace('{place}', words.places[place]), underfoot());
+  }
+
+  /** While something is offered, where it and the visitor are on the screen, to be left in sight. */
+  function underfoot() {
+    if (!offered) return [];
+    const box = ([x, y, w, h]: readonly number[]) => {
+      const from = toScreen(x, y);
+      const to = toScreen(x + w, y + h);
+      return { left: from.x, top: from.y, right: to.x, bottom: to.y };
+    };
+    // A character stands on its feet, some 24 art pixels tall.
+    return [box(offered.hit), box([walker.x - 9, walker.y - 24, 18, 28])];
   }
   hint.button.addEventListener('click', () => {
     hint.button.blur();
@@ -391,6 +405,7 @@ function start() {
         ? undefined
         : nearest(indoors.spots(), walker.x, walker.y);
     prompt.hidden = !spot;
+    offered = spot;
     if (!spot) return;
     const [x, y, w] = spot.hit;
     // Above the little lantern, where there is one.
@@ -570,6 +585,17 @@ function start() {
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
     scene: [town, room, ...Object.values(miniGames).map(({ scene }) => scene)],
+    callbacks: {
+      // Without WebGL, Phaser draws on a 2D canvas, and learns which blend modes that has too late
+      // to use them: the night layer would be painted over the town, hiding it. All browsers have
+      // these two.
+      postBoot({ renderer }) {
+        if (renderer.type !== Phaser.CANVAS) return;
+        const { blendModes } = renderer as Phaser.Renderer.Canvas.CanvasRenderer;
+        blendModes[Phaser.BlendModes.MULTIPLY] = 'multiply';
+        blendModes[Phaser.BlendModes.SCREEN] = 'screen';
+      },
+    },
   });
 
   const resize = () => {

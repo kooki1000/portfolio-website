@@ -201,7 +201,10 @@ export class SetPieces {
     };
   }
 
-  /** A great shadow glides the length of the pond, below the surface. */
+  /**
+   * A great shadow glides the length of the pond, below the surface. With motion reduced it lies still
+   * in the middle, and only comes and goes.
+   */
   private whale() {
     const [cx, cy, rx, ry] = TOWN.pond;
     const { textures } = this.scene;
@@ -220,10 +223,11 @@ export class SetPieces {
     };
     return {
       life: 7,
-      draw(t: number) {
-        const x = -60 + (t / 7) * (rx * 2 + 120);
-        const y = ry + Math.sin(t) * 5;
-        const tail = Math.sin(t * 4) * 4;
+      draw(t: number, calm: boolean) {
+        // Head to tail it reaches further back than forward, so it rests a little right of middle.
+        const x = calm ? rx + 10 : -60 + (t / 7) * (rx * 2 + 120);
+        const y = calm ? ry : ry + Math.sin(t) * 5;
+        const tail = calm ? 0 : Math.sin(t * 4) * 4;
         context.clearRect(0, 0, rx * 2, ry * 2);
         context.save();
         context.beginPath();

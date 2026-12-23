@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import rooms from '../../src/game/data/rooms.json' with { type: 'json' };
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, openSettings, walkTo } from './visit.ts';
+import { arrive, openSettings, redrawn, walkTo } from './visit.ts';
 
 const part = (page: Page) => page.locator('[data-part]');
 /** The time of day chosen in the settings, whether or not they are open. */
@@ -66,6 +66,28 @@ test('turns day into night when the temple bell is rung', async ({ page }) => {
   await expect(part(page)).toHaveText('Afternoon');
 });
 
+test('keeps the pointer to the next stamp off what is offered underfoot', async ({ page }) => {
+  // A small window, where the corner windows leave the pointer only the middle.
+  await page.setViewportSize({ width: 720, height: 450 });
+  await arrive(page);
+  const prompt = page.locator('[data-prompt]');
+  for (const key of ['sign', 'cats', 'well']) {
+    const { x, y } = spot(key);
+    await walkTo(page, x, y);
+    await redrawn(page);
+    await expect(prompt, key).toBeVisible();
+    await expect(hint(page), key).toBeVisible();
+    const offer = (await prompt.boundingBox())!;
+    const pointer = (await hint(page).boundingBox())!;
+    const apart =
+      pointer.x >= offer.x + offer.width ||
+      pointer.x + pointer.width <= offer.x ||
+      pointer.y >= offer.y + offer.height ||
+      pointer.y + pointer.height <= offer.y;
+    expect(apart, key).toBe(true);
+  }
+});
+
 test('points to the next stamp until it is won, which brings evening closer', async ({ page }) => {
   await arrive(page);
   await expect(hint(page)).toHaveText('Next stamp: Temple courtyard');
@@ -73,7 +95,7 @@ test('points to the next stamp until it is won, which brings evening closer', as
   // Following the pointer walks up to the monk, who offers the game.
   await hint(page).click();
   await page.evaluate(() => window.lanternTown!.advance(30));
-  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.evaluate(() => {
     const { merge } = window.lanternTown!;
     for (const seconds of [1.5, 2]) {

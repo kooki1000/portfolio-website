@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import rooms from '../../src/game/data/rooms.json' with { type: 'json' };
 import type { Room, RoomKey } from '../../src/game/data/rooms.ts';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, hero, openSettings, walkTo } from './visit.ts';
+import { arrive, hero, openSettings, redrawn, walkTo } from './visit.ts';
 
 const ROOMS = rooms.rooms as unknown as Record<RoomKey, Room>;
 const PROMPTS: Record<string, string> = { Check: 'Check', Talk: 'Talk', Ring: 'Ring the bell' };
@@ -61,6 +61,8 @@ for (const door of town.spots.filter(({ verb }) => verb === 'Enter').map(({ key 
       await openSettings(page);
       await page.getByRole('button', { name: time, exact: true }).click();
       await page.getByRole('button', { name: 'Close' }).click();
+      // The Settings button has the keys until a frame after closing, and Enter would reopen it.
+      await expect(page.locator('[data-open-settings]')).not.toBeFocused();
       await expect(page.locator('[data-part]')).toHaveText(part);
       for (const { key, x, y, verb, when } of ROOMS[room].spots) {
         if (verb === 'Out' || (when !== 'both' && when !== time.toLowerCase())) continue;
@@ -95,6 +97,8 @@ test('takes a visitor who walks up into a door, and lets them walk down out of i
   await page.keyboard.down('ArrowUp');
   await expect.poll(() => inRoom(page)).toBe('inn');
   await page.keyboard.up('ArrowUp');
+  // What is said on coming in holds the keys, and comes with the room's picture.
+  await expect(message(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await page.keyboard.down('ArrowDown');
   await expect.poll(() => inRoom(page)).toBeNull();
@@ -126,8 +130,11 @@ test('goes in and out by clicking', async ({ page }) => {
   };
   const door = spot('shop');
   await walkTo(page, door.x, door.y + 20);
+  // The view follows on the next frame, and the click is aimed by where the view is.
+  await redrawn(page);
   await clickOn(door.hit);
   await expect.poll(() => inRoom(page), { timeout: 10_000 }).toBe('shop');
+  await expect(message(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Go outside' }).click();
   expect(await inRoom(page)).toBeNull();
@@ -241,6 +248,7 @@ test('keeps the town in view until the room is up, and lets a visitor turn back'
       clip: { x: 150, y: 450, width: 300, height: 150 },
       style: '[data-game] > :not([data-canvas]) { visibility: hidden !important; }',
     });
+  await redrawn(page);
   const town = await patch();
   await page.keyboard.press('Enter');
   await expect(game(page)).toHaveAttribute('data-room', 'temple');

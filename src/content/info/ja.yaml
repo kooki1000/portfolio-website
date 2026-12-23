@@ -15,9 +15,9 @@ buttons:
 ui:
   sections: 目次
   language: 言語
-  gameSoon: ゲーム(準備中)
+  game: ゲーム
   play: ゲームで遊ぶ
-  comingSoon: 準備中
+  forLaptop: パソコン向け
 sections:
   about:
     title: 自己紹介

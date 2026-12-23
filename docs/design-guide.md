@@ -259,7 +259,7 @@ The scene grows in half-pixel steps until it covers the screen's height, and mir
 
 ### Phone (390 wide)
 
-One column with 14 px side margins: language toggle, header, a small wrapping menu (About, Business, Tech, Contact), the section panels with each picture inside its panel, then the "Play the game" button. There is no side window and no walking.
+One column with 14 px side margins: language toggle, header, a small wrapping menu (About, Business, Tech, Contact), the section panels with each picture inside its panel, then the "Play the game" button, which opens the game page. Where the game page would only show its card for small screens, the button says that the game is made for a laptop. There is no side window and no walking.
 
 ### Content rules
 
