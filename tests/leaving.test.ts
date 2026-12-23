@@ -62,3 +62,12 @@ test('notices a click past the edge once the visitor gets there', () => {
   assert.equal(clicked(576, 730, 576, 650), 1);
   assert.equal(clicked(100, 334, 160, 334), 0);
 });
+
+test('forgets a click past the edge when the keys take over', () => {
+  const walker = new Walker(ground, 40, 334, 0);
+  const leaving = new Leaving(edge);
+  leaving.click({ x: 5, y: 334 });
+  walker.walkTo(5, 334);
+  assert.equal(hold(walker, leaving, { right: true }, 0.2), 0);
+  assert.equal(hold(walker, leaving, {}, 0.5), 0);
+});

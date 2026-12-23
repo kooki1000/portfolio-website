@@ -49,6 +49,8 @@ export class Leaving {
     const pushing = pushes(this.edge, at, keys);
     let tried = pushing && this.fresh;
     this.fresh = !pushing;
+    // Steering by keys gives up the walk to the click.
+    if (keys.up || keys.down || keys.left || keys.right) this.sought = false;
     if (this.sought && !walking) {
       this.sought = false;
       const [left, top, right, bottom] = this.edge;
