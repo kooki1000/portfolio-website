@@ -148,7 +148,7 @@ The typeface is [DotGothic16](https://fonts.google.com/specimen/DotGothic16), wi
 
 These are the sizes for game screens. The information page uses [its own, smaller scale](#information-page).
 
-**Language coverage:** DotGothic16 covers Japanese, including all JIS X 0208 kanji. It does not cover enough Chinese: about 64% of the most common Simplified characters (GB2312 level 1) and 83% of the most common Traditional ones (Big5 level 1). Chinese needs a second font. Checked on 22 December 2026 against version 5.3.2 of the `@fontsource/dotgothic16` package.
+**Language coverage:** DotGothic16 covers Japanese, including all JIS X 0208 kanji. It does not cover enough Chinese: about 64% of the most common Simplified characters (GB2312 level 1) and 83% of the most common Traditional ones (Big5 level 1). Chinese needs a second font. Checked on 22 December 2026 against version 5.3.2 of the `@fontsource/dotgothic16` package. For now, the information page's two Chinese greetings, 你好 and 哈囉, use four characters cut from [Unifont](../src/assets/fonts/README.txt), which is drawn on the same 16-dot grid.
 
 ## Spacing and layout
 
@@ -205,7 +205,7 @@ A simple, normal website laid over the game's art. It follows the latest mock-up
 | Scene | Fills the screen, shifted 222 px right so the temple stays clear of the column | Stays still while the text scrolls. A few extra landmarks, such as a market stall and a red postbox, give the hero places to visit. |
 | Dim layer | Over the whole scene, `rgba(16,8,40,0.45)` | |
 | Text column | 672 wide, 28 from the left edge | Scrolls |
-| Menu window | 196 wide, top right | Section links with ▶ on the current one, the EN / 日本語 toggle and a link to the game |
+| Menu window | 196 wide, top right | Section links with ▶ on the current one, the EN / 日本語 toggle and a link to the game, as large as the others, in gold with a pixel game controller |
 | Section window | 420 wide, bottom right | A title, a 126 × 56 art px picture and a one-line caption, all changing with the section |
 | Hero, alone | In the scene | Walk to a different spot for each section |
 
