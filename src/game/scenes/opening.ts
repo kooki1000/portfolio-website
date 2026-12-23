@@ -297,17 +297,18 @@ export class OpeningShow {
     const { x, y } = TOWN.guest;
     const beat = calm ? 0 : Math.floor(time * 9) % 2;
     for (const side of [-1, 1]) {
-      for (let line = 0; line < 3; line++) {
-        const from = x + side * (43 + line * 7 + beat * 2);
-        const top = y - 40 - line * 2;
-        for (let i = 0; i < 6 + line * 2; i++) {
-          const dx = (i % 4 < 2 ? i % 2 : 1 - (i % 2)) * 3 * side;
-          this.marks
-            .fillStyle(0x2a1c30)
-            .fillRect(from + dx - 1, top + i * 3 - 1, 4, 5)
-            .fillStyle(0xfff4c0)
-            .fillRect(from + dx, top + i * 3, 2, 3);
-        }
+      for (let line = 0; line < 2; line++) {
+        const from = x + side * (44 + line * 11 + beat * 2);
+        const top = y - 40 - line * 3;
+        const steps = Array.from({ length: 10 + line * 3 }, (_, i) => ({
+          px: from + [0, 1, 2, 3, 2, 1][i % 6] * side,
+          py: top + i * 2,
+        }));
+        // All the dark first, so that it edges the line without breaking it up.
+        this.marks.fillStyle(0x2a1c30);
+        for (const { px, py } of steps) this.marks.fillRect(px - 1, py - 1, 4, 4);
+        this.marks.fillStyle(0xfff4c0);
+        for (const { px, py } of steps) this.marks.fillRect(px, py, 2, 2);
       }
     }
   }
