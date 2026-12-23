@@ -30,6 +30,7 @@ import { createSettings } from './ui/settings.ts';
 import { createSound } from './ui/sound.ts';
 import {
   forgetVisit,
+  keepLevel,
   keepSound,
   keepVisit,
   loadLevels,
@@ -218,6 +219,15 @@ function start() {
       keepSound(on);
       // So that switching it on is heard at once: a tone that small speakers can carry.
       sound.play('tag');
+    },
+    levels: sound.levels,
+    onLevel(kind, level) {
+      sound.setLevel(kind, level);
+      keepLevel(kind, level);
+    },
+    // The music is heard as its slider moves. The effects give a tone to judge theirs by.
+    onLevelSet(kind) {
+      if (kind === 'effects') sound.play('tag');
     },
     onStartOver() {
       dialogue.say({

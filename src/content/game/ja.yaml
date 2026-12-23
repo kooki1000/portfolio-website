@@ -61,9 +61,11 @@ time:
   day: 昼
   night: 夜
 sound:
-  label: 効果音
+  label: サウンド
   on: オン
   off: オフ
+  music: BGM
+  effects: 効果音
 news:
   evening: 日が傾いてきました。
   night: 夜になりました。町に灯りがともります。
