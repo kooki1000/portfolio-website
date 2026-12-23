@@ -157,8 +157,6 @@ test('keeps the Japanese name of the town on one line', async ({ page }) => {
     const range = document.createRange();
     const tops = new Set<number>();
     for (let i = text.indexOf('「'); i <= text.indexOf('」'); i++) {
-      // Word joiners hold the name together and take no room.
-      if (text[i] === '\u2060') continue;
       range.setStart(node, i);
       range.setEnd(node, i + 1);
       tops.add(Math.round(range.getClientRects()[0].top));

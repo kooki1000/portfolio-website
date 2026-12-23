@@ -25,7 +25,8 @@ export class Talk {
 
   /** As much of the line as has been typed. */
   get shown(): string {
-    const characters = Array.from(this.line);
+    // The mark for where a line may break comes with the character after it.
+    const characters = this.line.match(/\u200b?[^\u200b]/gu) ?? [];
     const typed = CHARACTERS * (1 + Math.floor(this.time / EVERY));
     return this.instant || this.skipped ? this.line : characters.slice(0, typed).join('');
   }
