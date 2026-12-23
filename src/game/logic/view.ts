@@ -13,6 +13,18 @@ export interface View {
 const WIDTH = 480;
 const HEIGHT = 290;
 
+/**
+ * The first size from `size` up that is a whole number of CSS pixels wide. A canvas with a fraction of a
+ * CSS pixel is snapped by the browser, which draws one row or column of the art a screen pixel narrow.
+ */
+function toWholeCss(size: number, zoom: number): number {
+  // Stops after a few tries, for screen densities where no size comes out whole.
+  for (let n = size; n < size + 20; n++) {
+    if (Math.abs(n * zoom - Math.round(n * zoom)) < 1e-6) return n;
+  }
+  return size;
+}
+
 /** A view of close to 480 x 300 art pixels that covers a window of the given CSS size. */
 export function viewFor(cssWidth: number, cssHeight: number, dpr: number): View {
   const deviceWidth = cssWidth * dpr;
@@ -20,10 +32,11 @@ export function viewFor(cssWidth: number, cssHeight: number, dpr: number): View 
   // Rounds up to the next whole size once it is 40% of the way there.
   const fit = Math.min(deviceWidth / WIDTH, deviceHeight / HEIGHT);
   const pixel = Math.max(2, Math.floor(fit + 0.6));
+  const zoom = pixel / dpr;
   return {
     pixel,
-    width: Math.ceil(deviceWidth / pixel),
-    height: Math.ceil(deviceHeight / pixel),
-    zoom: pixel / dpr,
+    width: toWholeCss(Math.ceil(deviceWidth / pixel), zoom),
+    height: toWholeCss(Math.ceil(deviceHeight / pixel), zoom),
+    zoom,
   };
 }

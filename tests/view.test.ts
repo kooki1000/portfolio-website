@@ -10,6 +10,8 @@ const WINDOWS = [
   [1536, 730, 1.25],
   [1920, 960, 1],
   [2560, 1300, 1],
+  [1367, 769, 2],
+  [1279, 719, 1.5],
 ] as const;
 
 test('draws each art pixel as a whole number of device pixels', () => {
@@ -17,6 +19,15 @@ test('draws each art pixel as a whole number of device pixels', () => {
     const { pixel, zoom } = viewFor(w, h, dpr);
     assert.ok(Number.isInteger(pixel), `${w} x ${h}`);
     assert.equal(zoom * dpr, pixel);
+  }
+});
+
+test('makes the canvas a whole number of CSS pixels', () => {
+  for (const [w, h, dpr] of WINDOWS) {
+    const { width, height, zoom } = viewFor(w, h, dpr);
+    for (const length of [width * zoom, height * zoom]) {
+      assert.ok(Math.abs(length - Math.round(length)) < 1e-6, `${w} x ${h} at ${dpr}: ${length}`);
+    }
   }
 });
 
