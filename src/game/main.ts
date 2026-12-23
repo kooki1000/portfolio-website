@@ -570,6 +570,17 @@ function start() {
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
     scene: [town, room, ...Object.values(miniGames).map(({ scene }) => scene)],
+    callbacks: {
+      // Without WebGL, Phaser draws on a 2D canvas, and learns which blend modes that has too late
+      // to use them: the night layer would be painted over the town, hiding it. All browsers have
+      // these two.
+      postBoot({ renderer }) {
+        if (renderer.type !== Phaser.CANVAS) return;
+        const { blendModes } = renderer as Phaser.Renderer.Canvas.CanvasRenderer;
+        blendModes[Phaser.BlendModes.MULTIPLY] = 'multiply';
+        blendModes[Phaser.BlendModes.SCREEN] = 'screen';
+      },
+    },
   });
 
   const resize = () => {

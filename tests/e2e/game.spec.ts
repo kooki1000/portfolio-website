@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openSettings } from './visit.ts';
+import { arrive, colours, openSettings, redrawn } from './visit.ts';
 
 /** Errors the page reports while a test runs. */
 function errorsOf(page: Page) {
@@ -47,6 +47,9 @@ for (const path of ['/game/', '/ja/game/']) {
     await page.goto(path);
     await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
     await expectWholePixels(page);
+    // The town is in the picture, not only the colour of the air over it.
+    await redrawn(page);
+    expect(await colours(page)).toBeGreaterThan(50);
     await testInfo.attach('town', { body: await page.screenshot(), contentType: 'image/png' });
 
     await page.setViewportSize({ width: 1100, height: 700 });
@@ -92,4 +95,24 @@ test.describe('without JavaScript', () => {
     await page.getByRole('link', { name: '日本語' }).click();
     await expect(page).toHaveURL(/\/ja\/game\/$/);
   });
+});
+
+test('draws the town where there is no WebGL, by day and by night', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: unknown[]
+    ) {
+      return String(args[0]).includes('webgl') ? null : get.apply(this, args);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await arrive(page);
+  await redrawn(page);
+  expect(await colours(page), 'day').toBeGreaterThan(50);
+  await page.keyboard.press('KeyN');
+  await page.keyboard.press('KeyN');
+  await expect(page.locator('[data-part]')).toHaveText('Night');
+  await redrawn(page);
+  expect(await colours(page), 'night').toBeGreaterThan(50);
 });
