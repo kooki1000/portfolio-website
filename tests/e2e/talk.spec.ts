@@ -152,7 +152,8 @@ test('keeps the Japanese name of the town on one line', async ({ page }) => {
   const caption = page.locator('[data-scene-caption]');
   await expect(caption).toContainText('支度');
   const lines = await caption.evaluate((element) => {
-    const node = element.firstChild!;
+    // The name stands in the caption's first run of text.
+    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
     const text = node.textContent!;
     const range = document.createRange();
     const tops = new Set<number>();
