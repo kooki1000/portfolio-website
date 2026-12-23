@@ -19,6 +19,7 @@ const lines = JSON.stringify({
   tipped: koi.tipped,
   kept: koi.kept,
   earned: koi.earned,
+  missed: koi.missed,
 }).replaceAll('<', '\\u003c');
 ---
 
@@ -26,12 +27,18 @@ const lines = JSON.stringify({
   <section class="window score" aria-labelledby="koi-title">
     <h2 id="koi-title">{words.games.koi}</h2>
     <dl>
-      <dt>{koi.banked}</dt>
-      <dd data-koi-banked>0</dd>
-      <dt>{koi.best}</dt>
-      <dd data-koi-best>0</dd>
-      <dt>{koi.left}</dt>
-      <dd data-koi-left>{KOI.buckets}</dd>
+      <div>
+        <dt>{koi.banked}</dt>
+        <dd data-koi-banked>0 / {KOI.goal}</dd>
+      </div>
+      <div>
+        <dt>{koi.best}</dt>
+        <dd data-koi-best>0</dd>
+      </div>
+      <div>
+        <dt>{koi.left}</dt>
+        <dd data-koi-left>{KOI.buckets}</dd>
+      </div>
     </dl>
     <p class="turtle">
       <span>{koi.turtle}</span>
@@ -67,6 +74,7 @@ const lines = JSON.stringify({
     <p>
       {koi.banked} <span data-koi-final>0</span> · {koi.best} <span data-koi-record>0</span>
     </p>
+    <p class="missed" data-koi-missed hidden></p>
     <div class="actions">
       <button class="cmd" type="button" data-koi-again>
         {koi.again}
@@ -117,15 +125,18 @@ const lines = JSON.stringify({
   }
 
   dl {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0 12px;
     margin: 0;
+  }
+
+  /* Each row spaces itself, so that a long label and a long number never add up. */
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   dd {
     margin: 0;
-    text-align: right;
     color: var(--accent);
   }
 
@@ -261,6 +272,11 @@ const lines = JSON.stringify({
     transform: translate(-50%, -50%);
   }
 
+  .missed {
+    font-size: 20px;
+    color: var(--accent);
+  }
+
   .over .actions {
     gap: 0 32px;
   }
@@ -269,17 +285,47 @@ const lines = JSON.stringify({
     font-size: 26px;
   }
 
+  /* Smaller words keep each label on one line beside the pond. */
+  @media (max-width: 899px) {
+    .score {
+      left: 12px;
+      gap: 8px;
+      width: min(250px, 50% - 182px);
+      padding: 10px 8px;
+      font-size: 16px;
+    }
+
+    dl div {
+      gap: 6px;
+      white-space: nowrap;
+    }
+  }
+
   /* A short window has no room for the how-to, and the buttons move to the very bottom. */
   @media (max-height: 560px) {
     .how {
       display: none;
     }
 
+    /* The count and the news share a line, so that the window stays clear of the pond. */
     .line {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
       bottom: 8px;
-      gap: 0;
-      padding: 6px 16px 2px;
-      font-size: 18px;
+      gap: 0 16px;
+      width: min(640px, 100% - 32px);
+      padding: 4px 16px 0;
+      font-size: 17px;
+    }
+
+    .line .actions {
+      width: 100%;
+    }
+
+    /* The news says it already when the bucket has just been emptied. */
+    .bucket[data-empty] {
+      display: none;
     }
 
     .line .actions .cmd {

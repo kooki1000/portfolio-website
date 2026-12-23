@@ -117,6 +117,7 @@ const game = defineCollection({
       kept: text,
       again: text,
       over: text,
+      missed: text,
       earned: text,
     }),
     startOver: text,

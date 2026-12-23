@@ -1,5 +1,6 @@
 /* What is drawn in HTML around Greedy Koi: the score, the turtle's mood, what just happened, the
    news of a stamp and the end of a round. */
+import { KOI } from '../data/koi.ts';
 import type { KoiNews, KoiState } from '../scenes/koi.ts';
 
 interface Words {
@@ -11,6 +12,8 @@ interface Words {
   caught: string;
   start: string;
   earned: string;
+  /** Has {goal} for the koi the stamp takes. */
+  missed: string;
 }
 
 /** `all` holds Greedy Koi's windows and nothing else. */
@@ -30,6 +33,7 @@ export function createKoiPanel(all: HTMLElement) {
   let bucket = 0;
   let left = 0;
 
+  const stamped = () => seal.classList.contains('got');
   const fill = (line: string, n: number) => line.replace('{n}', String(n));
   const write = (name: string, text: string | number) => (part(name).textContent = String(text));
   /** Greyed, not disabled, so that a button keeps the keyboard's focus between casts. */
@@ -67,10 +71,12 @@ export function createKoiPanel(all: HTMLElement) {
     change(state: KoiState, best: number, happened: KoiNews | null) {
       bucket = state.bucket;
       left = state.left;
-      write('banked', state.banked);
+      // Counted toward the stamp until there is one, then simply counted.
+      write('banked', stamped() ? state.banked : `${state.banked} / ${KOI.goal}`);
       write('best', best);
       write('left', state.left);
       write('bucket', fill(words.bucket, state.bucket));
+      part('bucket').toggleAttribute('data-empty', state.bucket === 0);
       write('mood', words.moods[state.mood]);
       temper.dataset.level = String(state.mood);
       temper.querySelectorAll('i').forEach((lamp, i) => {
@@ -90,6 +96,8 @@ export function createKoiPanel(all: HTMLElement) {
     over(banked: number, best: number) {
       write('final', banked);
       write('record', best);
+      write('missed', words.missed.replace('{goal}', String(KOI.goal)));
+      part('missed').hidden = stamped();
       // News of a stamp won with the last bucket stays up, clear of this window.
       end.hidden = false;
       again.focus({ preventScroll: true });

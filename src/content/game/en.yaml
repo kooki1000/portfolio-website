@@ -103,6 +103,7 @@ koi:
   kept: 'Banked, safe from the turtle: {n}.'
   again: Play again
   over: That is the day’s fishing done.
+  missed: No stamp yet. Bank {goal} koi in one round to get it.
   earned: Stamp earned!
 
 lines:
