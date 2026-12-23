@@ -37,7 +37,7 @@ python3 -B tools/art/rooms.py   # the building interiors, after build.py
 | `npm run lint:fix`      | Fixes what the linter can                                               |
 | `npm run build`         | Builds the static site into `dist/`                                     |
 | `npm run preview`       | Serves the built site                                                   |
-| `npm run e2e`           | Browser tests of the game page, in Chromium                             |
+| `npm run e2e`           | Browser tests, in Chromium                                              |
 | `npm run e2e:browsers`  | The same tests in Firefox and WebKit, Safari's engine                   |
 | `npm run build:preview` | A copy of the game page to share privately, in `dist-preview/`          |
 

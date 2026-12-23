@@ -1,4 +1,4 @@
-/* Browser checks for the game page. Run with "npm run e2e".
+/* Browser checks. Run with "npm run e2e".
    The first time on a new machine: npx playwright install chromium firefox webkit */
 import { defineConfig } from '@playwright/test';
 

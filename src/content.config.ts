@@ -39,9 +39,9 @@ const info = defineCollection({
     ui: z.strictObject({
       sections: text,
       language: text,
-      gameSoon: text,
+      game: text,
       play: text,
-      comingSoon: text,
+      forLaptop: text,
     }),
     sections: z.strictObject({
       about: section,

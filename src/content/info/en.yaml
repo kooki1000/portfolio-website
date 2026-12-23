@@ -15,9 +15,9 @@ buttons:
 ui:
   sections: Sections
   language: Language
-  gameSoon: Game (soon)
+  game: Game
   play: Play the game
-  comingSoon: Coming soon
+  forLaptop: Made for a laptop
 sections:
   about:
     title: About
