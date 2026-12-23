@@ -73,7 +73,7 @@ These timings are first values and easy to change, in `src/game/data/day.ts`. Th
 
 ### What each stamp lights
 
-A game's hanging lanterns stay dark until its stamp is won. Lantern Merge lights the lanterns by the temple and the courtyard, and One-Spark Fireworks those over the rooftops. Greedy Koi and Wish Lanterns will get theirs when they are built.
+A game's hanging lanterns stay dark until its stamp is won. Lantern Merge lights the lanterns by the temple and the courtyard, One-Spark Fireworks those over the rooftops and Greedy Koi those along the pond. Wish Lanterns will get theirs when it is built.
 
 The lantern sent up in Lantern Merge joins the town's sky: it rises from the monk's table and drifts over the courtyard.
 
@@ -120,6 +120,7 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Time of day | N, or the Time command |
 | Go to the next stamp | Click the pointer |
 | Drop a lantern (Lantern Merge) | Move the mouse and click |
+| Cast and bank (Greedy Koi) | Click the buttons |
 | Close, or leave a game | Escape |
 
 While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
@@ -143,7 +144,9 @@ A keeper offers **Play** or **Not now**. A game takes the screen, with the town 
 
 Lantern Merge is built. There are six sizes, each its own colour. A lantern of the largest size floats off into the sky, which earns the stamp; it takes about a minute, and play goes on for score. The table spills if the pile stays above the line for two seconds. Its goals and odds are in `src/game/data/merge.ts`.
 
-The other three are not built yet, so their keepers only talk. In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
+Greedy Koi is built. Each cast brings a koi into the bucket, or the turtle, which tips it over and grows likelier as the bucket fills. Banking moves the bucket's koi to the keep tub for good. A round is six buckets, and ten koi banked in all earns the stamp; play goes on for score. Its goal and odds are in `src/game/data/koi.ts`, and its pictures are drawn by `tools/art/koi.py`.
+
+The other two are not built yet, so their keepers only talk. In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
 
 ![The preview card for Lantern Merge](images/town/screen-game.png)
 
