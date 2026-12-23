@@ -179,7 +179,7 @@ Motion is small and regular, and the writing is short and warm.
 
 | Motion | Behaviour |
 | --- | --- |
-| Walking | One 24 px step every 85 ms, companions trailing behind |
+| Walking | One 24 px step every 85 ms |
 | Typed text | 2 characters every 28 ms |
 | ▼ arrow | Blinks every 0.9 s |
 | Floating object | Rises 18 px over 1.6 s, then back |
@@ -196,18 +196,18 @@ In the game:
 
 ## Information page
 
-A simple, normal website laid over the game's art. It follows the latest mock-up, layout C on the [information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): a text column on the left, the temple in view on the right, and a window and characters that respond to scrolling.
+A simple, normal website laid over the game's art. It follows the latest mock-up, layout C on the [information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): a text column on the left, the temple in view on the right, and a window and a hero that respond to scrolling.
 
 ### Desktop (1440 × 900)
 
 | Part | Position and size | Behaviour |
 | --- | --- | --- |
-| Scene | Fills the screen, shifted 222 px right so the temple stays clear of the column | Stays still while the text scrolls. A few extra landmarks, such as a market stall and a red postbox, give the characters places to visit. |
+| Scene | Fills the screen, shifted 222 px right so the temple stays clear of the column | Stays still while the text scrolls. A few extra landmarks, such as a market stall and a red postbox, give the hero places to visit. |
 | Dim layer | Over the whole scene, `rgba(16,8,40,0.45)` | |
 | Text column | 672 wide, 28 from the left edge | Scrolls |
 | Menu window | 196 wide, top right | Section links with ▶ on the current one, the EN / 日本語 toggle and a link to the game |
 | Section window | 420 wide, bottom right | A title, a 126 × 56 art px picture and a one-line caption, all changing with the section |
-| Hero and two companions | In the scene | Walk to a different spot for each section |
+| Hero, alone | In the scene | Walk to a different spot for each section |
 
 ### Column structure
 
@@ -243,8 +243,8 @@ Sizes are in px. Body line height is 1.6, and secondary text is `#d5dbff`.
 
 - A section becomes current when its top passes 35% of the way down the screen. A short section stays current while its heading is still on screen, so a menu link never lands on the next one. The last section becomes current at the bottom of the page.
 - The section window pops in with a 0.24 s stepped rise.
-- The characters take one 24 px step every 85 ms, with the companions trailing. They cross the water only at the bridge.
-- With reduced motion, the window does not animate and the characters jump to their spots.
+- The hero takes one 24 px step every 85 ms, and crosses the water only at the bridge.
+- With reduced motion, the window does not animate and the hero jumps to each spot.
 
 ### Other screen sizes
 
@@ -294,5 +294,5 @@ The information page art is in `src/assets/art/`. The game's art is in `src/asse
 ## Still open
 
 - How the game shows technical and business skills. Its town, story and mini-games are described in [town.md](town.md).
-- Whether the walking characters on the information page are fun or distracting, and how opaque the layer behind the text should be.
+- Whether the walking hero on the information page is fun or distracting, and how opaque the layer behind the text should be.
 - Which font Chinese text will use.
