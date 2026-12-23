@@ -49,15 +49,15 @@ The temple bell hangs here. Ringing it turns day into night, or night into day.
 | --- | --- | --- | --- | --- |
 | On entry | Day | | The hall is cool and still. Above the steps hangs the Great Lantern. | 本堂はひんやりと静まり返っています。壇の上には大提灯が下がっています。 |
 | On entry | Night | | Candlelight fills the empty hall. The Great Lantern hangs above the steps. | だれもいない本堂に、ろうそくの灯りが揺れています。壇の上には大提灯が下がっています。 |
-| Great Lantern | 0 of 4 stamps | 214, 48, 52, 64 | The Great Lantern is dark. Its four faces wait, one for each game. | 大提灯はまだ暗いままです。四つの面が、四つの遊びを待っています。 |
+| Great Lantern | 0 of 4 stamps | 214, 48, 52, 64 | The Great Lantern is dark. Its four faces wait, one for each game. | 大提灯はまだ暗いままです。四つの面は、スタンプをもらうたびに一つずつ灯るようです。 |
 | Great Lantern | 1 of 4 stamps | 214, 48, 52, 64 | One of the Great Lantern’s four faces is glowing. | 大提灯の四つの面のうち、一つが灯っています。 |
 | Great Lantern | 2 of 4 stamps | 214, 48, 52, 64 | Two of the Great Lantern’s four faces are glowing. | 大提灯の四つの面のうち、二つが灯っています。 |
 | Great Lantern | 3 of 4 stamps | 214, 48, 52, 64 | Three faces are glowing. Just one game to go. | 三つの面が灯りました。残る遊びは、あと一つです。 |
 | Great Lantern | 4 of 4 stamps | 214, 48, 52, 64 | All four faces glow, and the Great Lantern floats. | 四つの面がすべて灯り、大提灯がふわりと浮かんでいます。 |
 | Temple bell | Day, rings to night | 388, 120, 56, 64 | The bell rings. Night falls at once. | ゴーン。町はたちまち夜になりました。 |
 | Temple bell | Night, rings to day | 388, 120, 56, 64 | The bell rings. Day returns to the town. | ゴーン。町に昼がもどってきました。 |
-| Offering box | Both | 224, 140, 32, 24 | You drop in a coin and wish the town a fine night. | お賽銭を入れて、今夜の祭りがうまくいくように願いました。 |
-| Spare lanterns | Both | 40, 126, 62, 46 | Spare lanterns for the monk’s table, stacked by size. | 和尚さんの台に足す提灯が、大きさごとに積んであります。 |
+| Offering box | Both | 224, 140, 32, 24 | You drop in a coin and wish the town a fine night. | お賽銭を入れて、今夜の祭りがうまくいくよう手を合わせました。 |
+| Spare lanterns | Both | 40, 126, 62, 46 | Spare lanterns for the monk’s table, stacked by size. | 和尚さんの台で使う予備の提灯が、大きさごとに積んであります。 |
 | Novice | Day | 86, 184, 18, 28 | Novice: “I polished the Great Lantern myself! Please don’t tell the monk I used my sleeve.” | 小僧「大提灯は、ぼくが磨いたんです！　袖でふいたことは、和尚さまにはないしょですよ」 |
 | Broom | Night | 260, 234, 24, 48 | A broom leans by the door. The novice has gone to see the lights. | 戸口にほうきが立てかけてあります。小僧さんは灯りを見に行ったようです。 |
 
@@ -76,7 +76,7 @@ The temple bell hangs here. Ringing it turns day into night, or night into day.
 | --- | --- | --- | --- | --- |
 | On entry | Day | | The inn smells of fresh straw mats. Every key is off its hook. | 畳のいい香りがします。鍵掛けには、鍵が一本も残っていません。 |
 | On entry | Night | | The lamps are turned low. Someone is already asleep. | 灯りは落とされています。もう眠っているお客さんがいます。 |
-| Innkeeper | Day | 126, 100, 20, 26 | Innkeeper: “Every bed is taken tonight, I’m afraid. Stay for a cup of tea, at least.” | おかみ「あいにく今夜は満室でして。せめて、お茶だけでも召し上がってくださいな」 |
+| Innkeeper | Day | 126, 100, 20, 26 | Innkeeper: “Every bed is taken tonight, I’m afraid. Stay for a cup of tea, at least.” | おかみ「あいにく今夜は満室でして。せめてお茶だけでも、いかがですか」 |
 | Innkeeper | Night | 126, 100, 20, 26 | Innkeeper: “Shh. Someone came a very long way and is already asleep.” | おかみ「しーっ。遠くからいらしたお客さんが、もうお休みなんです」 |
 | Guest book | Both | 150, 117, 30, 17 | The guest book holds names in four kinds of writing. The last line is still blank. | 宿帳には、いろいろな国の文字で名前が並んでいます。最後の一行は、まだ空いています。 |
 | Telescope | Both | 250, 104, 44, 58 | A note by the telescope: “Tapped the star in the pond three times. Something flew!” | 望遠鏡のそばに走り書き。「池の星を三回つついたら、何かが飛んでいった！」 |
@@ -100,10 +100,10 @@ The temple bell hangs here. Ringing it turns day into night, or night into day.
 | On entry | Day | | Lanterns, jars and rope fill the shelves to the top. | 提灯に壺に縄。棚は上まで品物でいっぱいです。 |
 | On entry | Night | | The shelves are almost empty. | 棚はほとんど空っぽです。 |
 | Shopkeeper | Day | 226, 104, 20, 24 | Shopkeeper: “A hundred lanterns left. Sell them cheap now, or wait for dusk? What would you do?” | 店主「提灯が百個も残ってましてね。今のうちに安く売るか、日暮れまで待つか。お客さんならどうします？」 |
-| Shopkeeper | Night | 226, 104, 20, 24 | Shopkeeper: “The moment the sun set, in they all came. Look, nearly sold out!” | 店主「日が落ちたとたん、大にぎわいでしたよ。ごらんのとおり、ほぼ売り切れです」 |
-| Price board | Both | 42, 46, 68, 42 | “Paper lanterns, three for 10 G.” The ink is still wet. | 「提灯　三つで10G」。墨がまだ乾いていません。 |
+| Shopkeeper | Night | 226, 104, 20, 24 | Shopkeeper: “The moment the sun set, in they all came. Look, nearly sold out!” | 店主「日が落ちたとたん、大にぎわいでしたよ。ごらんのとおり、もう残りわずかです」 |
+| Price board | Both | 42, 46, 68, 42 | “Paper lanterns, three for 10 G.” The ink is still wet. | 「提灯　三つ10G」。墨がまだ乾いていません。 |
 | Trade map | Both | 328, 30, 64, 58 | Three ports are marked on the map. Red thread ties each of them to this town. | 地図の三つの港には印があり、どれも赤い糸でこの町と結ばれています。 |
-| Ledger | Both | 256, 118, 30, 18 | The ledger notes who bought what, and why. One line reads: “likes the round ones”. | 帳面には、誰が何をなぜ買ったかが書いてあります。ある行には「丸いのがお好き」。 |
+| Ledger | Both | 256, 118, 30, 18 | The ledger notes who bought what, and why. One line reads: “likes the round ones”. | 帳面には、誰が何を買ったかだけでなく、その理由まで書いてあります。ある行には「丸いのがお好き」。 |
 | Crates | Both | 362, 142, 74, 60 | Crates fresh off the boats, each stamped with its port’s mark. | 船から降ろしたばかりの木箱。それぞれに港の印が押してあります。 |
 | Glass floats | Both | 120, 46, 44, 38 | Blue glass floats turn slowly in the window. | 窓辺で、青いガラスの浮き玉がゆっくり回っています。 |
 
@@ -111,8 +111,8 @@ By day the shopkeeper’s question offers two answers:
 
 | Answer | In Japanese | Reply | Reply in Japanese |
 | --- | --- | --- | --- |
-| Sell now | 今のうちに売る | Shopkeeper: “Sensible. Coins in hand. I’ll keep a few back for dusk.” | 店主「手堅いですな。では、日暮れの分を少しだけ取っておきましょう」 |
-| Wait for dusk | 日暮れまで待つ | Shopkeeper: “Once it’s dark, everyone wants one. You know your customers.” | 店主「暗くなれば、みんな欲しくなる。お客さん、商売がわかっていますな」 |
+| Sell now | 今のうちに売る | Shopkeeper: “Sensible. Coins in hand. I’ll keep a few back for dusk.” | 店主「手堅いですね。では、日暮れの分を少しだけ取っておきましょう」 |
+| Wait for dusk | 日暮れまで待つ | Shopkeeper: “Once it’s dark, everyone wants one. You know your customers.” | 店主「暗くなれば、みんな欲しくなる。お客さん、商売が分かってますね」 |
 
 ## Teahouse
 
@@ -134,7 +134,7 @@ By day the shopkeeper’s question offers two answers:
 | Scroll | Both | 264, 24, 40, 72 | The scroll reads 箸, 橋, 端: chopsticks, bridge, edge. All are “hashi”. Only the pitch tells them apart. | 掛け軸には「箸・橋・端」。どれも読みは「はし」。聞き分ける手がかりは、音の高低です。 |
 | Kettle | Both | 228, 148, 30, 34 | The iron kettle hisses. The roasted tea is nearly ready. | 鉄瓶がしゅんしゅん鳴っています。ほうじ茶がもうすぐ入りそうです。 |
 | Go board | Both | 78, 164, 60, 40 | A game of go, left halfway. Black has been thinking for a very long time. | 打ちかけの碁盤。黒番は、ずいぶん長いこと考えているようです。 |
-| Card table | Day | 360, 192, 30, 44 | A bridge score sheet, signed with four paw prints. | ブリッジの得点表。署名は、肉球が四つです。 |
+| Card table | Day | 360, 192, 30, 44 | A bridge score sheet, signed with four paw prints. | ブリッジの得点表。署名の代わりに、肉球の跡が四つあります。 |
 | Card table | Night | 360, 192, 30, 44 | White cat: “Two hearts.” | 白猫「ツー・ハート」 |
 | Card table | Night | 360, 192, 30, 44 | Black cat: “Meow. Pass.” | 黒猫「にゃあ。パス」 |
 
@@ -153,8 +153,8 @@ By day the shopkeeper’s question offers two answers:
 | --- | --- | --- | --- | --- |
 | On entry | Day | | Something good is simmering. | ぐつぐつと、おいしそうな音がします。 |
 | On entry | Night | | The pot is still warm. | 鍋はまだ温かいままです。 |
-| Grandmother | Day | 242, 190, 20, 28 | Grandmother: “Steamed or fried, it’s my cabbage inside. I take no side.” | おばあさん「蒸すのも焼くのも、中身はうちの畑の野菜だよ。どっちの味方もしないさ」 |
-| Note | Night | 302, 186, 20, 16 | A note by the pot: “Gone to see the lanterns. Help yourself.” | 鍋のそばに書き置き。「提灯を見に行ってきます。遠慮せずにお食べ」 |
+| Grandmother | Day | 242, 190, 20, 28 | Grandmother: “Steamed or fried, it’s my cabbage inside. I take no side.” | おばあさん「蒸そうが焼こうが、中身はうちの畑の野菜だよ。どっちの味方もしないさ」 |
+| Note | Night | 302, 186, 20, 16 | A note by the pot: “Gone to see the lanterns. Help yourself.” | 鍋のそばに書き置き。「提灯を見に行ってくるよ。遠慮しないでお食べ」 |
 | Cat | Night | 242, 176, 20, 18 | The cat is guarding the pot. Very seriously. With its eyes shut. | 猫が鍋の番をしています。目はつぶっていますが。 |
 | Dumpling tray | Both | 338, 194, 76, 34 | Rows of dumplings, not yet steamed or fried. Here they are still friends. | 蒸す前、焼く前の餃子がずらり。ここではまだ、けんかになりません。 |
 | Blocks | Both | 382, 104, 58, 56 | Blocks stacked like a stair. A little wooden hero is halfway up. | 積み木の階段です。小さな木の勇者が、途中まで登っています。 |
@@ -176,7 +176,7 @@ By day the shopkeeper’s question offers two answers:
 | --- | --- | --- | --- | --- |
 | On entry | Day | | Shells dry on their racks. Nothing in here is allowed to burn. | 棚には花火玉がずらり。ここは火気厳禁です。 |
 | On entry | Night | | The workshop is empty. Something booms overhead. | 工房はもぬけの殻。頭の上で、どーんと音がしました。 |
-| Apprentice | Day | 220, 116, 20, 24 | Apprentice: “Get one link wrong and the sky stays dark. So I check it again and again.” | 弟子「順番をひとつ間違えると、空がしーんとするんです。だから何度も確かめるんですよ」 |
+| Apprentice | Day | 220, 116, 20, 24 | Apprentice: “Get one link wrong and the sky stays dark. So I check it again and again.” | 弟子「順番をひとつ間違えるだけで、空は真っ暗なままなんです。だから何度も確かめるんですよ」 |
 | Chalk plan | Both | 150, 30, 150, 66 | A chalk plan of circles and arrows. One spark at the start, and everything else follows. | 黒板には丸と矢印の設計図。火をつけるのは最初の一つだけ。あとは順に伝わっていきます。 |
 | Notebook | Both | 256, 130, 32, 20 | Test notes. “No. 1: too loud. No. 14: too green. No. 30: just right.” | 試し打ちの記録。「一回目、音が大きすぎ。十四回目、緑が濃すぎ。三十回目、よし！」 |
 | Shell racks | Both | 40, 100, 84, 90 | Round shells of every size. Each one has its own place in the plan. | 大小の花火玉。一つ一つに、出番が決まっています。 |
