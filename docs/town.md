@@ -120,6 +120,7 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Time of day | N, or the Time command |
 | Go to the next stamp | Click the pointer |
 | Drop a lantern (Lantern Merge) | Move the mouse and click |
+| Strike the spark (One-Spark Fireworks) | Move the mouse and click in the sky |
 | Close, or leave a game | Escape |
 
 While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
@@ -143,7 +144,9 @@ A keeper offers **Play** or **Not now**. A game takes the screen, with the town 
 
 Lantern Merge is built. There are six sizes, each its own colour. A lantern of the largest size floats off into the sky, which earns the stamp; it takes about a minute, and play goes on for score. The table spills if the pile stays above the line for two seconds. Its goals and odds are in `src/game/data/merge.ts`.
 
-The other three are not built yet, so their keepers only talk. In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
+One-Spark Fireworks is built. Thirty-six shells drift about a patch of night sky, and the visitor strikes one spark, whose reach shows as a ring around the pointer. Every shell a burst touches bursts too. Lighting twenty in one go earns the stamp; most careful clicks manage it, and the most lit in one go is the score to beat. A round takes a few seconds. Its goals and odds are in `src/game/data/spark.ts`.
+
+Greedy Koi and Wish Lanterns are not built yet, so their keepers only talk. In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
 
 ![The preview card for Lantern Merge](images/town/screen-game.png)
 
