@@ -14,6 +14,7 @@ Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-nig
 - **Stamps.** Each finished game gives one, lights part of the town and brings evening closer. A small hint points to the next stop, and nothing is locked.
 - **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The full festival only happens once the stamps are collected, and the town stays open afterwards.
 - **Day or night.** The visitor can switch between them.
+- **No name in the game.** The owner’s name never appears inside the game, in either language. It belongs on the information page.
 - **In Japanese.** The town is 「提灯のまち」, written with those brackets, and a lantern is always 提灯, never ランタン.
 
 Not in the mock-up yet: the goal being stated, parts of town lighting up for each stamp, the next-stop hint and the full festival.
