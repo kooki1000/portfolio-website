@@ -25,6 +25,7 @@ The game's art and the town plan are written by scripts. Run them after changing
 pip install -r tools/art/requirements.txt
 python3 -B tools/art/build.py
 python3 -B tools/art/koi.py     # Greedy Koi's pictures
+python3 -B tools/art/rooms.py   # the building interiors, after build.py
 ```
 
 ## Checks

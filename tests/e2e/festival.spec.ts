@@ -124,6 +124,43 @@ test('has its night without changing the time the visitor chose', async ({ page 
   expect(await kept()).toBe('day');
 });
 
+test('waits for a visitor who is indoors to step out, and is not offered there', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // In through the door the moment the town is ready, before the show is due.
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      if (document.querySelector('[data-game]')?.getAttribute('data-state') !== 'ready') return;
+      watch.disconnect();
+      dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' }));
+    });
+    watch.observe(document, { subtree: true, attributeFilter: ['data-state'] });
+  });
+  const door = town.spots.find((s) => s.key === 'inn')!;
+  await comeBack(page, GAMES, { x: door.x, y: door.y });
+  const game = page.locator('[data-game]');
+  await expect(game).toHaveAttribute('data-room', 'inn');
+  // Puts away what is said on coming in, which would hold the show back by itself.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-message]')).toBeHidden();
+  // Longer than it takes to fall due out of doors.
+  await page.waitForTimeout(2000);
+  expect((await show(page)).time).toBeNull();
+
+  await page.locator('[data-way-out]').click();
+  await running(page);
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await card(page).getByRole('button', { name: 'Stay for the festival' }).click();
+  await expect(replay(page)).toBeVisible();
+
+  await page.keyboard.press('e');
+  await expect(game).toHaveAttribute('data-room', 'inn');
+  await expect(replay(page)).toBeHidden();
+  await page.locator('[data-way-out]').click();
+  await expect(replay(page)).toBeVisible();
+});
+
 test('gives townsfolk something new to say afterwards', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await comeBack(page, GAMES, { festival: true });

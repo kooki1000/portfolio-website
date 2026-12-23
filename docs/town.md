@@ -66,7 +66,7 @@ The light changes gradually, and the title shows which part of the day it is.
 - The day runs once and stays at night. It does not loop back to morning.
 - A line at the bottom of the screen says when the sun is setting and when night falls.
 - **Settings** holds the choice of auto, day or night. The N key cycles between them.
-- Ringing the temple bell turns day into night, or night into day. When that is what the clock shows anyway, the town goes back to following it.
+- Ringing the temple bell, inside the temple hall, turns day into night, or night into day. When that is what the clock shows anyway, the town goes back to following it.
 - The clock and the choice are kept between visits.
 
 These timings are first values and easy to change, in `src/game/data/day.ts`. The look of each light is in `src/game/data/light.ts`, and where the lights are comes from the art script.
@@ -116,6 +116,8 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Walk | Arrow keys, WASD, or click where to go |
 | Run | Shift |
 | Talk, check, play | Enter, Space, E, or click |
+| Go into a building | Enter or click at its door, or walk up into it |
+| Come out | Walk down through the doorway, click **Go outside**, or Escape |
 | Map | M |
 | Time of day | N, or Settings |
 | Go to the next stamp | Click the pointer |
@@ -124,6 +126,8 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Strike the spark (One-Spark Fireworks) | Move the mouse and click in the sky |
 | Float a lantern (Wish Lanterns) | Drag back and let go |
 | Close, or leave a game | Escape |
+
+Indoors, the room's name and **Go outside** take the top left, and the small map and name plates are put away. The map and Settings still work, and a visitor who leaves the game indoors comes back at that building's door. See [interiors](interiors.md).
 
 While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
 
@@ -158,7 +162,7 @@ Greedy Koi is built. Each cast brings a koi into the bucket, or the turtle, whic
 
 ## The lantern festival
 
-The festival begins when the visitor has all four stamps and is back in the town. It is night for the show, whatever the time was set to, and a visitor who had chosen day or night gets that choice back afterwards.
+The festival begins when the visitor has all four stamps and is back in the town. A visitor who is inside a building sees it on stepping out. It is night for the show, whatever the time was set to, and a visitor who had chosen day or night gets that choice back afterwards.
 
 A show of about twenty seconds goes round the town, with one line for each stop, so that each game’s gift comes back:
 
@@ -173,7 +177,7 @@ A show of about twenty seconds goes round the town, with one line for each stop,
 
 While it runs the town holds still, and the toolbar is put away except for **About me**. **Skip** or Escape ends it. It closes with a card that shows the four stamps and the secrets found, and offers **Stay for the festival** or **About me**.
 
-Afterwards the town stays dressed: the garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again. **Start over** clears it all.
+Afterwards the town stays dressed: the garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again, from out of doors. **Start over** clears it all.
 
 With motion reduced, the view cuts from stop to stop and shows still pictures, with no flash.
 
@@ -191,7 +195,7 @@ Besides the four game hosts:
 | Scholar | South bank path | Hints at the pond |
 | Auntie and Uncle | Dumpling stalls | Argue steamed against fried, and ask you to pick |
 
-The temple door, inn, item shop, teahouse, signpost, well and a napping cat also answer with a line.
+The signpost, well and a napping cat also answer with a line. Who is indoors is in [interiors](interiors.md).
 
 ## Secrets
 

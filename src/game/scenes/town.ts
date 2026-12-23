@@ -4,6 +4,7 @@ import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
 import { TOWN } from '../data/town.ts';
 import type { SetPiece } from '../logic/secrets.ts';
+import { scrollAlong } from '../logic/view.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import type { Point } from '../logic/collision.ts';
 import { Air } from './air.ts';
@@ -15,7 +16,7 @@ import { SkyLantern } from './sky.ts';
 /** A character frame in chars.png. Each look has two walk frames across and four facings down. */
 const FRAME = { width: 16, height: 25 };
 /** How far each companion walks behind the visitor. */
-const COMPANIONS = [
+export const COMPANIONS = [
   ['mage', 18],
   ['knight', 36],
 ] as const;
@@ -58,7 +59,7 @@ export interface TownHooks {
 }
 
 /** A character, drawn over a small shadow. */
-class Person {
+export class Person {
   private readonly shadow: Phaser.GameObjects.Graphics;
   private readonly image: Phaser.GameObjects.Image;
 
@@ -72,6 +73,11 @@ class Person {
       .fillRect(-6, -1, 13, 3)
       .fillRect(-4, -2, 9, 5);
     this.image = scene.add.image(0, 0, 'chars', `${look}-0-0`).setOrigin(0);
+  }
+
+  /** The colour of the light they stand in, as indoors. */
+  light(colour: number) {
+    this.image.setTint(colour);
   }
 
   /** Stand with the feet at (x, y). */
@@ -229,13 +235,9 @@ export class TownScene extends Phaser.Scene {
 
     // The view follows the visitor, or the festival, and stops at the town's edges.
     const { width, height } = this.scale;
-    const along = (centre: number, view: number, town: number) =>
-      view > town
-        ? Math.round((town - view) / 2)
-        : Math.round(Phaser.Math.Clamp(centre - view / 2, 0, town - view));
     const look = this.hooks.view({ x: walker.x, y: walker.y - 14 });
-    const x = along(look.x, width, TOWN.w);
-    const y = along(look.y, height, TOWN.h);
+    const x = scrollAlong(look.x, width, TOWN.w);
+    const y = scrollAlong(look.y, height, TOWN.h);
     this.cameras.main.setScroll(x, y);
     const bob = this.hooks.calm() ? 0 : Math.round(Math.sin(time / 260) * 1.5);
     const showing = this.hooks.festival().show !== null;

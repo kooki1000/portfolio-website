@@ -33,6 +33,9 @@ const script = JSON.stringify({
   notNow: words.notNow,
   dumplings: words.dumplings,
   parts: words.parts,
+  goIn: words.goIn,
+  goOut: words.goOut,
+  rooms: words.rooms,
   news: words.news,
   ring: words.ring,
   bell: words.bell,
@@ -71,6 +74,13 @@ const script = JSON.stringify({
       <button class="cmd replay" type="button" data-replay hidden>
         {words.festival.again}
       </button>
+    </div>
+    {/* Indoors, the room's name and the way out take the place of the town's. */}
+    <div class="window indoors" data-indoors hidden>
+      <button class="cmd" type="button" data-way-out>
+        ◀ {words.goOut}
+      </button>
+      <h2 data-room-name></h2>
     </div>
     <nav class="window commands" aria-label={words.menu}>
       <button class="cmd" type="button" data-open-map hidden>
@@ -208,6 +218,59 @@ const script = JSON.stringify({
 
   .game[data-playing] :is(.plates, .minimap, .place, [data-open-map], .news) {
     display: none;
+  }
+
+  .game[data-room] :is(.plates, .minimap, .place, .hint) {
+    display: none;
+  }
+
+  .indoors {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 18px;
+    /* Clear of the commands on the right. */
+    max-width: calc(100% - 290px);
+    padding: 4px 22px 4px 16px;
+  }
+
+  .indoors .cmd {
+    min-height: 46px;
+    padding: 0;
+    font: inherit;
+    font-size: 24px;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .indoors .cmd:hover {
+    color: var(--accent);
+  }
+
+  .indoors h2 {
+    font-size: 30px;
+    color: #ffe39a;
+  }
+
+  @media (max-width: 899px) {
+    .indoors {
+      max-width: calc(100% - 320px);
+    }
+
+    .indoors h2 {
+      font-size: 24px;
+    }
+
+    .indoors .cmd {
+      min-height: 36px;
+      font-size: 20px;
+    }
   }
 
   /* The festival's show has the screen too, but for the way to the information page. */

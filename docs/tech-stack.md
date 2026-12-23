@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, use its map, play its four mini-games, watch the day turn to night and end with the lantern festival. Nothing is hosted yet.
+Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, go into six of its buildings, use its map, play its four mini-games, watch the day turn to night and end with the lantern festival. Nothing is hosted yet.
 
 ## Site structure
 
@@ -55,7 +55,8 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/content/game/en.yaml`, `ja.yaml` | All the wording of the game page |
 | `src/components/game/` | The game page: the windows and dialogue drawn in HTML |
 | `src/game/logic/` | The game's rules in plain TypeScript, with no Phaser, so they can be tested |
-| `src/game/scenes/` | What Phaser draws: the town, and one scene for each mini-game |
+| `src/game/scenes/` | What Phaser draws: the town, the rooms, and one scene for each mini-game |
+| `src/game/indoors.ts` | The way into a building and out again |
 | `src/game/games/` | One file for each mini-game that connects it to the town: its windows, its pointer and its stamp |
 | `src/game/ui/` | Keyboard input, dialogue, saving, name plates, the maps and what is drawn around a mini-game |
 | `src/game/data/merge.ts` | Lantern Merge's goals and odds |
@@ -65,8 +66,9 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/game/data/koi-art.json` | Where each of Greedy Koi's pictures sits in its sheet. Written by `tools/art/koi.py`. |
 | `src/game/data/day.ts`, `light.ts` | The timings of the festival day, and the look of each light |
 | `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |
+| `src/game/data/rooms.json` | The doors, spots and solid areas of the six rooms. Written by `tools/art/rooms.py`. |
 | `src/assets/game/` | The game's pixel art, also written by the art scripts |
-| `tools/art/` | The scripts that draw the town |
+| `tools/art/` | The scripts that draw the town and its rooms |
 | `tools/preview.mjs` | Builds a copy of the game page that can be shared privately |
 | `tests/` | Checks on the rules |
 | `tests/e2e/` | Checks on the game page in a browser |

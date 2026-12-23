@@ -45,6 +45,11 @@ test('has something to say at every person and thing', async ({ page }) => {
   for (const { key, x, y, verb } of town.spots) {
     await page.keyboard.press('Escape');
     await walkTo(page, x, y);
+    // A door is gone through, not talked to. rooms.spec.ts goes through them all.
+    if (verb === 'Enter') {
+      await expect(prompt(page), key).toHaveText('Go in ⏎');
+      continue;
+    }
     // Only the games that are built are offered.
     const talk = isBuilt(key) ? 'Play ⏎' : 'Talk ⏎';
     await expect(prompt(page), key).toHaveText(verb === 'Check' ? 'Check ⏎' : talk);

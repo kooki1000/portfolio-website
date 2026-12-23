@@ -2,17 +2,21 @@
 import Phaser from 'phaser';
 import stampsUrl from '../assets/game/stamps.png?url';
 import { DAY } from './data/day.ts';
+import type { RoomKey } from './data/rooms.ts';
 import { TOWN } from './data/town.ts';
 import { createGames, type GameTests } from './games/index.ts';
 import type { GameHost } from './games/types.ts';
+import { createIndoors, type Usable as Spot } from './indoors.ts';
 import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
 import { Festival, partAtSecond } from './logic/festival.ts';
 import { isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
+import type { RoomWords } from './logic/rooms.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
+import { RoomScene } from './scenes/room.ts';
 import { TownScene } from './scenes/town.ts';
 import type { ShowKey } from './data/festival.ts';
 import { createDayPanel, type DayWords } from './ui/day-panel.ts';
@@ -29,10 +33,12 @@ declare global {
     /** For the browser tests. Each mini-game adds its own, under its key. */
     lanternTown?: GameTests & {
       hero(): { x: number; y: number; walking: boolean };
+      /** The building the visitor is in. */
+      room(): string | null;
       walkTo(x: number, y: number): void;
       /** Run the walking on by this long at once, so that tests need not wait. */
       advance(seconds: number): void;
-      /** Where a point of the town is on the screen, in CSS pixels. */
+      /** Where a point of the town, or of the room, is on the screen, in CSS pixels. */
       onScreen(x: number, y: number): { x: number; y: number };
       day: {
         state(): { clock: number; mode: Mode; level: number; part: Part };
@@ -48,8 +54,6 @@ declare global {
     };
   }
 }
-
-type Spot = (typeof TOWN.spots)[number];
 
 /** Windows too small for the town. The same rule shows the card in GamePage.astro. */
 const NARROW = '(max-width: 699px), (max-height: 439px) and (pointer: coarse)';
@@ -92,6 +96,10 @@ function start() {
       hint: string;
       places: Record<string, string>;
       festival: Record<ShowKey, string>;
+      /** The prompts at a door, and the rooms behind the doors. */
+      goIn: string;
+      goOut: string;
+      rooms: Record<RoomKey, RoomWords>;
     };
   if (document.documentElement.lang === 'ja') {
     // A Japanese line must not break inside the town's name. Word joiners hold it together.
@@ -130,9 +138,11 @@ function start() {
     const { clock } = day;
     // The show's night is not the visitor's choice, so it is not what is kept.
     const time = festival.choice ?? day.mode;
+    // Indoors, the next visit starts at the building's door.
+    const { x, y } = indoors.position();
     keepVisit({
-      x: walker.x,
-      y: walker.y,
+      x,
+      y,
       stamps: [...stamps],
       best,
       clock,
@@ -147,8 +157,7 @@ function start() {
   const dialogue = createDialogue(root, {
     instant: () => calm.matches,
     act(action) {
-      if (action === 'bell') changeTime(() => day.ring());
-      else if (action === 'argue') setOff(secrets.argue());
+      if (action === 'argue') setOff(secrets.argue());
       else if (action === 'forget') {
         welcomed = false;
         forgetVisit();
@@ -187,6 +196,21 @@ function start() {
     },
   });
 
+  const indoors = createIndoors({
+    root,
+    walker,
+    words,
+    dialogue,
+    keys: () => keys.current(),
+    away: () => away(),
+    calm: () => calm.matches,
+    dark: () => day.dark,
+    stamps: () => stamps,
+    ring: () => changeTime(() => day.ring()),
+    keep,
+    game: () => game,
+  });
+
   const toScreen = (x: number, y: number) => ({
     x: (x - scroll.x) * zoom,
     y: (y - scroll.y) * zoom,
@@ -202,7 +226,8 @@ function start() {
     heading = null;
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
-    const script = scriptFor(spot.key, words, stamps, day.dark, festival.seen);
+    if (indoors.use(spot)) return;
+    const script = scriptFor(spot.key, words, stamps, festival.seen);
     const pieces = secrets.use(spot.key);
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
@@ -236,7 +261,7 @@ function start() {
   }
 
   function showHint() {
-    const quiet = root.dataset.state !== 'ready' || away() || dialogue.open;
+    const quiet = root.dataset.state !== 'ready' || away() || dialogue.open || !!indoors.room;
     const spot = quiet ? undefined : nextStop();
     if (!spot) {
       hint.hide();
@@ -268,7 +293,7 @@ function start() {
   const festivalPanel = createFestivalPanel(root, words.festival, {
     onSkip: endFestival,
     onReplay() {
-      if (!away()) beginFestival();
+      if (!away() && !indoors.room) beginFestival();
     },
   });
 
@@ -295,32 +320,38 @@ function start() {
     festivalPanel.end(secrets.found.size);
   }
 
-  /** Begin the show once it is due, move it along and end it. */
+  /** Begin the show once it is due, move it along and end it. It waits for the visitor to be outside. */
   function holdFestival(seconds: number) {
     if (narrow.matches) return;
     if (festival.advance(seconds)) endFestival();
-    const ready = allWon() && !away() && !dialogue.open && root.dataset.state === 'ready';
+    const outside = !indoors.room && !away() && !dialogue.open && root.dataset.state === 'ready';
+    const ready = allWon() && outside;
     if (festival.due(seconds, ready)) beginFestival();
     if (festival.time !== null) festivalPanel.say(partAtSecond(festival.time).key);
   }
 
-  /** Show "Talk" or "Check" over whatever is in reach. */
+  /** What the prompt reads for each way of using something. */
+  const verbs: Record<string, string> = {
+    Talk: prompt.dataset.talk!,
+    Check: prompt.dataset.check!,
+    Ring: words.ring,
+    Enter: words.goIn,
+    Out: words.goOut,
+  };
+
+  /** Show "Talk", "Check" or the like over whatever is in reach. */
   function showPrompt() {
     const spot =
       dialogue.open || walker.walking || away()
         ? undefined
-        : nearest(TOWN.spots, walker.x, walker.y);
+        : nearest(indoors.spots(), walker.x, walker.y);
     prompt.hidden = !spot;
     if (!spot) return;
     const [x, y, w] = spot.hit;
     // Above the little lantern, where there is one.
     const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
     // Keepers of games that are not built yet only talk.
-    const verb = isBuilt(spot.key)
-      ? words.play
-      : spot.verb === 'Check'
-        ? prompt.dataset.check!
-        : prompt.dataset.talk!;
+    const verb = isBuilt(spot.key) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
     if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
     prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
   }
@@ -387,6 +418,7 @@ function start() {
       prompt.hidden = true;
     },
     onJump(game) {
+      indoors.goOut();
       const [, , x, y] = TOWN.places.find(([key]) => key === game)!;
       // Turn to face whoever runs the game there.
       const [, folkX, folkY] = TOWN.folk.find((person) => person[4] === game)!;
@@ -401,9 +433,10 @@ function start() {
   /** The whole town as the maps show it, at a level of dark. */
   let mapAt: (level: number) => HTMLCanvasElement;
   let mapped: HTMLCanvasElement | null = null;
+  /** The town and the rooms hold still while the map is open or something is being said. */
+  const walking = () => (away() || dialogue.open ? NO_KEYS : keys.current());
   const town = new TownScene(walker, {
-    // The town holds still while the map is open or something is being said.
-    keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
+    keys: walking,
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
     lanterns: () => secrets.lanterns,
@@ -430,32 +463,43 @@ function start() {
       root.dataset.state = 'ready';
     },
     fail,
-    frame(x, y, milliseconds) {
-      scroll = { x, y };
-      if (heading && !walker.walking) {
-        if (inReach(heading)) use(heading);
-        else heading = null;
-      }
-      passTime(milliseconds / 1000);
-      holdFestival(milliseconds / 1000);
-      dialogue.update(milliseconds);
-      // Standing about by the pond, with nothing open or being said.
-      const still = !walker.moving && !away() && !dialogue.open;
-      const passing = secrets.wait(milliseconds / 1000, still, byPond(walker, TOWN.pond));
-      if (passing.length) {
-        dayPanel.tell(words.secrets.whale);
-        setOff(passing);
-      }
-      showPrompt();
-      showHint();
-      // The maps turn with the light.
-      const map = mapAt?.(day.level) ?? null;
-      if (map && map !== mapped) hud.picture((mapped = map));
-      hud.update(zoom, x, y, walker);
-      if (wasMoving && !walker.moving) keep();
-      wasMoving = walker.moving;
-    },
+    frame,
   });
+  const room = new RoomScene(walker, {
+    keys: walking,
+    calm: () => calm.matches,
+    dark: () => day.dark,
+    stamps: () => stamps,
+    fail,
+    frame,
+  });
+  /** What happens every frame, in town or indoors. */
+  function frame(x: number, y: number, milliseconds: number) {
+    scroll = { x, y };
+    if (heading && !walker.walking) {
+      if (inReach(heading)) use(heading);
+      else heading = null;
+    }
+    indoors.tick();
+    passTime(milliseconds / 1000);
+    holdFestival(milliseconds / 1000);
+    dialogue.update(milliseconds);
+    // Standing about by the pond, with nothing open or being said.
+    const still = !walker.moving && !away() && !dialogue.open && !indoors.room;
+    const passing = secrets.wait(milliseconds / 1000, still, byPond(walker, TOWN.pond));
+    if (passing.length) {
+      dayPanel.tell(words.secrets.whale);
+      setOff(passing);
+    }
+    showPrompt();
+    showHint();
+    // The maps turn with the light.
+    const map = mapAt?.(day.level) ?? null;
+    if (map && map !== mapped) hud.picture((mapped = map));
+    hud.update(zoom, x, y, indoors.position());
+    if (wasMoving && !walker.moving) keep();
+    wasMoving = walker.moving;
+  }
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: stage,
@@ -467,7 +511,7 @@ function start() {
     // Sounds will be short tones made in code, so Phaser's sound system is not needed.
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
-    scene: [town, ...Object.values(miniGames).map(({ scene }) => scene)],
+    scene: [town, room, ...Object.values(miniGames).map(({ scene }) => scene)],
   });
 
   const resize = () => {
@@ -527,7 +571,7 @@ function start() {
     const box = game.canvas.getBoundingClientRect();
     const x = (event.clientX - box.left) / zoom + scroll.x;
     const y = (event.clientY - box.top) / zoom + scroll.y;
-    const spot = spotAt(TOWN.spots, x, y);
+    const spot = spotAt(indoors.spots(), x, y);
     if (spot && inReach(spot)) {
       use(spot);
       return;
@@ -542,7 +586,7 @@ function start() {
   prompt.addEventListener('click', () => {
     // Before it is hidden, so that an Enter pressed at once does not press it again.
     prompt.blur();
-    const spot = nearest(TOWN.spots, walker.x, walker.y);
+    const spot = nearest(indoors.spots(), walker.x, walker.y);
     if (spot) use(spot);
   });
 
@@ -565,7 +609,9 @@ function start() {
     if (away()) return;
     const direction = directionOf(event.code);
     if (event.code === 'Escape') {
-      dialogue.close();
+      // Ends a talk, or else leaves the building.
+      if (indoors.room && !dialogue.open) indoors.goOut();
+      else dialogue.close();
     } else if (event.code === 'KeyN') {
       if (!event.repeat) changeTime(() => day.cycle());
     } else if (dialogue.choosing && direction) {
@@ -586,7 +632,7 @@ function start() {
       if (dialogue.choosing) (focused as HTMLElement).click();
       else if (dialogue.open) dialogue.advance();
       else {
-        const spot = nearest(TOWN.spots, walker.x, walker.y);
+        const spot = nearest(indoors.spots(), walker.x, walker.y);
         if (spot) use(spot);
       }
     }
@@ -594,6 +640,7 @@ function start() {
 
   window.lanternTown = {
     hero: () => ({ x: walker.x, y: walker.y, walking: walker.walking }),
+    room: () => indoors.room,
     walkTo(x, y) {
       dialogue.close();
       walker.walkTo(x, y);
