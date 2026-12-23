@@ -74,6 +74,15 @@ test('stops at the river bank', () => {
   assert.ok(walker.y < town.river[0], `reached ${walker.y}`);
 });
 
+test('crosses both bridges down the middle with one key held', () => {
+  for (const x of [264, 576]) {
+    const walker = new Walker(ground, x, 430, 0);
+    hold(walker, { down: true }, 1.5);
+    assert.ok(walker.y > town.river[1], `stopped at ${walker.x}, ${walker.y}`);
+    assert.equal(walker.x, x);
+  }
+});
+
 test('slides round the corner of a bridge instead of stopping', () => {
   // Just off the main bridge's left rail.
   const walker = new Walker(ground, 558, 440, 0);
