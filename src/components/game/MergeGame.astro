@@ -1,0 +1,175 @@
+---
+/* Around Lantern Merge: the score, the news of a stamp and the end of a round. */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { words } = Astro.props;
+const merge = words.merge;
+---
+
+<section class="window score" data-merge aria-labelledby="merge-title" hidden>
+  <h2 id="merge-title">{words.games.merge}</h2>
+  <dl>
+    <dt>{merge.score}</dt>
+    <dd data-score>0</dd>
+    <dt>{merge.best}</dt>
+    <dd data-best>0</dd>
+  </dl>
+  <p class="next">
+    {merge.next}
+    <span data-next aria-hidden="true"></span>
+  </p>
+  <p class="how">{merge.how}</p>
+  <span class="seal" data-seal></span>
+</section>
+<p class="window earned" data-earned role="status" hidden>
+  {merge.earned}
+</p>
+<div class="window over" data-over role="alertdialog" aria-labelledby="merge-over" hidden>
+  <p id="merge-over">{merge.over}</p>
+  <p>
+    {merge.score} <span data-final>0</span> · {merge.best} <span data-record>0</span>
+  </p>
+  <div>
+    <button class="cmd" type="button" data-again>
+      {merge.again}
+    </button>
+    <button class="cmd" type="button" data-leave>
+      {words.back}
+    </button>
+  </div>
+</div>
+
+<style>
+  .score,
+  .earned,
+  .over {
+    position: absolute;
+  }
+
+  /* Narrow, so that it stays clear of the table in the smallest window the town opens in. */
+  .score {
+    top: 24px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(250px, 50% - 190px);
+    min-width: 140px;
+    padding: 12px 16px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    color: var(--accent);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 78px;
+  }
+
+  .next span {
+    flex: none;
+    image-rendering: pixelated;
+  }
+
+  .how {
+    font-size: 17px;
+    color: var(--soft);
+  }
+
+  .seal {
+    width: 32px;
+    height: 32px;
+    border: 2px dashed var(--ring-light);
+    border-radius: 50%;
+  }
+
+  .seal.got {
+    background: var(--stamps) 0 0 / 128px 32px;
+    border: 0;
+    image-rendering: pixelated;
+  }
+
+  .earned {
+    top: 24px;
+    left: 50%;
+    padding: 8px 24px;
+    font-size: 26px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .over {
+    top: 50%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(440px, 100% - 48px);
+    padding: 20px 28px;
+    font-size: 26px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .over div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+  }
+
+  .over .cmd {
+    padding: 0;
+    font: inherit;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .over .cmd:hover {
+    color: var(--accent);
+  }
+
+  /* A short window has no room for the how-to under the score. */
+  @media (max-height: 500px) {
+    .how {
+      display: none;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

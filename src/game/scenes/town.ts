@@ -74,6 +74,7 @@ export class TownScene extends Phaser.Scene {
   private hero!: Person;
   private companions: [Person, number][] = [];
   private markers: [string, number, Phaser.GameObjects.Graphics][] = [];
+  private seals = new Map<string, Phaser.GameObjects.Graphics>();
 
   constructor(
     private readonly walker: Walker,
@@ -105,7 +106,9 @@ export class TownScene extends Phaser.Scene {
     }
     for (const [look, x, y, facing, key] of TOWN.folk) {
       new Person(this, look).place(x, y, facing);
-      if (GAMES.includes(key)) this.markers.push([key, y - 37, this.marker(x)]);
+      if (!GAMES.includes(key)) continue;
+      this.markers.push([key, y - 37, this.marker(x)]);
+      this.seals.set(key, this.seal(x, y - 32));
     }
     this.hero = new Person(this, 'hero');
     this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
@@ -138,6 +141,22 @@ export class TownScene extends Phaser.Scene {
       .setDepth(TOWN.h + 1);
   }
 
+  /** The red seal that takes the lantern's place once the stamp is won. */
+  private seal(x: number, y: number) {
+    return this.add
+      .graphics()
+      .fillStyle(0xc4303c)
+      .fillCircle(0, 0, 6)
+      .fillStyle(0xfff0e0)
+      .fillRect(-2, -3, 5, 7)
+      .fillRect(-1, -4, 3, 9)
+      .fillStyle(0xc4303c)
+      .fillRect(-2, 0, 5, 1)
+      .setPosition(x, y)
+      .setDepth(TOWN.h + 1)
+      .setVisible(false);
+  }
+
   /** Move the characters and the view to where the walker now is. */
   private draw(time: number, milliseconds: number) {
     const { walker } = this;
@@ -160,7 +179,9 @@ export class TownScene extends Phaser.Scene {
     this.cameras.main.setScroll(x, y);
     const bob = this.hooks.calm() ? 0 : Math.round(Math.sin(time / 260) * 1.5);
     for (const [game, top, marker] of this.markers) {
-      marker.setY(top + bob).setVisible(!this.hooks.stamped(game));
+      const won = this.hooks.stamped(game);
+      marker.setY(top + bob).setVisible(!won);
+      this.seals.get(game)!.setVisible(won);
     }
     this.hooks.frame(x, y, milliseconds);
   }

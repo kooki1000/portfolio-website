@@ -33,11 +33,16 @@ test('has something to say for every person and thing', () => {
   const lines = new Proxy({} as Words['lines'], { get: (_, key) => [String(key)] });
   const words: Words = {
     lines,
+    play: 'Play',
+    notNow: 'Not now',
     dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
   };
   for (const { key } of town.spots) assert.ok(scriptFor(key, words).lines.length, key);
   assert.equal(scriptFor('fried', words).choices?.length, 2);
   assert.deepEqual(scriptFor('lanternA', words).lines, ['lantern']);
+  assert.deepEqual(scriptFor('merge', words).lines, ['merge']);
+  assert.deepEqual(scriptFor('merge', words, new Set(['merge'])).lines, ['mergeWon']);
+  assert.equal(scriptFor('merge', words).choices?.[0].action, 'merge');
 });
 
 test('picks the closest thing in reach', () => {

@@ -38,6 +38,9 @@ narrow:
 
 talk: Talk
 check: Check
+play: Play
+notNow: Not now
+back: Back to town
 next: Next
 choose: Choose an answer
 stamps: '{got} of 4 stamps'
@@ -51,6 +54,15 @@ arrival:
   - Walk with the arrow keys or WASD, or click where to go. Press Enter to talk or check.
 
 # What each person and thing says. Use quotes and a name for speakers.
+merge:
+  how: Click to drop a lantern. Two alike join into a bigger one. Grow one big enough to fly and you get a stamp.
+  score: Score
+  best: Best
+  next: Next
+  again: Play again
+  over: The lanterns spilled over.
+  earned: Stamp earned!
+
 lines:
   temple:
     - The temple doors stand open. Somewhere inside, a bell hums.
@@ -97,7 +109,9 @@ lines:
     - 'Scholar: “Keep still by the pond and something big swims past.”'
     - 'Scholar: “Some stars only show in the water.”'
   merge:
-    - 'Monk: “The little lanterns like to join. Come back once the table is set.”'
+    - 'Monk: “The little lanterns like to join. Shall we see how big they grow?”'
+  mergeWon:
+    - 'Monk: “A big lantern rising never gets old. Care to send up another?”'
   spark:
     - 'Firework maker: “One spark is all you will get. I am still packing the shells.”'
   koi:

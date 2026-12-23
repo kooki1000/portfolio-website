@@ -13,7 +13,13 @@ export interface Hud {
 
 export function createHud(
   root: HTMLElement,
-  options: { onJump(game: string): void; onOpen(): void; onStartOver(): void },
+  options: {
+    onJump(game: string): void;
+    onOpen(): void;
+    onStartOver(): void;
+    /** Whether something else has the screen, so the map stays shut. */
+    blocked(): boolean;
+  },
 ): Hud {
   const plates = [...root.querySelectorAll<HTMLElement>('[data-plate]')];
   const plateLayer = root.querySelector<HTMLElement>('[data-plates]')!;
@@ -34,7 +40,7 @@ export function createHud(
   };
 
   function open() {
-    if (!town || dialog.open) return;
+    if (!town || dialog.open || options.blocked()) return;
     options.onOpen();
     paint(largeCanvas);
     here.style.left = `${(hero.x / TOWN.w) * 100}%`;

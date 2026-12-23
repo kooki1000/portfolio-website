@@ -3,14 +3,16 @@ import Phaser from 'phaser';
 import stampsUrl from '../assets/game/stamps.png?url';
 import { TOWN } from './data/town.ts';
 import { hits } from './logic/collision.ts';
-import { scriptFor, type Words } from './logic/script.ts';
+import { BUILT, scriptFor, type Words } from './logic/script.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
+import { MergeScene } from './scenes/merge.ts';
 import { TownScene } from './scenes/town.ts';
 import { createDialogue } from './ui/dialogue.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
+import { createMergePanel } from './ui/merge-panel.ts';
 import { forgetVisit, keepVisit, loadVisit } from './ui/storage.ts';
 
 declare global {
@@ -23,6 +25,13 @@ declare global {
       advance(seconds: number): void;
       /** Where a point of the town is on the screen, in CSS pixels. */
       onScreen(x: number, y: number): { x: number; y: number };
+      /** Lantern Merge, for places measured from the middle of the screen. */
+      merge: {
+        drop(x: number): void;
+        advance(seconds: number): void;
+        give(size: number): void;
+        state(): ReturnType<MergeScene['state']>;
+      };
     };
   }
 }
@@ -78,6 +87,8 @@ function start() {
   let scroll = { x: 0, y: 0 };
   /** What the visitor is walking up to. */
   let heading: Spot | null = null;
+  /** Whether a mini-game has the screen. */
+  let playing = false;
 
   // A returning visitor carries on where they were.
   const visit = loadVisit();
@@ -95,7 +106,8 @@ function start() {
   const dialogue = createDialogue(root, {
     instant: () => calm.matches,
     act(action) {
-      if (action === 'forget') {
+      if (action === 'merge') play();
+      else if (action === 'forget') {
         welcomed = false;
         forgetVisit();
         location.reload();
@@ -109,14 +121,14 @@ function start() {
     y: (y - scroll.y) * zoom,
   });
   /** Whether something is in the way of walking and talking. */
-  const away = () => narrow.matches || !!document.querySelector('dialog[open]');
+  const away = () => playing || narrow.matches || !!document.querySelector('dialog[open]');
   const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
 
   function use(spot: Spot) {
     heading = null;
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
-    dialogue.say(scriptFor(spot.key, words));
+    dialogue.say(scriptFor(spot.key, words, stamps));
   }
 
   /** Show "Talk" or "Check" over whatever is in reach. */
@@ -130,12 +142,61 @@ function start() {
     const [x, y, w] = spot.hit;
     // Above the little lantern, where there is one.
     const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
-    const verb = spot.verb === 'Check' ? prompt.dataset.check! : prompt.dataset.talk!;
+    // Keepers of games that are not built yet only talk.
+    const verb = BUILT.includes(spot.key)
+      ? words.play
+      : spot.verb === 'Check'
+        ? prompt.dataset.check!
+        : prompt.dataset.talk!;
     if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
     prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
   }
 
+  const panel = createMergePanel(root);
+  const merge = new MergeScene({
+    away: () => narrow.matches,
+    calm: () => calm.matches,
+    changed(score, next) {
+      if (score > (best.merge ?? 0)) {
+        best.merge = score;
+        keep();
+      }
+      panel.change(score, best.merge ?? 0, next);
+    },
+    flew() {
+      if (stamps.has('merge')) return;
+      stamps.add('merge');
+      hud.stamps(stamps);
+      panel.stamp();
+      keep();
+    },
+    over: (score) => panel.over(score, best.merge ?? 0),
+  });
+
+  function play() {
+    playing = true;
+    heading = null;
+    keys.clear();
+    // In case a walk was under way.
+    walker.stop();
+    prompt.hidden = true;
+    root.dataset.playing = 'merge';
+    panel.show(stamps.has('merge'));
+    game.scene.start('merge');
+  }
+
+  function leave() {
+    if (!playing) return;
+    playing = false;
+    delete root.dataset.playing;
+    panel.hide();
+    game.scene.stop('merge');
+    (document.activeElement as HTMLElement | null)?.blur();
+    keep();
+  }
+
   const hud = createHud(root, {
+    blocked: () => playing,
     onStartOver() {
       dialogue.say({
         lines: [words.startAsk],
@@ -173,39 +234,42 @@ function start() {
     // Sounds will be short tones made in code, so Phaser's sound system is not needed.
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
-    scene: new TownScene(walker, {
-      // The town holds still while the map is open or something is being said.
-      keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
-      calm: () => calm.matches,
-      stamped: (key) => stamps.has(key),
-      ready(picture) {
-        loading.hidden = true;
-        root.style.setProperty('--stamps', `url("${stampsUrl}")`);
-        hud.ready(picture);
-        hud.stamps(stamps);
-        if (visit) keep();
-        else {
-          dialogue.say({ lines: words.arrival }, () => {
-            welcomed = true;
-            keep();
-          });
-        }
-        root.dataset.state = 'ready';
-      },
-      fail,
-      frame(x, y, milliseconds) {
-        scroll = { x, y };
-        if (heading && !walker.walking) {
-          if (inReach(heading)) use(heading);
-          else heading = null;
-        }
-        dialogue.update(milliseconds);
-        showPrompt();
-        hud.update(zoom, x, y, walker);
-        if (wasMoving && !walker.moving) keep();
-        wasMoving = walker.moving;
-      },
-    }),
+    scene: [
+      new TownScene(walker, {
+        // The town holds still while the map is open or something is being said.
+        keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
+        calm: () => calm.matches,
+        stamped: (key) => stamps.has(key),
+        ready(picture) {
+          loading.hidden = true;
+          root.style.setProperty('--stamps', `url("${stampsUrl}")`);
+          hud.ready(picture);
+          hud.stamps(stamps);
+          if (visit) keep();
+          else {
+            dialogue.say({ lines: words.arrival }, () => {
+              welcomed = true;
+              keep();
+            });
+          }
+          root.dataset.state = 'ready';
+        },
+        fail,
+        frame(x, y, milliseconds) {
+          scroll = { x, y };
+          if (heading && !walker.walking) {
+            if (inReach(heading)) use(heading);
+            else heading = null;
+          }
+          dialogue.update(milliseconds);
+          showPrompt();
+          hud.update(zoom, x, y, walker);
+          if (wasMoving && !walker.moving) keep();
+          wasMoving = walker.moving;
+        },
+      }),
+      merge,
+    ],
   });
 
   const resize = () => {
@@ -224,9 +288,30 @@ function start() {
     if (narrow.matches) root.querySelector<HTMLDialogElement>('dialog[open]')?.close();
   });
 
+  for (const button of root.querySelectorAll('[data-leave]')) {
+    button.addEventListener('click', leave);
+  }
+  root.querySelector('[data-again]')!.addEventListener('click', () => {
+    panel.again();
+    merge.reset();
+  });
+
+  /** A place across the screen, measured in art pixels from its middle. */
+  const fromMiddle = (event: MouseEvent) => {
+    const box = game.canvas.getBoundingClientRect();
+    return (event.clientX - box.left) / zoom + Math.floor(-game.scale.width / 2);
+  };
+  stage.addEventListener('pointermove', (event) => {
+    if (playing) merge.aim(fromMiddle(event));
+  });
+
   // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
     (document.activeElement as HTMLElement | null)?.blur();
+    if (playing) {
+      merge.drop(fromMiddle(event));
+      return;
+    }
     // While there is more to read, a click reads on.
     if (dialogue.unfinished) {
       dialogue.advance();
@@ -251,7 +336,12 @@ function start() {
   });
 
   addEventListener('keydown', (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || away()) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (playing) {
+      if (event.code === 'Escape') leave();
+      return;
+    }
+    if (away()) return;
     const direction = directionOf(event.code);
     if (event.code === 'Escape') {
       dialogue.close();
@@ -289,6 +379,12 @@ function start() {
       for (let t = 0; t < seconds; t += 1 / 60) walker.update(1 / 60, NO_KEYS);
     },
     onScreen: toScreen,
+    merge: {
+      drop: (x) => merge.drop(x),
+      advance: (seconds) => merge.advance(seconds),
+      give: (size) => merge.give(size),
+      state: () => merge.state(),
+    },
   };
 }
 

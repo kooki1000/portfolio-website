@@ -4,6 +4,7 @@ import { TOWN } from '../../game/data/town.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GAME_PATHS, LANG_PATHS, type Lang } from '../../lib/sections';
 import LanguageToggle from '../LanguageToggle.astro';
+import MergeGame from './MergeGame.astro';
 import TownMap from './TownMap.astro';
 import TownTalk from './TownTalk.astro';
 
@@ -23,6 +24,8 @@ const script = JSON.stringify({
   startAsk: words.startAsk,
   keepGoing: words.keepGoing,
   lines: words.lines,
+  play: words.play,
+  notNow: words.notNow,
   dumplings: words.dumplings,
 }).replaceAll('<', '\\u003c');
 ---
@@ -54,6 +57,9 @@ const script = JSON.stringify({
       <button class="cmd" type="button" data-open-map hidden>
         {words.map}
       </button>
+      <button class="cmd leave" type="button" data-leave>
+        {words.back}
+      </button>
       <a class="cmd" href={LANG_PATHS[lang]}>
         {words.about}
       </a>
@@ -65,6 +71,7 @@ const script = JSON.stringify({
     </button>
     <TownTalk words={words} />
     <TownMap words={words} />
+    <MergeGame words={words} />
     <script is:inline type="application/json" data-words set:html={script} />
     <p class="window status" data-loading role="status">
       {words.loading}
@@ -151,6 +158,28 @@ const script = JSON.stringify({
 
   [hidden] {
     display: none !important;
+  }
+
+  /* A mini-game takes the screen: the town's own windows are put away. */
+  .leave {
+    display: none;
+  }
+
+  .game[data-playing] .leave {
+    display: block;
+  }
+
+  .game[data-playing] :is(.plates, .minimap, .place, [data-open-map]) {
+    display: none;
+  }
+
+  /* Smaller commands keep clear of the table in narrower windows. */
+  @media (max-width: 899px) {
+    .game[data-playing] .commands {
+      min-width: 0;
+      padding: 6px 12px;
+      font-size: 20px;
+    }
   }
 
   /* The small map would cover the message box. */

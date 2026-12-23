@@ -2,6 +2,8 @@
 
 export interface Words {
   lines: Record<string, readonly string[]>;
+  play: string;
+  notNow: string;
   dumplings: {
     ask: string;
     steamed: string;
@@ -12,7 +14,10 @@ export interface Words {
 }
 
 /** Something a choice does besides being answered. */
-export type Action = 'forget';
+export type Action = 'forget' | 'merge';
+
+/** The mini-games that can be played so far. */
+export const BUILT: readonly string[] = ['merge'];
 
 export interface Choice {
   label: string;
@@ -27,8 +32,17 @@ export interface Script {
   choices?: Choice[];
 }
 
-/** The two dumpling sellers answer as one. */
-export function scriptFor(key: string, words: Words): Script {
+/** The two dumpling sellers answer as one, and a game's keeper offers to play. */
+export function scriptFor(key: string, words: Words, stamps = new Set<string>()): Script {
+  if (key === 'merge') {
+    return {
+      lines: words.lines[stamps.has(key) ? 'mergeWon' : key],
+      choices: [
+        { label: words.play, lines: [], action: 'merge' },
+        { label: words.notNow, lines: [] },
+      ],
+    };
+  }
   if (key === 'steamed' || key === 'fried') {
     const { ask, steamed, fried, afterSteamed, afterFried } = words.dumplings;
     return {

@@ -87,6 +87,12 @@ export class Walker {
     this.facing = facingTowards(x - this.x, y - (this.y - 10));
   }
 
+  /** Give up any walk that is under way. */
+  stop() {
+    this.path = [];
+    this.moving = false;
+  }
+
   /** Go straight to a place, as the map does. */
   jump(x: number, y: number, facing: Facing) {
     this.x = x;

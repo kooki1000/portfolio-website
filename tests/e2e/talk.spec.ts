@@ -43,7 +43,9 @@ test('has something to say at every person and thing', async ({ page }) => {
   for (const { key, x, y, verb } of town.spots) {
     await page.keyboard.press('Escape');
     await walkTo(page, x, y);
-    await expect(prompt(page), key).toHaveText(verb === 'Check' ? 'Check ⏎' : 'Talk ⏎');
+    // Only the games that are built are offered.
+    const talk = key === 'merge' ? 'Play ⏎' : 'Talk ⏎';
+    await expect(prompt(page), key).toHaveText(verb === 'Check' ? 'Check ⏎' : talk);
     await page.keyboard.press('Enter');
     await expect(message(page), key).toBeVisible();
     await expect(said(page), key).not.toBeEmpty();
