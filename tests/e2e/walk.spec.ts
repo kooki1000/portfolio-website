@@ -99,3 +99,28 @@ test('holds the town still while the map is open', async ({ page }) => {
   await map.getByRole('button', { name: 'Close' }).click();
   await expect(map).toBeHidden();
 });
+
+test('keeps the map pins apart in short windows', async ({ page }) => {
+  await arrive(page);
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 650],
+    [1280, 500],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.keyboard.press('KeyM');
+    const boxes = await page
+      .locator('[data-pin]')
+      .evaluateAll((pins) => pins.map((pin) => pin.getBoundingClientRect().toJSON()));
+    const picture = (await page.locator('[data-map] canvas').boundingBox())!;
+    for (const [i, a] of boxes.entries()) {
+      expect(a.top, `a pin leaves the map at ${height}`).toBeGreaterThanOrEqual(picture.y - 1);
+      for (const b of boxes.slice(i + 1)) {
+        const overlap =
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        expect(overlap, `pins overlap at ${width} x ${height}`).toBe(false);
+      }
+    }
+    await page.keyboard.press('KeyM');
+  }
+});
