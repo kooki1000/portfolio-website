@@ -163,13 +163,24 @@ While the Big Guest is hungry and out of sight, a pointer at the edge of the scr
 
 The map jumps straight to any of the four games, and darkens with the town.
 
-**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps, best scores and the stall’s lanterns. The town holds still while it is open, and so does a game. During a game it offers only the language and sound. A room has the whole menu, and the festival puts it away until the show is over. A globe beside the word lets someone who does not read this language find the other.
+**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps, best scores and the stall’s lanterns. The town holds still while it is open, and so does a game. During a game it offers only the language and the sound settings. A room has the whole menu, and the festival puts it away until the show is over. A globe beside the word lets someone who does not read this language find the other.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
 
 ## Sound
 
-The town has short sounds and no music. Each one answers something the visitor does or sees, and the browser makes them from tones and hiss, so there are no audio files.
+The town has music and short sounds. The browser makes both from tones and hiss, so there are no audio files.
+
+**Music.** An original loop of 32 bars, about 87 seconds long, in D at 88 beats a minute, with a pentatonic tune. It has two arrangements of the same tune, and the light on the town fades from one to the other:
+
+| When | What plays |
+| --- | --- |
+| Afternoon | A soft square-wave tune, walking bass, plucked chords, shaker and woodblock |
+| Night | A music box over held chords and a low bass, with no drums, about a third quieter |
+
+It goes on indoors, in the mini-games and through the festival. It waits while the tab is hidden or the window is too narrow for the town. The notes are in `src/game/data/music.ts`.
+
+**Effects.** Each one answers something the visitor does or sees.
 
 | Where | What is heard |
 | --- | --- |
@@ -180,7 +191,7 @@ The town has short sounds and no music. Each one answers something the visitor d
 | Mini-games | Lanterns dropping and joining, bursts in the sky, casts, catches and the turtle, launches and wish tags, and two notes when a round ends |
 | Festival | The bell as it begins, and each firework of the show |
 
-Sound is on until the visitor switches it off in **Settings**. The choice is kept on their device and outlasts **Start over**. A browser lets a page make a sound only after a click or a key press, so the opening is silent until the visitor has done one of those. The sounds are listed in `src/game/data/sound.ts`.
+**Settings** has a switch for all sound, and a slider each for **Music** and **Effects**. Sound is on, and both sliders are at 80%, until the visitor changes them. The choices are kept on their device and outlast **Start over**. A browser lets a page make a sound only after a click or a key press, so the welcome is silent until the first one. The effects are listed in `src/game/data/sound.ts`.
 
 ## Mini-games
 

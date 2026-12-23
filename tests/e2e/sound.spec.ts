@@ -5,9 +5,13 @@ import { arrive, openSettings, skipOpening, walkTo } from './visit.ts';
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 const option = (page: Page, name: 'On' | 'Off') => menu(page).getByRole('button', { name });
 
-/** Count the tones and hisses that are started, which is all that sound is made of. */
+/**
+ * Count the tones and hisses that are started, which is all that sound is made of. The music is
+ * turned right down, to count the effects alone; music.spec.ts sees to it.
+ */
 async function listen(page: Page) {
   await page.addInitScript(() => {
+    localStorage.setItem('lantern-town-music', '0');
     const count = window as unknown as { heard: number };
     count.heard = 0;
     for (const node of [OscillatorNode, AudioBufferSourceNode]) {
