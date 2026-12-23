@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, hero, openSettings, walkTo } from './visit.ts';
+import { arrive, hero, openSettings, skipOpening, walkTo } from './visit.ts';
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 
@@ -87,6 +87,7 @@ test('hands an unmade choice back when it closes', async ({ page }) => {
 
 test('is in Japanese on the Japanese page', async ({ page }) => {
   await page.goto('/ja/game/');
+  await skipOpening(page);
   await page.getByRole('button', { name: '設定' }).click();
   await expect(page.getByRole('dialog', { name: '設定' })).toContainText('時間帯');
 });
