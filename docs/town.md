@@ -108,9 +108,10 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Talk, check, play | Enter, Space, E, or click |
 | Map | M |
 | Time of day | N |
-| Close | Escape |
+| Drop a lantern (Lantern Merge) | Move the mouse and click |
+| Close, or leave a game | Escape |
 
-The map jumps straight to any of the four games.
+The map jumps straight to any of the four games. It also has **Start over**, which asks first and then clears the stamps and best scores.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
 
@@ -125,7 +126,11 @@ Each is meant to use only the mouse, with no timer and a score to beat.
 | Greedy Koi | Pond | Fisher | Keep fishing to fill your bucket, or bank it before a grumpy turtle tips it over. |
 | Wish Lanterns | Hilltop | Girl | Pull back and let go to float a lantern on the wind and catch wish tags. |
 
-In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
+A keeper offers **Play** or **Not now**. A game takes the screen, with the town dimmed behind it.
+
+Lantern Merge is built. There are six sizes, each its own colour. A lantern of the largest size floats off into the sky, which earns the stamp; it takes about a minute, and play goes on for score. The table spills if the pile stays above the line for two seconds. Its goals and odds are in `src/game/data/merge.ts`.
+
+The other three are not built yet, so their keepers only talk. In the mock-up, choosing **Play** opens a preview card with a button that gives the stamp.
 
 ![The preview card for Lantern Merge](images/town/screen-game.png)
 
