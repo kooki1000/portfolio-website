@@ -23,11 +23,16 @@ export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame 
     calm: () => host.calm(),
     place(width, height) {
       const { zoom } = scene.scale;
-      const screen = `${width} ${height} ${zoom}`;
+      // The window's own size counts too, since the menu's shape follows it.
+      const screen = `${width} ${height} ${zoom} ${window.innerWidth} ${window.innerHeight}`;
       // The windows are only measured again when the screen changes, not at every frame.
       if (placed?.screen !== screen) {
         const { score, menu } = panel.windows(zoom);
-        placed = { screen, at: placeSky({ width, height }, SPARK.sky, score, menu) };
+        // The wooden frame has to stay clear of the windows too.
+        const { sky, frame } = SPARK;
+        const framed = { width: sky.width + frame * 2, height: sky.height + frame * 2 };
+        const at = placeSky({ width, height }, framed, score, menu);
+        placed = { screen, at: { x: at.x + frame, y: at.y + frame } };
       }
       return placed.at;
     },

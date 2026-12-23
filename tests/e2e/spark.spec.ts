@@ -124,21 +124,35 @@ test('says how far off the stamp was, and goes back to town', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('keeps the sky clear of the windows, in a small window too', async ({ page }) => {
+test('keeps the sky and its frame clear of the windows, in small windows too', async ({ page }) => {
+  await arrive(page);
+  await play(page);
+  const { width, height } = SPARK.sky;
+  // Resized while the game is open, across the sizes where the menu changes shape.
   for (const size of [
     { width: 1280, height: 720 },
+    { width: 1152, height: 700 },
+    { width: 1000, height: 440 },
+    { width: 700, height: 440 },
+    { width: 700, height: 561 },
     { width: 700, height: 600 },
   ]) {
     await page.setViewportSize(size);
-    await arrive(page);
-    await play(page);
-    const corner = await onScreen(page, 0, 0);
-    const far = await onScreen(page, SPARK.sky.width, SPARK.sky.height);
-    const score = (await windows(page).locator('[data-spark-score]').boundingBox())!;
-    const menu = (await page.locator('.commands').boundingBox())!;
-    expect(corner.x).toBeGreaterThanOrEqual(score.x + score.width);
-    expect(far.x <= menu.x || corner.y >= menu.y + menu.height).toBe(true);
-    expect(far.x).toBeLessThanOrEqual(size.width);
-    expect(far.y).toBeLessThanOrEqual(size.height);
+    await expect(async () => {
+      const corner = await onScreen(page, -SPARK.frame, -SPARK.frame);
+      const far = await onScreen(page, width + SPARK.frame, height + SPARK.frame);
+      expect(corner.x).toBeGreaterThanOrEqual(-1);
+      expect(corner.y).toBeGreaterThanOrEqual(-1);
+      expect(far.x).toBeLessThanOrEqual(size.width + 1);
+      expect(far.y).toBeLessThanOrEqual(size.height + 1);
+      for (const window of ['[data-spark-score]', '.commands']) {
+        const box = (await page.locator(window).boundingBox())!;
+        const across = Math.min(far.x, box.x + box.width) - Math.max(corner.x, box.x);
+        const down = Math.min(far.y, box.y + box.height) - Math.max(corner.y, box.y);
+        expect(Math.min(across, down), `${window} at ${size.width} x ${size.height}`).toBeLessThan(
+          2,
+        );
+      }
+    }).toPass();
   }
 });

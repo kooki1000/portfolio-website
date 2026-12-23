@@ -3,6 +3,8 @@
 export const SPARK = {
   /** The patch of sky the shells drift in, around the middle of the screen. */
   sky: { width: 240, height: 160 },
+  /** How wide the wooden frame around the sky is drawn. */
+  frame: 8,
   /** How many shells are in the sky. */
   shells: 36,
   /** Lighting this many in one go earns the stamp. */

@@ -9,6 +9,7 @@ import { COLOURS, SparkRules, type Burst } from '../logic/spark.ts';
 const STEP = 1000 / 60;
 
 const { width: WIDTH, height: HEIGHT } = SPARK.sky;
+const FRAME = SPARK.frame;
 
 /** The shells' paper, each with the colour of its burst. */
 const TINTS = [0xffd064, 0xff9c6c, 0x90e8ff, 0xf8a6c2, 0xa8e890] as const;
@@ -55,7 +56,7 @@ export class SparkScene extends Phaser.Scene {
     this.sky = this.add.container(0, 0);
     this.bursts = this.add.graphics();
     this.marks = this.add.graphics();
-    this.sky.add([this.add.image(-8, -8, 'spark-sky').setOrigin(0), this.bursts]);
+    this.sky.add([this.add.image(-FRAME, -FRAME, 'spark-sky').setOrigin(0), this.bursts]);
     this.shells = Array.from({ length: SPARK.shells }, (_, i) =>
       this.add.image(0, 0, `spark-shell${i % COLOURS}`).setOrigin(0),
     );
@@ -252,14 +253,15 @@ export class SparkScene extends Phaser.Scene {
       texture.refresh();
     });
 
-    // A wooden frame 8 px wide around the sky.
-    const { texture, box } = paint('spark-sky', WIDTH + 16, HEIGHT + 16);
-    box(0, 0, WIDTH + 16, HEIGHT + 16, '#2a1c30');
-    box(1, 1, WIDTH + 14, HEIGHT + 14, '#8c5c44');
-    box(2, 2, WIDTH + 12, 1, '#c89068');
-    box(6, 6, WIDTH + 4, HEIGHT + 4, '#2a1c30');
+    // A wooden frame around the sky.
+    const [wide, high] = [WIDTH + FRAME * 2, HEIGHT + FRAME * 2];
+    const { texture, box } = paint('spark-sky', wide, high);
+    box(0, 0, wide, high, '#2a1c30');
+    box(1, 1, wide - 2, high - 2, '#8c5c44');
+    box(2, 2, wide - 4, 1, '#c89068');
+    box(FRAME - 2, FRAME - 2, WIDTH + 4, HEIGHT + 4, '#2a1c30');
     const sky = (x: number, y: number, w: number, h: number, colour: string) =>
-      box(x + 8, y + 8, w, h, colour);
+      box(x + FRAME, y + FRAME, w, h, colour);
     // Bands of colour, blended with ordered dithering.
     const bands = ['#161040', '#201850', '#2c2060', '#3a2a6c', '#4a3478', '#62407e'];
     const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

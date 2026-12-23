@@ -172,6 +172,39 @@ const fill = (text: string) =>
     color: var(--accent);
   }
 
+  /*
+   * Where the menu would cover the sky, it is drawn tighter, and in the smallest windows in one row
+   * above the sky, with the news of a stamp moved to the bottom. The long selectors outweigh the
+   * menu's own rules in GamePage.
+   */
+  @media (max-width: 1299px) and (max-height: 760px) {
+    :global(.game[data-game][data-playing='spark'] > nav.commands.window) {
+      top: 12px;
+      padding-block: 6px;
+    }
+
+    :global(.game[data-game][data-playing='spark'] > nav.commands.window .cmd) {
+      min-height: 34px;
+    }
+  }
+
+  @media (max-width: 1099px) and (max-height: 560px) {
+    :global(.game[data-game][data-playing='spark'] > nav.commands.window) {
+      top: 8px;
+      right: 8px;
+      flex-direction: row;
+      gap: 12px;
+      min-width: 0;
+      padding: 0 10px;
+      font-size: 17px;
+    }
+
+    .earned {
+      top: auto;
+      bottom: 8px;
+    }
+  }
+
   /* A short window has no room for the how-to under the score. */
   @media (max-height: 540px) {
     .how {
