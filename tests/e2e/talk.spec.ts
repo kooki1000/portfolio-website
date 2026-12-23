@@ -30,6 +30,14 @@ test('welcomes a first visit, and remembers where the visitor was', async ({ pag
   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(2);
 });
 
+test('welcomes a visitor again who left during the welcome', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/game/');
+  await expect(said(page)).toContainText('You arrive in Lantern Town');
+  await page.getByRole('link', { name: '日本語' }).click();
+  await expect(said(page)).toContainText('やってきました');
+});
+
 test('has something to say at every person and thing', async ({ page }) => {
   await arrive(page);
   for (const { key, x, y, verb } of town.spots) {

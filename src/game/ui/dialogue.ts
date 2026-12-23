@@ -11,6 +11,7 @@ export function createDialogue(root: HTMLElement, instant: () => boolean) {
   const said = root.querySelector<HTMLElement>('[data-said]')!;
   let talk: Talk | null = null;
   let script: Script | null = null;
+  let done: (() => void) | null = null;
 
   function show() {
     if (!talk) return;
@@ -40,10 +41,15 @@ export function createDialogue(root: HTMLElement, instant: () => boolean) {
     choice.replaceChildren();
     said.textContent = '';
     delete root.dataset.talking;
+    const then = done;
+    done = null;
+    then?.();
   }
 
-  function say(next: Script) {
+  /** `then` is called once this talk is over, however it ends. */
+  function say(next: Script, then?: () => void) {
     close();
+    done = then ?? null;
     script = next;
     talk = new Talk(next.lines, { asks: !!next.choices, instant: instant() });
     box.hidden = false;

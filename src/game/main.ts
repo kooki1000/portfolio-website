@@ -74,7 +74,12 @@ function start() {
   const visit = loadVisit();
   const stamps = new Set(visit?.stamps);
   if (visit && !hits(TOWN, visit.x, visit.y)) walker.jump(visit.x, visit.y, 0);
-  const keep = () => keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps] });
+  // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
+  // language during it sees it again.
+  let welcomed = !!visit;
+  const keep = () => {
+    if (welcomed) keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps] });
+  };
   addEventListener('pagehide', keep);
 
   const dialogue = createDialogue(root, () => calm.matches);
@@ -149,8 +154,13 @@ function start() {
         root.style.setProperty('--stamps', `url("${stampsUrl}")`);
         hud.ready(picture);
         hud.stamps(stamps);
-        if (!visit) dialogue.say({ lines: words.arrival });
-        keep();
+        if (visit) keep();
+        else {
+          dialogue.say({ lines: words.arrival }, () => {
+            welcomed = true;
+            keep();
+          });
+        }
         root.dataset.state = 'ready';
       },
       fail,
