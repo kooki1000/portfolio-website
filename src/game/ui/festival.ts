@@ -4,7 +4,7 @@ import type { ShowKey } from '../data/festival.ts';
 
 export function createFestivalPanel(
   root: HTMLElement,
-  lines: Record<ShowKey, string>,
+  lines: Record<ShowKey | 'mergeSmall', string>,
   options: { onSkip(): void; onReplay(): void },
 ) {
   const bar = root.querySelector<HTMLElement>('[data-festival-bar]')!;
@@ -27,7 +27,7 @@ export function createFestivalPanel(
   card.addEventListener('close', () => (document.activeElement as HTMLElement | null)?.blur());
 
   return {
-    /** The last stamp is in: point out the way back to town. */
+    /** The Big Guest is fed: point out the way back to town. */
     waiting() {
       root.dataset.due = 'true';
     },
@@ -36,11 +36,14 @@ export function createFestivalPanel(
       root.dataset.festival = 'on';
       bar.hidden = false;
     },
-    say(part: ShowKey) {
+    say(part: ShowKey | 'mergeSmall') {
       if (caption.textContent !== lines[part]) caption.textContent = lines[part];
     },
-    /** Put away the show and bring up the card, with how many secrets have been found. */
-    end(secrets: number) {
+    /** Put away the show and bring up the card, with the stamps won and the secrets found. */
+    end(secrets: number, stamps: ReadonlySet<string>) {
+      for (const stamp of card.querySelectorAll<HTMLElement>('[data-stamp]')) {
+        stamp.classList.toggle('got', stamps.has(stamp.dataset.stamp!));
+      }
       delete root.dataset.festival;
       bar.hidden = true;
       caption.textContent = '';

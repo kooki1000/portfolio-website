@@ -5,7 +5,7 @@
 export type Stop = readonly [number, number];
 
 export const FESTIVAL = {
-  /** Seconds in town, with all four stamps, before the show begins. */
+  /** Seconds in town, with the Big Guest fed, before the show begins. */
   wait: 0.9,
   /** Seconds the view takes to travel from one place to the next. */
   glide: 1.1,

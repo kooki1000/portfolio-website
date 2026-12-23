@@ -95,6 +95,7 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
     secrets: ['cats'],
     lanterns: ['lanternA'],
     festival: true,
+    played: ['koi'],
   };
   assert.deepEqual(readSave(writeSave(saved)), saved);
   for (const text of [

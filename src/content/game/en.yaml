@@ -102,13 +102,15 @@ bell:
   night:
     - The bell rings. Night falls at once.
 hint: 'Next stamp: {place}'
+hintGuest: Feed the Big Guest
 
-# The lantern festival, which comes with all four stamps.
+# The lantern festival, which comes once the Big Guest is fed. Each game played adds its part.
 festival:
   captions:
-    begin: All four stamps! The lantern festival begins.
+    begin: Your guest is full! The lantern festival begins.
     wish: Up on the hill, every wish takes flight at once.
     merge: Your big lantern leads the way up from the temple.
+    mergeSmall: Lanterns rise from the temple, one after another.
     spark: Over the roofs, the firework maker lets every shell go.
     koi: Lanterns drift on the pond, and the koi leap.
     finale: The whole town is out, and every street is bright.

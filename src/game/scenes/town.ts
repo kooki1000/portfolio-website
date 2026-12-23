@@ -13,6 +13,7 @@ import type { Keys, Walker } from '../logic/walker.ts';
 import type { Point } from '../logic/collision.ts';
 import { Air } from './air.ts';
 import { Festivities } from './festival.ts';
+import type { Show } from '../logic/festival.ts';
 import { BigGuest } from './guest.ts';
 import { Light, OVERHEAD } from './light.ts';
 import { OpeningShow, type Beat } from './opening.ts';
@@ -52,8 +53,8 @@ export interface TownHooks {
   /** How the Big Guest feels. */
   mood(): Mood;
   sound(name: SoundName): void;
-  /** The festival: seconds into its show while it runs, and whether the town is dressed for it. */
-  festival(): { show: number | null; on: boolean };
+  /** The festival: its show, seconds into it while it runs, and whether the town is dressed for it. */
+  festival(): { show: number | null; on: boolean; parts: Show };
   /** Where the view is centred, given where the visitor is. */
   view(visitor: Point): Point;
   /** A firework of the festival's show has gone off. */

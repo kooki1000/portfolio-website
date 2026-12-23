@@ -3,9 +3,8 @@
 A very big, very hungry guest arrives on festival day, and the dumpling stall can't keep up. The
 player watches the stall work, finds the slowest step and helps it.
 
-**Status:** the rules are written and tested, and a plain-shapes page runs them. The stall is not in
-the town yet. Its art, the change that makes feeding the guest start the festival, and its Japanese
-come after someone new to it has tried the plain page.
+**Status:** built. The stall is in the town, at the Big Guest, with its art, a guide for the first
+round, and both languages. Filling all three courses starts the [festival](town.md#the-lantern-festival).
 
 ## Trying it
 
@@ -39,3 +38,16 @@ One dumpling already waits at the steamer and at the helper when the bell is run
 first few seconds would feed nobody, and the targets above could not be met.
 
 The numbers are in `src/game/data/stall.ts` and the rules in `src/game/logic/stall.ts`.
+
+## In the town
+
+Walking up to the Big Guest and choosing **Play** opens the stall. It shows the course, the rings
+left and the lanterns at the top left, and the cards and the bell along the bottom. A card is picked
+and then put on its glowing spot in the picture. Each course's most lanterns are kept between visits.
+
+The first round has a guide, which points at one thing at a time: the line of workers, a practice run
+that costs no ring, the second steamer's card, its spot and the bell. It can be skipped at any step.
+Once followed or skipped, it does not show again.
+
+The screen is in `src/game/scenes/stall.ts`, its windows in `src/game/ui/stall-panel.ts` and
+`src/components/game/StallGame.astro`, and its art is drawn by `tools/art/stall.py`.

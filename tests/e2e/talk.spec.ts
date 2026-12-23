@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { isBuilt } from '../../src/game/logic/script.ts';
+import { gameAt, isBuilt } from '../../src/game/logic/script.ts';
 import { arrive, hero, openSettings, skipOpening, walkTo } from './visit.ts';
 
 const message = (page: Page) => page.locator('[data-message]');
@@ -54,7 +54,7 @@ test('has something to say at every person and thing', async ({ page }) => {
       continue;
     }
     // Only the games that are built are offered.
-    const talk = isBuilt(key) ? 'Play ⏎' : 'Talk ⏎';
+    const talk = isBuilt(gameAt(key)) ? 'Play ⏎' : 'Talk ⏎';
     await expect(prompt(page), key).toHaveText(verb === 'Check' ? 'Check ⏎' : talk);
     await page.keyboard.press('Enter');
     await expect(message(page), key).toBeVisible();

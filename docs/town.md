@@ -11,8 +11,8 @@ Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#t
 - **Easy to grasp, playable for a while.** It is not an action game and needs no special controls. It is made for a laptop; the information page covers phones.
 - **One town, no mode menu.** Visitors walk wherever they like from the start.
 - **A light story.** The town is getting ready for the Lantern Festival when a very big, very hungry guest arrives. A short [opening](#the-opening) tells this.
-- **Stamps.** Each finished game gives one, lights part of the town and brings evening closer. A small hint points to the next stop, and nothing is locked.
-- **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The [full festival](#the-lantern-festival) only happens once the stamps are collected, and the town stays open afterwards.
+- **Stamps.** Each of the four small games gives one, lights part of the town and brings evening closer. A small hint points to the next stop, and nothing is locked.
+- **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The [full festival](#the-lantern-festival) only happens once the Big Guest is fed, and the town stays open afterwards.
 - **Day or night.** The visitor can switch between them.
 - **No name in the game.** The owner’s name never appears inside the game, in either language. It belongs on the information page.
 - **In Japanese.** The town is 「提灯のまち」, written with those brackets, and a lantern is always 提灯, never ランタン.
@@ -43,7 +43,7 @@ The scenes' timings and views are in `src/game/data/opening.ts`, and the caption
 
 The Big Guest is round and teal, wears a red festival headband and has a small glowing bud on top. They are friendly and always hungry. They sit on the grass just east of the dumpling stalls, large enough to spot from far away and on the map, with a thought of a dumpling over their head.
 
-Walking up to them is the way into the dumpling stall game, which is not built yet: for now they only talk. Their face shows how they are doing: droopy with a sigh now and then while hungry, brighter after each course, then full and happy once the festival has come.
+Walking up to them is the way into the [dumpling stall game](stall.md). Their face shows how they are doing: droopy with a sigh now and then while hungry, brighter after each course, then full and happy once the festival has come.
 
 While they are hungry, the elder, child, guard, scholar and Uncle speak of them before what they always say.
 
@@ -159,11 +159,11 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 
 Indoors, the room's name and **Go outside** take the top left, and the small map and name plates are put away. The map and Settings still work, and a visitor who leaves the game indoors comes back at that building's door. See [interiors](interiors.md).
 
-While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
+While the Big Guest is hungry and out of sight, a pointer at the edge of the screen points to them. Once they are fed, it points to the keeper of a game without a stamp and names the place.
 
 The map jumps straight to any of the four games, and darkens with the town.
 
-**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps and best scores. The town holds still while it is open, and so does a game. During a game it offers only the language and sound. A room has the whole menu, and the festival puts it away until the show is over. A globe beside the word lets someone who does not read this language find the other.
+**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps, best scores and the stall’s lanterns. The town holds still while it is open, and so does a game. During a game it offers only the language and sound. A room has the whole menu, and the festival puts it away until the show is over. A globe beside the word lets someone who does not read this language find the other.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
 
@@ -207,9 +207,9 @@ Greedy Koi is built. Each cast brings a koi into the bucket, or the turtle, whic
 
 ## The lantern festival
 
-The festival begins when the visitor has all four stamps and is back in the town. A visitor who is inside a building sees it on stepping out. It is night for the show, whatever the time was set to, and a visitor who had chosen day or night gets that choice back afterwards.
+The festival begins when the Big Guest is fed, by filling all three courses of the [dumpling stall](stall.md), and the visitor is back in the town. A visitor who is inside a building sees it on stepping out. It is night for the show, whatever the time was set to, and a visitor who had chosen day or night gets that choice back afterwards.
 
-A show of about twenty seconds goes round the town, with one line for each stop, so that each game’s gift comes back:
+A show of up to about twenty seconds goes round the town, with one line for each stop. It always opens and closes on the main street. The four small games are extras: each one played adds its own stop, won or not.
 
 | Stop | What is seen |
 | --- | --- |
@@ -220,7 +220,7 @@ A show of about twenty seconds goes round the town, with one line for each stop,
 | Pond | Lanterns adrift and koi leaping |
 | Main street | Lanterns and fireworks everywhere, with one short flash |
 
-While it runs the town holds still, and the toolbar is put away except for **About me**. **Skip** or Escape ends it. It closes with a card that shows the four stamps and the secrets found, and offers **Stay for the festival** or **About me**.
+While it runs the town holds still, and the toolbar is put away except for **About me**. **Skip** or Escape ends it. It closes with a card that shows the four stamps, with a dashed ring for each one not won, and the secrets found. It offers **Stay for the festival** or **About me**.
 
 Garlands hang along the main street from the start, as paper lanterns that are not yet lit. Afterwards the town stays dressed: the lit garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again, from out of doors. **Start over** clears it all.
 
@@ -265,6 +265,6 @@ All seven are in the game. The count sits under the town’s name. What a secret
 - Whether cormorant fishing replaces Greedy Koi.
 - What visitors should remember about the owner.
 
-Until changed, the build uses these choices: Lantern Merge is made first, all four stamps bring the full festival, and day and night switch by ringing the temple bell or pressing N.
+Until changed, the build uses these choices: Lantern Merge is made first, feeding the Big Guest brings the festival, and day and night switch by ringing the temple bell or pressing N.
 
 The scripts that draw the town's art are in `tools/art/`. The mock-up is not in this repository. It is in the project's shared files, in `design-samples/5-lantern-town/`.

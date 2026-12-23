@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import rooms from '../../src/game/data/rooms.json' with { type: 'json' };
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, openSettings, redrawn, walkTo } from './visit.ts';
+import { arrive, offer, openSettings, redrawn, walkTo } from './visit.ts';
 
 const part = (page: Page) => page.locator('[data-part]');
 /** The time of day chosen in the settings, whether or not they are open. */
@@ -66,10 +66,22 @@ test('turns day into night when the temple bell is rung', async ({ page }) => {
   await expect(part(page)).toHaveText('Afternoon');
 });
 
+/** A visitor who has had the festival, so that the pointer is for the stamps still to win. */
+async function afterFestival(page: Page) {
+  const [x, y] = town.start;
+  await page.addInitScript(
+    (save) => localStorage.setItem('lantern-town', save),
+    JSON.stringify({ version: 1, x, y, stamps: [], festival: true }),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/game/');
+  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
+}
+
 test('keeps the pointer to the next stamp off what is offered underfoot', async ({ page }) => {
   // A small window, where the corner windows leave the pointer only the middle.
   await page.setViewportSize({ width: 720, height: 450 });
-  await arrive(page);
+  await afterFestival(page);
   const prompt = page.locator('[data-prompt]');
   for (const key of ['sign', 'cats', 'well']) {
     const { x, y } = spot(key);
@@ -88,8 +100,19 @@ test('keeps the pointer to the next stamp off what is offered underfoot', async 
   }
 });
 
-test('points to the next stamp until it is won, which brings evening closer', async ({ page }) => {
+test('points to the Big Guest while they are hungry', async ({ page }) => {
   await arrive(page);
+  // The Big Guest stands in sight of the start, so walk to the far end of town.
+  await walkTo(page, spot('wish').x, spot('wish').y);
+  await expect(hint(page)).toHaveText('Feed the Big Guest');
+  // Following the pointer walks up to them, who asks for help.
+  await hint(page).click();
+  await page.evaluate(() => window.lanternTown!.advance(30));
+  await expect(await offer(page)).toBeVisible();
+});
+
+test('points to the next stamp until it is won, which brings evening closer', async ({ page }) => {
+  await afterFestival(page);
   await expect(hint(page)).toHaveText('Next stamp: Temple courtyard');
   const before = (await day(page)).clock;
   // Following the pointer walks up to the monk, who offers the game.

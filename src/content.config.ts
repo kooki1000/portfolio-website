@@ -254,12 +254,14 @@ const game = defineCollection({
     ring: text,
     bell: z.strictObject({ day: lines, night: lines }),
     hint: text,
+    hintGuest: text,
     festival: z.strictObject({
       /* The line said at each part of the show. */
       captions: z.strictObject({
         begin: text,
         wish: text,
         merge: text,
+        mergeSmall: text,
         spark: text,
         koi: text,
         finale: text,

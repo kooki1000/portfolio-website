@@ -14,7 +14,7 @@ import {
   type ShowKey,
 } from '../data/festival.ts';
 import { TOWN } from '../data/town.ts';
-import { partAtSecond, startOf } from '../logic/festival.ts';
+import { partAtSecond, startOf, type Show } from '../logic/festival.ts';
 import { random } from '../logic/random.ts';
 import { pool } from './air.ts';
 import { OVERHEAD } from './light.ts';
@@ -24,6 +24,8 @@ export interface Night {
   show: number | null;
   /** Whether the town is dressed for the festival. */
   on: boolean;
+  /** The parts of the show. */
+  parts: Show;
   /** How dark it is: 0 afternoon, 0.5 evening, 1 night. */
   level: number;
   calm: boolean;
@@ -131,6 +133,7 @@ const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 
 
 export class Festivities {
   private built = false;
+  private parts: Show = FESTIVAL.show;
   /** Whether the festival's things are out. */
   private dressed = false;
   /** Seconds of festival gone by. It stands still for a visitor who wants less motion. */
@@ -181,6 +184,11 @@ export class Festivities {
 
   /** But for the garlands, nothing is made until the festival first comes. */
   update(seconds: number, night: Night) {
+    if (night.parts !== this.parts) {
+      this.parts = night.parts;
+      // What goes up, and when, follows the parts that this show has.
+      if (this.built) this.plan();
+    }
     this.listen(night.show);
     const dark = Math.max(0, night.level * 2 - 1);
     this.garlands(night, dark);
@@ -421,7 +429,7 @@ export class Festivities {
         x = cx + Math.cos(angle) * rx * out;
         y = cy + Math.sin(angle) * ry * out;
         hidden = false;
-        due = startOf('koi') + (i - 16) * 0.12 - 0.6;
+        due = startOf('koi', this.parts) + (i - 16) * 0.12 - 0.6;
       }
       const bob = calm ? 0 : Math.round(Math.sin(t * 2 + i * 1.7) * 0.8);
       // With motion reduced they are all there from the start, like the garlands.
@@ -435,6 +443,9 @@ export class Festivities {
 
   /** Settle where every lantern and firework of the show goes, and the ones that follow it. */
   private plan() {
+    this.showFlights = [];
+    this.skyFlights = [];
+    this.shots = [];
     const draw = random(23);
     const among = (from: number, to: number) => from + draw() * (to - from);
     const lanterns = (
@@ -446,9 +457,11 @@ export class Festivities {
       [top, bottom]: [number, number],
       wish = false,
     ) => {
+      const start = startOf(part, this.parts);
+      if (start === Infinity) return;
       for (let i = 0; i < count; i++) {
         this.showFlights.push({
-          born: startOf(part) + after + (i / count) * spread,
+          born: start + after + (i / count) * spread,
           x: among(left, right),
           y: among(top, bottom),
           rise: among(18, 32),
@@ -472,11 +485,13 @@ export class Festivities {
       [left, right]: [number, number],
       [top, bottom]: [number, number],
     ) => {
+      const start = startOf(part, this.parts);
+      if (start === Infinity) return;
       for (let i = 0; i < count; i++) {
         // Spread along the sky in an order that jumps about, so that two in a row don't overlap.
         const across = ((i * 5) % count) / Math.max(1, count - 1);
         this.shots.push({
-          at: startOf(part) + after + i * step,
+          at: start + after + i * step,
           x: Math.round(left + across * (right - left) + among(-12, 12)),
           y: Math.round(among(top, bottom)),
           reach: Math.round(among(32, 48)),
@@ -521,9 +536,10 @@ export class Festivities {
       }
     } else if (calm) {
       // Still pictures: those of the part being shown, hanging where they would be early on.
-      const { key } = partAtSecond(show);
+      const { key } = partAtSecond(show, this.parts);
       for (const flight of this.showFlights) {
-        if (partAtSecond(flight.born + 0.7).key === key) place(flight, flight.life * 0.3);
+        if (partAtSecond(flight.born + 0.7, this.parts).key === key)
+          place(flight, flight.life * 0.3);
       }
     } else {
       for (const flight of this.showFlights) place(flight, show - flight.born);
@@ -564,8 +580,8 @@ export class Festivities {
         burst(shot, this.clock - number * 5 - 1);
       }
     } else if (calm) {
-      const { key } = partAtSecond(show);
-      const still = this.shots.filter((shot) => partAtSecond(shot.at).key === key);
+      const { key } = partAtSecond(show, this.parts);
+      const still = this.shots.filter((shot) => partAtSecond(shot.at, this.parts).key === key);
       // Without their movement, every other one is plenty.
       still.forEach((shot, i) => i % 2 === 0 && burst(shot, 0.55));
     } else {
@@ -621,10 +637,11 @@ export class Festivities {
       const number = Math.floor(this.clock / 4.5);
       if (!calm) this.leap(0, number, this.clock - number * 4.5);
     } else if (calm) {
-      if (partAtSecond(show).key === 'koi') for (let i = 0; i < 2; i++) this.leap(i, i + 1, 0.45);
+      if (partAtSecond(show, this.parts).key === 'koi')
+        for (let i = 0; i < 2; i++) this.leap(i, i + 1, 0.45);
     } else {
       // Two in the air at once, one a little behind the other.
-      const since = show - startOf('koi') - 0.7;
+      const since = show - startOf('koi', this.parts) - 0.7;
       for (let i = 0; i < 2; i++) {
         const late = since - i * 0.3;
         if (late < 0) continue;

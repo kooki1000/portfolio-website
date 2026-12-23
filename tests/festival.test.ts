@@ -6,6 +6,7 @@ import {
   Festival,
   partAtSecond,
   SHOW_SECONDS,
+  showFor,
   startOf,
   viewAt,
 } from '../src/game/logic/festival.ts';
@@ -77,4 +78,26 @@ test('keeps what it puts into the town within the town', () => {
     assert.ok(town.people.includes(base));
     assert.ok(Math.min(x, to) > 0 && Math.max(x, to) < town.w && y > 0 && y < town.h);
   }
+});
+
+test('shows the part of each game played, between the opening and the finale', () => {
+  const keys = (played: string[]) => showFor((game) => played.includes(game)).map(({ key }) => key);
+  assert.deepEqual(keys([]), ['begin', 'finale']);
+  assert.deepEqual(keys(['koi', 'wish']), ['begin', 'wish', 'koi', 'finale']);
+  assert.deepEqual(
+    keys(['merge', 'spark', 'koi', 'wish']),
+    FESTIVAL.show.map(({ key }) => key),
+  );
+});
+
+test('runs a shorter show to its own length, leaving out the other parts', () => {
+  const show = showFor((game) => game === 'koi');
+  const length = show.reduce((sum, { seconds }) => sum + seconds, 0);
+  assert.equal(startOf('wish', show), Infinity);
+  assert.equal(partAtSecond(startOf('koi', show), show).key, 'koi');
+  assert.equal(partAtSecond(length + 5, show).key, 'finale');
+  const festival = new Festival();
+  festival.start('auto', show);
+  assert.ok(!festival.advance(length - 1));
+  assert.ok(festival.advance(1));
 });

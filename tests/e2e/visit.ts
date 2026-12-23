@@ -53,3 +53,11 @@ export const walkTo = (page: Page, x: number, y: number) =>
     },
     [x, y],
   );
+
+/** Read on through what is being said until the offer to play, and give back its button. */
+export async function offer(page: Page, name = 'Play') {
+  const button = page.getByRole('button', { name, exact: true });
+  await expect(page.locator('[data-message]')).toBeVisible();
+  while (!(await button.isVisible())) await page.keyboard.press('Enter');
+  return button;
+}
