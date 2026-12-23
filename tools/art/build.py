@@ -18,7 +18,7 @@ from PIL import Image, ImageChops, ImageDraw
 from layout import (BOAT, CAT_BRIDGE, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVER, START, STREET, W, block,
                     blocked, spot, spots)
 from lib import C, BODY, Canvas
-from party import CHILD, ELDER, FISHER, HERO, KNIGHT, MAGE, sheet
+from party import CHILD, ELDER, FISHER, HERO, sheet
 import wish
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -431,6 +431,22 @@ def temple():
     spot('temple', 'Enter', 576, 182, 16, (548, 130, 56, 46))
 
 
+# The inn's sign: a bed from the side, headboard and pillow to the left, standing on its legs. It
+# keeps to wood, white and a soft green, so that it can't be read as a flag.
+BED = [
+    'kkkk..................',
+    'kWwk..................',
+    'kWwk..kkk.............',
+    'kWwk.kpppk.kkkkkkkkkkk',
+    'kWwkkpppppkGGGGGGGkWwk',
+    'kWwkksssssgggggggggWwk',
+    'kWwwwwwwwwwwwwwwwwwWwk',
+    'kWwkkkkkkkkkkkkkkkkWwk',
+    'kWwk..............kWwk',
+    'kkkk..............kkkk',
+]
+
+
 def house(name, x, y, colours, sign, door=True):
     """(x, y) is the top left of the roof."""
     lit, mid, dim, dark = colours
@@ -450,10 +466,8 @@ def house(name, x, y, colours, sign, door=True):
         if sign:
             cv.box(34, 44, 26, 13, '#fff0cc', O)
         if sign == 'inn':
-            cv.rect(39, 50, 16, 4, '#c84838')
-            cv.rect(39, 47, 6, 3, '#4a5cc0')
-            cv.rect(38, 46, 1, 9, O)
-            cv.rect(55, 49, 1, 6, O)
+            cv.sprite(36, 45, BED, {'k': O, 'w': '#8a5434', 'W': '#b8844c', 'p': '#ffffff', 's': '#c8c4dc',
+                                    'g': '#5c8c68', 'G': '#8cb48c'})
         elif sign == 'shop':
             cv.ell(43, 47, 9, 9, '#48a8d8', O)
             cv.rect(46, 45, 3, 3, O)
@@ -1177,12 +1191,12 @@ NEW_LOOKS = {
     'guard': dict(hair='#40302c', shirt='#6a6478', pants='#38304c', hat='helm'),
     'scholar': dict(hair='#1f3a3c', shirt='#2c8c7c', pants='#24343c', hat='point'),
 }
-PEOPLE = ['hero', 'mage', 'knight', 'elder', 'child', 'fisher', 'monk', 'pyro', 'wisher', 'auntie', 'uncle',
+PEOPLE = ['hero', 'elder', 'child', 'fisher', 'monk', 'pyro', 'wisher', 'auntie', 'uncle',
           'guard', 'scholar']
 
 
 def people():
-    looks = dict(hero=HERO, mage=MAGE, knight=KNIGHT, elder=ELDER, child=CHILD, fisher=FISHER)
+    looks = dict(hero=HERO, elder=ELDER, child=CHILD, fisher=FISHER)
     strip = Image.new('RGBA', (32 * len(PEOPLE), 100), (0, 0, 0, 0))
     tmp = ART / '_sheet.png'
     for i, name in enumerate(PEOPLE):
@@ -1353,26 +1367,44 @@ def stamps():
         local = random.Random(i + 5)
         for _ in range(22):
             cv.px(x + local.randrange(3, 29), local.randrange(3, 29), (0, 0, 0, 0))
+    # The middle of a seal falls between pixels 15 and 16, so each picture is an even number of
+    # pixels wide and tall, with as much above it as below.
     # lantern
-    cv.ell(10, 10, 12, 13, pale)
+    cv.ell(10, 10, 12, 12, pale)
     cv.rect(13, 8, 6, 2, pale)
-    cv.rect(13, 23, 6, 2, pale)
-    cv.rect(11, 16, 10, 1, red)
+    cv.rect(13, 22, 6, 2, pale)
+    cv.rect(11, 13, 10, 1, red)
+    cv.rect(11, 18, 10, 1, red)
     # firework
-    for k in range(8):
-        a = k / 8 * math.tau
-        cv.line([(int(48 + math.cos(a) * 3), int(16 + math.sin(a) * 3)),
-                 (int(48 + math.cos(a) * 8), int(16 + math.sin(a) * 8))], pale)
     cv.rect(47, 15, 2, 2, pale)
+    cv.rect(47, 8, 2, 5, pale)
+    cv.rect(47, 19, 2, 5, pale)
+    cv.rect(40, 15, 5, 2, pale)
+    cv.rect(51, 15, 5, 2, pale)
+    for d in range(3, 7):
+        for px in (47 - d, 48 + d):
+            for py in (15 - d, 16 + d):
+                cv.px(px, py, pale)
     # koi
-    cv.ell(76, 12, 13, 8, pale)
-    cv.poly([(77, 16), (72, 11), (72, 21)], pale)
-    cv.px(85, 14, red)
-    # wish tag
-    cv.rect(112, 7, 1, 4, pale)
-    cv.rect(108, 11, 9, 13, pale)
-    cv.rect(112, 14, 1, 7, red)
-    cv.rect(110, 17, 5, 1, red)
+    cv.sprite(72, 11, [
+        '#...............',
+        '##....######....',
+        '###.##########..',
+        '###############.',
+        '################',
+        '################',
+        '###############.',
+        '###.##########..',
+        '##....######....',
+        '#...............',
+    ], {'#': pale})
+    cv.rect(84, 14, 1, 2, red)
+    # wish tag on its string, with a hole and two lines of writing
+    cv.rect(111, 6, 2, 3, pale)
+    cv.poly([(109, 9), (114, 9), (117, 12), (117, 22), (106, 22), (106, 12)], pale)
+    cv.rect(111, 11, 2, 2, red)
+    cv.rect(109, 16, 6, 1, red)
+    cv.rect(109, 19, 6, 1, red)
     cv.save(ART / 'stamps.png')
 
 
