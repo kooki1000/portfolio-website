@@ -4,6 +4,7 @@ import { TOWN } from '../../game/data/town.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { GAME_PATHS, LANG_PATHS, type Lang } from '../../lib/sections';
 import LanguageToggle from '../LanguageToggle.astro';
+import KoiGame from './KoiGame.astro';
 import MergeGame from './MergeGame.astro';
 import SparkGame from './SparkGame.astro';
 import TownMap from './TownMap.astro';
@@ -89,6 +90,7 @@ const script = JSON.stringify({
     <TownMap words={words} />
     <MergeGame words={words} />
     <SparkGame words={words} />
+    <KoiGame words={words} />
     <WishGame words={words} />
     <script is:inline type="application/json" data-words set:html={script} />
     <p class="window status" data-loading role="status">

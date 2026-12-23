@@ -951,6 +951,18 @@ def hidden_lantern(key, x, y):
     spot(key, 'Check', x, y + 8, 22, (x - 12, y - 33, 24, 34))
 
 
+def post(x, y):
+    """A wooden pole that lanterns are strung from."""
+    def draw(cv):
+        cv.box(1, 1, 4, 24, '#a87048', O)
+        cv.box(0, 0, 6, 3, '#c89068', O)
+
+    sprite('post', 6, 25, 2, 24, draw)
+    place('post', x, y)
+    soft(x + 3, y, 9, 4, 90)
+    block(x - 2, y - 3, 6, 5)
+
+
 def lantern_string(name, a, b, sag, base, game):
     xs, ys = [a[0], b[0]], [a[1], b[1]]
     ox, oy = min(xs) - 5, min(ys) - 2
@@ -1068,6 +1080,10 @@ def build_town():
     lantern_string('string-s', (536, 292), (616, 292), 9, 318, 'merge')
     lantern_string('string-roof-w', (880, 92), (968, 92), 8, 118, 'spark')
     lantern_string('string-roof-e', (984, 92), (1072, 92), 8, 118, 'spark')
+    for x in (748, 820, 892):
+        post(x, 564)
+    lantern_string('string-pond-w', (748, 541), (820, 541), 8, 565, 'koi')
+    lantern_string('string-pond-e', (820, 541), (892, 541), 8, 565, 'koi')
     lantern_string('string-hill-w', (112, 80), (178, 78), 9, 113, 'wish')
     lantern_string('string-hill-e', (222, 78), (284, 84), 9, 113, 'wish')
 
