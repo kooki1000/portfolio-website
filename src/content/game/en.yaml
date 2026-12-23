@@ -90,6 +90,16 @@ wish:
   all: You caught every wish tag!
   goal: Catch {goal} tags in one round for the stamp.
 
+spark:
+  how: You get one spark. Click in the sky, and every shell a burst touches goes off too. Light {goal} of the {total} in one go and you get a stamp.
+  lit: Lit
+  goal: Goal
+  best: Best
+  again: Play again
+  result: You lit {lit} of {total} shells.
+  short: '{short} more would have earned the stamp.'
+  earned: Stamp earned!
+
 lines:
   temple:
     - The temple doors stand open. A bell hangs just inside.
@@ -140,7 +150,9 @@ lines:
   mergeWon:
     - 'Monk: “A big lantern rising never gets old. Care to send up another?”'
   spark:
-    - 'Firework maker: “One spark is all you will get. I am still packing the shells.”'
+    - 'Firework maker: “The shells are up and I have one spark left. Care to choose where it goes?”'
+  sparkWon:
+    - 'Firework maker: “The whole town saw that one. Shall we light the sky again?”'
   koi:
     - 'Fisher: “The koi are biting. So is the turtle. Give me a moment.”'
   wish:

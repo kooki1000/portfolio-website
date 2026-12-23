@@ -59,6 +59,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/game/games/` | One file for each mini-game that connects it to the town: its windows, its pointer and its stamp |
 | `src/game/ui/` | Keyboard input, dialogue, saving, name plates, the maps and what is drawn around a mini-game |
 | `src/game/data/merge.ts` | Lantern Merge's goals and odds |
+| `src/game/data/spark.ts` | One-Spark Fireworks' goals and odds |
 | `src/game/data/wish.ts` | Wish Lanterns' goal and wind |
 | `src/game/data/day.ts`, `light.ts` | The timings of the festival day, and the look of each light |
 | `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |

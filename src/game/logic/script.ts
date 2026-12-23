@@ -16,7 +16,7 @@ export interface Words {
 }
 
 /** The mini-games that can be played so far. Each has its entry in games/index.ts. */
-export const BUILT = ['merge', 'wish'] as const;
+export const BUILT = ['merge', 'spark', 'wish'] as const;
 export type GameKey = (typeof BUILT)[number];
 
 export const isBuilt = (key: string): key is GameKey => (BUILT as readonly string[]).includes(key);
