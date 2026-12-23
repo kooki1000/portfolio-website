@@ -43,7 +43,7 @@ The numbers are in `src/game/data/stall.ts` and the rules in `src/game/logic/sta
 
 Walking up to the Big Guest and choosing **Play** opens the stall. It shows the course, the rings
 left and the lanterns at the top left, and the cards and the bell along the bottom. A card is picked
-and then put on its glowing spot in the picture. Each course's most lanterns are kept between visits.
+and then put on its glowing spot in the picture. Each course's most lanterns are kept between visits. Once all three courses have been filled, **Next course** goes through them again and **Play again** goes back to the first course with a lantern still to give, or to course 1.
 
 The first round has a guide, which points at one thing at a time: the line of workers, a practice run
 that costs no ring, the second steamer's card, its spot and the bell. It can be skipped at any step.

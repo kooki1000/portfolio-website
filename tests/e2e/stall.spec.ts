@@ -14,8 +14,14 @@ const advance = (page: Page, seconds: number) =>
   page.evaluate((by) => window.lanternTown!.stall.advance(by), seconds);
 
 /** Come back to town beside the Big Guest and take up the offer to help. */
-async function play(page: Page, best: Record<string, number> = {}, path = '/game/') {
-  const visit = { version: 1, x: guest.x, y: guest.y, stamps: [], best, clock: 0, time: 'auto' };
+async function play(
+  page: Page,
+  best: Record<string, number> = {},
+  path = '/game/',
+  festival = false,
+) {
+  const [x, y] = [guest.x, guest.y];
+  const visit = { version: 1, x, y, stamps: [], best, clock: 0, time: 'auto', festival };
   // Only once, so that a reload keeps what the game has saved since.
   await page.addInitScript((text) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -92,6 +98,37 @@ test('takes a ring for a run that leaves the guest hungry, and keeps the cards i
   await advance(page, 60);
   await expect(news(page)).toContainText('Still hungry');
   expect((await state(page)).rings).toBe(2);
+});
+
+test('lets every course be played again once all nine lanterns are won', async ({ page }) => {
+  await play(page, { stall1: 3, stall2: 3, stall3: 3, stallGuide: 1 }, '/game/', true);
+  const course = windows(page).locator('[data-stall-course]');
+  const next = page.locator('[data-stall-next]');
+  const again = page.locator('[data-stall-again]');
+  const fill = async (...cards: string[]) => {
+    for (const key of cards) {
+      await card(page, key).click();
+      await place(page, key).click();
+    }
+    await ring(page).click();
+    await advance(page, 60);
+    await expect(news(page)).toContainText('Course filled');
+  };
+
+  await fill('secondSteamer');
+  // All three buttons stay inside the screen.
+  const { width } = page.viewportSize()!;
+  const box = (await windows(page).locator('.line').boundingBox())!;
+  expect(box.x >= 0 && box.x + box.width <= width).toBe(true);
+  await expect(again).toBeVisible();
+  // The festival has been seen, so Enter goes on to the next course.
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(course).toHaveText('Course 2 of 3');
+  await fill('bigSteamer', 'tray');
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(course).toHaveText('Course 3 of 3');
 });
 
 test('keeps its windows off each other and inside the screen', async ({ page }) => {

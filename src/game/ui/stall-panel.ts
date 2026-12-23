@@ -208,7 +208,9 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
 
     show(ring, !over);
     ring.setAttribute('aria-disabled', String(!choosing || (!!taught && taught !== 'bell')));
-    show(next, result?.kind === 'filled' && !fed);
+    // Once every course has been filled, any of them can be played again, one after the other.
+    const onward = !fed || state.course < STALL.courses.length - 1;
+    show(next, result?.kind === 'filled' && onward);
     show(again, result?.kind === 'yawn' || (result?.kind === 'filled' && fed));
     write('festival', actions.festive() ? words.replay : words.start);
     show(festival, result?.kind === 'filled' && fed);
@@ -368,8 +370,11 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       actions.point(null, false);
       refresh();
       if (what.kind === 'filled') {
+        // Enter goes to the show the first time. After that it moves on to the next course, if there
+        // is one.
         const fed = state!.lanterns.every((n) => n > 0);
-        (fed ? festival : next).focus({ preventScroll: true });
+        const show = fed && (!actions.festive() || next.hidden);
+        (show ? festival : next).focus({ preventScroll: true });
       } else if (what.kind === 'yawn') {
         again.focus({ preventScroll: true });
       } else {
