@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "build:preview": "node tools/preview.mjs",
+    "build:stall": "node tools/stall-test/build.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -38,7 +39,8 @@
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5"
   },
   "overrides": {
     "css-what": "^8.1.0",

@@ -60,6 +60,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/game/games/` | One file for each mini-game that connects it to the town: its windows, its pointer and its stamp |
 | `src/game/ui/` | Keyboard input, dialogue, saving, name plates, the maps and what is drawn around a mini-game |
 | `src/game/data/merge.ts` | Lantern Merge's goals and odds |
+| `src/game/data/stall.ts` | The [dumpling stall](stall.md)'s speeds, targets and timings |
 | `src/game/data/spark.ts` | One-Spark Fireworks' goals and odds |
 | `src/game/data/wish.ts` | Wish Lanterns' goal and wind |
 | `src/game/data/festival.ts` | The lantern festival's show and where it puts things |
@@ -71,6 +72,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/assets/game/` | The game's pixel art, also written by the art scripts |
 | `tools/art/` | The scripts that draw the town and its rooms |
 | `tools/preview.mjs` | Builds a copy of the game page that can be shared privately |
+| `tools/stall-test/` | A plain-shapes page for trying the dumpling stall before its art is drawn |
 | `tests/` | Checks on the rules |
 | `tests/e2e/` | Checks on the game page in a browser |
 
