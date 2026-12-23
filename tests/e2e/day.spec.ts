@@ -52,7 +52,8 @@ test('turns day into night when the temple bell is rung', async ({ page }) => {
   await walkTo(page, spot('temple').x, spot('temple').y);
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-game]')).toHaveAttribute('data-room', 'temple');
-  // The bell hangs in the hall, past the welcome.
+  // The bell hangs in the hall, past the welcome, which comes with the room's picture.
+  await expect(page.locator('[data-message]')).toBeVisible();
   await page.keyboard.press('Escape');
   await walkTo(page, bell.x, bell.y);
   await expect(page.locator('[data-prompt]')).toHaveText('Ring the bell ⏎');

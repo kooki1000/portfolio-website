@@ -226,3 +226,37 @@ test('fits a small laptop window in Japanese', async ({ page }) => {
   await cast(page, 'turtle', '釣る');
   await clear();
 });
+
+/** How far the bottom window stays below the pond, which ends 62 art pixels under the middle. */
+const clearance = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-canvas] canvas')!;
+    const zoom = Number.parseFloat(canvas.style.width) / canvas.width;
+    const middle = -Math.floor(-canvas.height / 2);
+    const foot = canvas.getBoundingClientRect().top + (middle + 62) * zoom;
+    const line = document.querySelector('[data-game-ui="koi"] .line')!;
+    // The window's outer ring is 4px wide.
+    return line.getBoundingClientRect().top - 4 - foot;
+  });
+
+test('keeps the pond clear of the bottom window, whatever the shape of the screen', async ({
+  page,
+}) => {
+  await arrive(page);
+  await play(page);
+  // The longest news: the turtle has tipped the bucket.
+  await cast(page);
+  await cast(page);
+  await cast(page, 'turtle');
+  for (const [width, height] of [
+    [700, 561],
+    [700, 640],
+    [900, 580],
+    [1152, 700],
+    [1440, 750],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => clearance(page), `${width}x${height}`).toBeGreaterThanOrEqual(0);
+  }
+});

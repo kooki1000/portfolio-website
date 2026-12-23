@@ -20,6 +20,8 @@ export function createDialogue(
   let talk: Talk | null = null;
   let script: Script | null = null;
   let done: (() => void) | null = null;
+  /** The answer the cursor was last on. */
+  let cursor: HTMLElement | null = null;
 
   function show() {
     if (!talk) return;
@@ -35,6 +37,7 @@ export function createDialogue(
         button.type = 'button';
         button.className = 'cmd';
         button.textContent = label;
+        button.addEventListener('focus', () => (cursor = button));
         button.addEventListener('click', () => {
           close();
           if (lines.length) say({ lines });
@@ -48,7 +51,7 @@ export function createDialogue(
   }
 
   function close() {
-    talk = script = null;
+    talk = script = cursor = null;
     box.hidden = choice.hidden = true;
     choice.replaceChildren();
     said.textContent = '';
@@ -101,6 +104,15 @@ export function createDialogue(
     /** Whether a press would show more of what is being said. */
     get unfinished() {
       return talk !== null && (!talk.typed || talk.hasMore);
+    },
+    /** Whether the cursor is on one of the choices. */
+    get pointed() {
+      return choice.contains(document.activeElement);
+    },
+    /** Put the cursor back on the answer it was on, or the first, if there are answers. */
+    refocus() {
+      if (choice.hidden) return;
+      (cursor ?? (choice.firstElementChild as HTMLElement)).focus({ preventScroll: true });
     },
     /** Move the cursor up or down the choices. */
     move(by: number) {

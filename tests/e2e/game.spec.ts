@@ -67,3 +67,29 @@ test('links to the other language and to the information page', async ({ page })
   await page.getByRole('link', { name: 'プロフィール' }).click();
   await expect(page).toHaveURL(/\/ja\/$/);
 });
+
+test('offers the other language while the town loads, and if it never does', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/ground[^/]*\.png/, async (route) => {
+    await held;
+    await route.abort();
+  });
+  await page.goto('/game/', { waitUntil: 'domcontentloaded' });
+  const other = { name: '日本語' };
+  await expect(page.locator('[data-loading]').getByRole('link', other)).toBeVisible();
+  release();
+  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'failed');
+  await expect(page.locator('[data-failed]').getByRole('link', other)).toBeVisible();
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('says what is needed, with the way to the other language', async ({ page }) => {
+    await page.goto('/game/');
+    await expect(page.locator('[data-loading]')).toBeHidden();
+    await page.getByRole('link', { name: '日本語' }).click();
+    await expect(page).toHaveURL(/\/ja\/game\/$/);
+  });
+});

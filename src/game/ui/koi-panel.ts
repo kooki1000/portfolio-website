@@ -28,6 +28,9 @@ export function createKoiPanel(all: HTMLElement) {
   const cast = part<HTMLButtonElement>('cast');
   const bank = part<HTMLButtonElement>('bank');
   const again = part<HTMLButtonElement>('again');
+  const line = all.querySelector<HTMLElement>('.line')!;
+  /** What the bottom window was last fitted to. */
+  let fitted = '';
   let news = 0;
   let busy = true;
   let bucket = 0;
@@ -52,6 +55,16 @@ export function createKoiPanel(all: HTMLElement) {
     cast,
     bank,
     again,
+    /** Keep the bottom window clear of the pond, whose foot is this far down the screen. */
+    fit(foot: number) {
+      // Measured again only when the screen or the words in the window change.
+      const now = `${foot} ${window.innerWidth} ${window.innerHeight} ${line.textContent}`;
+      if (all.hidden || now === fitted) return;
+      fitted = now;
+      line.classList.remove('tight');
+      // The window's outer ring is 4px wide.
+      line.classList.toggle('tight', line.getBoundingClientRect().top - 4 < foot);
+    },
     show(stamped: boolean) {
       quiet();
       seal.classList.toggle('got', stamped);

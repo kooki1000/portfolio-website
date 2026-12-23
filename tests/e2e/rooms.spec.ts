@@ -221,3 +221,90 @@ test('has the rooms in Japanese on the Japanese page', async ({ page }) => {
   await expect(said(page)).toContainText('畳のいい香り');
   await expect(page.getByRole('button', { name: '外に出る' })).toBeVisible();
 });
+
+test('keeps the town in view until the room is up, and lets a visitor turn back', async ({
+  page,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/room-temple[^/]*\.png/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await arrive(page);
+  const door = spot('temple');
+  await walkTo(page, door.x, door.y);
+  await expect(prompt(page)).toHaveText('Go in ⏎');
+  // Part of the picture itself, with everything over it hidden.
+  const patch = () =>
+    page.screenshot({
+      clip: { x: 150, y: 450, width: 300, height: 150 },
+      style: '[data-game] > :not([data-canvas]) { visibility: hidden !important; }',
+    });
+  const town = await patch();
+  await page.keyboard.press('Enter');
+  await expect(game(page)).toHaveAttribute('data-room', 'temple');
+  await expect(message(page)).toBeHidden();
+  expect((await patch()).equals(town)).toBe(true);
+
+  await page.locator('[data-way-out]').click();
+  await expect(game(page)).not.toHaveAttribute('data-room');
+  release();
+  const at = await hero(page);
+  await page.keyboard.press('ArrowLeft', { delay: 300 });
+  expect((await hero(page)).x).toBeLessThan(at.x);
+  expect(await inRoom(page)).toBeNull();
+});
+
+test('moves the view so that the message box does not hide what is being read', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await arrive(page);
+  await goIn(page, 'workshopWest');
+  const water = thing('workshop', 'water');
+  const [left, top, width, height] = water.hit;
+  /** How far the foot of the thing reaches below the top of the message box. */
+  const hidden = async () => {
+    const foot = await page.evaluate(
+      ([x, y]) => window.lanternTown!.onScreen(x, y).y,
+      [left + width / 2, top + height],
+    );
+    return foot - (await message(page).boundingBox())!.y;
+  };
+  await walkTo(page, water.x, water.y);
+  await page.keyboard.press('Enter');
+  await expect(message(page)).toBeVisible();
+  await expect.poll(hidden).toBeLessThanOrEqual(0);
+});
+
+test('keeps the prompt out from under the windows in the corners', async ({ page }) => {
+  await arrive(page);
+  await goIn(page, 'shop');
+  /** The corner windows that the prompt lies over. */
+  const covered = () =>
+    page.evaluate(() => {
+      const bubble = document.querySelector('[data-prompt]')!.getBoundingClientRect();
+      return ['[data-indoors]', '[data-game] nav'].filter((name) => {
+        const box = document.querySelector(name)!.getBoundingClientRect();
+        return (
+          bubble.left < box.right &&
+          bubble.right > box.left &&
+          bubble.top < box.bottom &&
+          bubble.bottom > box.top
+        );
+      });
+    });
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 700, height: 440 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const { key, x, y, verb, when } of ROOMS.shop.spots) {
+      if (verb === 'Out' || when === 'night') continue;
+      await walkTo(page, x, y);
+      await expect(prompt(page), key).toBeVisible();
+      await expect.poll(covered, `${key} at ${size.width}x${size.height}`).toEqual([]);
+    }
+  }
+});

@@ -53,6 +53,8 @@ export interface TownHooks {
   bang(): void;
   /** Whether the town can be seen, with nothing opened over it. */
   seen(): boolean;
+  /** Whether the visitor has gone into a building, whose picture may still be on its way. */
+  indoors(): boolean;
   /** The town is drawn. `map` draws the whole of it as it looks at a level of dark. */
   ready(map: (level: number) => HTMLCanvasElement): void;
   fail(): void;
@@ -173,7 +175,8 @@ export class TownScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    if (this.failed) return;
+    // Indoors the town holds its last picture, until the room's is there to cover it.
+    if (this.failed || this.hooks.indoors()) return;
     // A long gap, such as after switching tabs, must not carry the visitor through a wall.
     const milliseconds = Math.min(delta, 50);
     this.walker.update(milliseconds / 1000, this.hooks.keys());
@@ -249,6 +252,8 @@ export class TownScene extends Phaser.Scene {
       this.seals.get(game)!.setVisible(won && !showing);
     }
     this.hooks.frame(x, y, milliseconds);
+    // The frame may have walked the visitor in at a door.
+    if (this.hooks.indoors()) return;
     // After the frame has moved the day on.
     if (this.hooks.seen()) this.gather();
     const level = this.hooks.level();
