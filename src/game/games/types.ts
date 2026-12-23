@@ -1,5 +1,6 @@
 /* What a mini-game gives the town, and what the town gives it. */
 import type Phaser from 'phaser';
+import type { SoundName } from '../data/sound.ts';
 import type { Point } from '../logic/collision.ts';
 
 export interface GameHost {
@@ -12,6 +13,8 @@ export interface GameHost {
   award(key: string): boolean;
   /** Take in a score, keep it if it is the best so far, and give back the best. */
   score(key: string, score: number): number;
+  /** Play a sound, unless sound is off, with every pitch multiplied by `pitch`. */
+  sound(name: SoundName, pitch?: number): void;
 }
 
 export interface MiniGame {

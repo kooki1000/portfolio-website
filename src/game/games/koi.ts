@@ -16,6 +16,7 @@ export function createKoiGame(windows: HTMLElement, host: GameHost): MiniGame {
   const scene = new KoiScene({
     away: () => host.away(),
     calm: () => host.calm(),
+    sound: (name) => host.sound(name),
     kept(banked) {
       host.score('koi', banked);
       if (banked >= KOI.goal && host.award('koi')) panel.stamp();

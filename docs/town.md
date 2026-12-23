@@ -4,7 +4,7 @@ Lantern Town is where the game page takes place: a small festival town that visi
 
 The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
 
-Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
+Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
 
 ## The plan
 
@@ -133,9 +133,23 @@ While the keeper of a game without a stamp is out of sight, a pointer at the edg
 
 The map jumps straight to any of the four games, and darkens with the town.
 
-**Settings**, in the menu at the top right, holds the time of day, the language and **Start over**, which asks first and then clears the stamps and best scores. The town holds still while it is open, and so does a game. During a game it offers only the language. A globe beside the word lets someone who does not read this language find the other. Sound will join it.
+**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps and best scores. The town holds still while it is open, and so does a game. During a game it offers only the language and sound. A globe beside the word lets someone who does not read this language find the other.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
+
+## Sound
+
+The town has short sounds and no music. Each one answers something the visitor does or sees, and the browser makes them from tones and hiss, so there are no audio files.
+
+| Where | What is heard |
+| --- | --- |
+| Town and rooms | A blip for each new line, a door on the way in and out, the temple bell |
+| Stamps | A thump and two notes |
+| Secrets | A sound for what each sets off, then a short run of notes when a secret is new. The four chimes ring the four Mandarin tones. |
+| Mini-games | Lanterns dropping and joining, bursts in the sky, casts, catches and the turtle, launches and wish tags, and two notes when a round ends |
+| Festival | The bell as it begins, and each firework of the show |
+
+Sound is on until the visitor switches it off in **Settings**. The choice is kept on their device and outlasts **Start over**. A browser lets a page make a sound only after a click or a key press, so the welcome is silent. The sounds are listed in `src/game/data/sound.ts`.
 
 ## Mini-games
 

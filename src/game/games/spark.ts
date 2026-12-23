@@ -21,6 +21,7 @@ export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame 
   const scene: SparkScene = new SparkScene({
     away: () => host.away(),
     calm: () => host.calm(),
+    sound: (name, pitch) => host.sound(name, pitch),
     place(width, height) {
       const { zoom } = scene.scale;
       // The window's own size counts too, since the menu's shape follows it.

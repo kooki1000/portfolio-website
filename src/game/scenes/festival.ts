@@ -140,10 +140,18 @@ export class Festivities {
   /** The stray firework of a finished show: which one, and where it was put. */
   private stray = { number: -1, x: 0, y: 0 };
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  /** The second of the show up to which its fireworks have been heard. */
+  private heard = 0;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    /** A firework of the show has just opened. */
+    private readonly bang: () => void,
+  ) {}
 
   /** Nothing is made until the festival first comes, which keeps the town quick to open. */
   update(seconds: number, night: Night) {
+    this.listen(night.show);
     if (!night.on) return;
     if (!this.built) this.build();
     if (!night.calm) this.clock += seconds;
@@ -155,6 +163,13 @@ export class Festivities {
     this.koi(night);
     this.crowd(night, dark);
     this.flare(night);
+  }
+
+  /** Tell of each firework as the show reaches it, whether or not it is shown moving. */
+  private listen(show: number | null) {
+    const now = show ?? 0;
+    if (this.shots.some(({ at }) => at > this.heard && at <= now)) this.bang();
+    this.heard = now;
   }
 
   private build() {

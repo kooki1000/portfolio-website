@@ -2,6 +2,7 @@
    the biggest floats off into the sky. The town stays drawn, dimmed, behind it. */
 import Phaser from 'phaser';
 import { MERGE } from '../data/merge.ts';
+import type { SoundName } from '../data/sound.ts';
 import { TOWN } from '../data/town.ts';
 import { MergeRules } from '../logic/merge.ts';
 
@@ -25,6 +26,7 @@ export interface MergeHooks {
   away(): boolean;
   /** Whether to leave out what only moves for show. */
   calm(): boolean;
+  sound(name: SoundName, pitch?: number): void;
   /** The score or the lantern that comes next has changed. */
   changed(score: number, next: number): void;
   /** A lantern of the top size flew off, which earns the stamp. */
@@ -105,6 +107,7 @@ export class MergeScene extends Phaser.Scene {
     if (this.rules.over || this.wait > 0) return;
     const size = this.rules.take();
     this.spawn(size, this.over(size), HELD);
+    this.hooks.sound('drop');
     this.wait = MERGE.pause;
     this.draw();
     this.hooks.changed(this.rules.score, this.rules.next);
@@ -197,6 +200,7 @@ export class MergeScene extends Phaser.Scene {
     this.rules.watch(seconds, above);
     if (this.rules.over && !this.told) {
       this.told = true;
+      this.hooks.sound('spill');
       this.hooks.over(this.rules.score);
     }
   }
@@ -220,9 +224,12 @@ export class MergeScene extends Phaser.Scene {
       this.pop(at.x, at.y, radius(made.size));
       if (made.flies) {
         this.fly(made.size, at.x, at.y);
+        this.hooks.sound('flight');
         this.hooks.flew();
       } else {
         this.spawn(made.size, at.x, at.y, speed);
+        // A bigger lantern rings higher.
+        this.hooks.sound('join', 2 ** (made.size / 8));
       }
       this.hooks.changed(this.rules.score, this.rules.next);
     }

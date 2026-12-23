@@ -4,7 +4,12 @@ import { Talk } from '../logic/talk.ts';
 
 export function createDialogue(
   root: HTMLElement,
-  options: { instant(): boolean; act(action: Action): void },
+  options: {
+    instant(): boolean;
+    act(action: Action): void;
+    /** A new line has begun. */
+    spoke(): void;
+  },
 ) {
   const box = root.querySelector<HTMLButtonElement>('[data-message]')!;
   const typed = box.querySelector<HTMLElement>('[data-typed]')!;
@@ -62,6 +67,7 @@ export function createDialogue(
     box.hidden = false;
     root.dataset.talking = 'true';
     said.textContent = talk.line;
+    options.spoke();
     show();
   }
 
@@ -72,7 +78,10 @@ export function createDialogue(
       close();
       return;
     }
-    if (talk.line !== line) said.textContent = talk.line;
+    if (talk.line !== line) {
+      said.textContent = talk.line;
+      options.spoke();
+    }
     show();
   }
 

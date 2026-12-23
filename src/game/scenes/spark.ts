@@ -1,6 +1,7 @@
 /* One-Spark Fireworks: shells drift about a patch of night sky, the visitor strikes one spark and
    the bursts carry it from shell to shell. The town stays drawn, dimmed, behind it. */
 import Phaser from 'phaser';
+import type { SoundName } from '../data/sound.ts';
 import { SPARK } from '../data/spark.ts';
 import { random } from '../logic/random.ts';
 import { COLOURS, SparkRules, type Burst } from '../logic/spark.ts';
@@ -24,6 +25,7 @@ export interface SparkHooks {
   away(): boolean;
   /** Whether to leave out what only moves for show. */
   calm(): boolean;
+  sound(name: SoundName, pitch?: number): void;
   /** Where the sky's top left goes on a screen of this size, in art pixels. */
   place(width: number, height: number): { x: number; y: number };
   /** Another shell has gone off. */
@@ -82,8 +84,7 @@ export class SparkScene extends Phaser.Scene {
   /** Strike the spark at (x, y), measured likewise. A click beside the sky does not use it up. */
   press(x: number, y: number) {
     this.aim(x, y);
-    this.rules.strike(x - this.sky.x, y - this.sky.y);
-    this.draw();
+    this.strike(x - this.sky.x, y - this.sky.y);
   }
 
   update(_time: number, delta: number) {
@@ -104,7 +105,7 @@ export class SparkScene extends Phaser.Scene {
 
   /** Strike the spark at (x, y), measured from the top left of the sky. */
   strike(x: number, y: number) {
-    this.rules.strike(x, y);
+    if (this.rules.strike(x, y)) this.hooks.sound('strike');
     this.draw();
   }
 
@@ -139,11 +140,14 @@ export class SparkScene extends Phaser.Scene {
     if (rules.lit !== this.counted) {
       const short = this.counted < SPARK.goal;
       this.counted = rules.lit;
+      // A little higher with each, and round again.
+      this.hooks.sound('burst', 1 + (rules.lit % 8) / 16);
       this.hooks.changed(rules.lit);
       if (short && rules.won) this.hooks.reached();
     }
     if (rules.phase === 'done' && !this.told) {
       this.told = true;
+      this.hooks.sound('done');
       this.hooks.over(rules.lit);
     }
   }

@@ -194,6 +194,7 @@ const game = defineCollection({
     parts: z.strictObject({ afternoon: text, evening: text, night: text }),
     settings: text,
     time: z.strictObject({ label: text, auto: text, day: text, night: text }),
+    sound: z.strictObject({ label: text, on: text, off: text }),
     news: z.strictObject({ evening: text, night: text }),
     ring: text,
     bell: z.strictObject({ day: lines, night: lines }),

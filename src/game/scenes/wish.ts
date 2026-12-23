@@ -5,6 +5,7 @@ import glowUrl from '../../assets/game/wish-glow.png?url';
 import lanternUrl from '../../assets/game/wish-lantern.png?url';
 import skyUrl from '../../assets/game/wish-sky.png?url';
 import tagUrl from '../../assets/game/wish-tag.png?url';
+import type { SoundName } from '../data/sound.ts';
 import { WISH } from '../data/wish.ts';
 import { launch, preview, STEP, windAt, WishRules, type Point, type Tag } from '../logic/wish.ts';
 
@@ -20,6 +21,7 @@ export interface WishHooks {
   away(): boolean;
   /** Whether to leave out what only moves for show. */
   calm(): boolean;
+  sound(name: SoundName, pitch?: number): void;
   /** The score, the tags caught or the lanterns left have changed. */
   changed(score: number, caught: number, left: number): void;
   /** Enough tags were caught in this round for the stamp. */
@@ -115,6 +117,7 @@ export class WishScene extends Phaser.Scene {
   release(by: Point) {
     this.pulled = null;
     if (this.wait > 0 || !this.rules?.release(by)) return;
+    this.hooks.sound('launch');
     this.report();
     this.draw();
   }
@@ -171,6 +174,8 @@ export class WishScene extends Phaser.Scene {
         this.sparkle(tag.x, tag.y);
       }
       if (caught.length) {
+        // Each further tag on one flight rings a step higher.
+        this.hooks.sound('tag', 2 ** ((flying.caught - 1) / 6));
         this.report();
         if (rules.stamped && !this.won) {
           this.won = true;
@@ -188,6 +193,7 @@ export class WishScene extends Phaser.Scene {
     }
     if (rules.over && !this.told) {
       this.told = true;
+      this.hooks.sound('done');
       this.hooks.over(rules.score, rules.caught);
     }
   }

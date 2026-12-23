@@ -7,6 +7,9 @@ export function createSettings(
     /** Called as the menu opens, to put the town at rest. */
     onOpen(): void;
     onTime(mode: Mode): void;
+    /** Whether sound is on as the page opens. */
+    sound: boolean;
+    onSound(on: boolean): void;
     onStartOver(): void;
   },
 ) {
@@ -31,6 +34,20 @@ export function createSettings(
   });
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
     button.addEventListener('click', () => options.onTime(button.dataset.mode as Mode));
+  }
+  const switches = [...dialog.querySelectorAll<HTMLButtonElement>('[data-sound]')];
+  const showSound = (on: boolean) => {
+    for (const button of switches) {
+      button.setAttribute('aria-pressed', String((button.dataset.sound === 'on') === on));
+    }
+  };
+  showSound(options.sound);
+  for (const button of switches) {
+    button.addEventListener('click', () => {
+      const on = button.dataset.sound === 'on';
+      showSound(on);
+      options.onSound(on);
+    });
   }
   // Leave nothing focused, so the next Enter or Space is not taken by the Settings button. A
   // question asked on the way out keeps the focus on its answers.

@@ -21,6 +21,7 @@ export function createWishGame(windows: HTMLElement, host: GameHost): MiniGame {
   const scene = new WishScene({
     away: () => host.away(),
     calm: () => host.calm(),
+    sound: (name, pitch) => host.sound(name, pitch),
     changed(score, caught, left) {
       panel.change(score, host.score('wish', score), caught, left, host.stamped('wish'));
     },

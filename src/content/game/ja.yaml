@@ -60,6 +60,10 @@ time:
   auto: 自動
   day: 昼
   night: 夜
+sound:
+  label: 効果音
+  on: オン
+  off: オフ
 news:
   evening: 日が傾いてきました。
   night: 夜になりました。町に灯りがともります。
