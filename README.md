@@ -40,11 +40,15 @@ python3 -B tools/art/build.py
 
 The first time on a new machine, run `npx playwright install chromium` before `npm run e2e`.
 
-## Package override
+## Package overrides
 
-`package.json` forces `css-what` 8.1.0 or newer. Astro's SVG optimizer, `svgo` 4.1.0, still asks for
-7.x, which `npm audit` reports as vulnerable. Remove the override once an `svgo` release depends on a
-fixed version.
+`package.json` forces newer versions of two packages under Astro's SVG optimizer, `svgo` 4.1.0,
+because `npm audit` reports the versions it would get as vulnerable:
+
+- `css-what` 8.1.0 or newer, where `svgo` asks for 7.x.
+- `domutils` 4.1.0 or newer, where `css-select`, which `svgo` uses, asks for 3.x.
+
+Remove each override once an `svgo` release depends on a fixed version.
 
 ## More
 
