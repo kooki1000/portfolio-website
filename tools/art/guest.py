@@ -53,7 +53,10 @@ class _Pen:
         """A shape with a one-pixel dark edge round it."""
         edge = mask
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            edge = ImageChops.lighter(edge, ImageChops.offset(mask, dx, dy))
+            # Pasted rather than offset, which would wrap an edge round to the other side.
+            moved = Image.new('L', self.size, 0)
+            moved.paste(mask, (dx, dy))
+            edge = ImageChops.lighter(edge, moved)
         self.fill(edge, O)
         self.fill(mask, colour)
 
@@ -113,8 +116,8 @@ def _headband(p):
     # A gold seal in the middle, and the knot with its two tails on the right.
     p.ell(36, 27, 45, 35, GOLD, outline=True)
     p.rect(39, 29, 42, 32, RED_DARK)
-    p.poly([(68, 34), (79, 26), (76, 37)], RED_LIGHT, outline=True)
-    p.poly([(69, 37), (79, 45), (71, 46)], RED, outline=True)
+    p.poly([(68, 34), (78, 26), (75, 37)], RED_LIGHT, outline=True)
+    p.poly([(69, 37), (78, 45), (71, 46)], RED, outline=True)
     p.ell(66, 32, 73, 40, RED_DARK, outline=True)
 
 
