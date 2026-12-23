@@ -82,6 +82,23 @@ merge:
   again: Play again
   over: The lanterns spilled over.
   earned: Stamp earned!
+wish:
+  how: Drag back and let go to float a lantern on the wind. Catch {goal} wish tags with your {lanterns} lanterns to win a stamp.
+  tags: Tags
+  lanterns: Lanterns
+  over: All your lanterns are away.
+  all: You caught every wish tag!
+  goal: Catch {goal} tags in one round for the stamp.
+
+spark:
+  how: You get one spark. Click in the sky, and every shell a burst touches goes off too. Light {goal} of the {total} in one go and you get a stamp.
+  lit: Lit
+  goal: Goal
+  best: Best
+  again: Play again
+  result: You lit {lit} of {total} shells.
+  short: '{short} more would have earned the stamp.'
+  earned: Stamp earned!
 
 koi:
   how: Cast to catch koi. The fuller your bucket, the crosser the turtle, so bank your catch before it tips the bucket over. You have {buckets} buckets. Bank {goal} koi in all to get a stamp.
@@ -156,13 +173,17 @@ lines:
   mergeWon:
     - 'Monk: “A big lantern rising never gets old. Care to send up another?”'
   spark:
-    - 'Firework maker: “One spark is all you will get. I am still packing the shells.”'
+    - 'Firework maker: “The shells are up and I have one spark left. Care to choose where it goes?”'
+  sparkWon:
+    - 'Firework maker: “The whole town saw that one. Shall we light the sky again?”'
   koi:
     - 'Fisher: “The koi are biting. So is the turtle. Care to try your luck?”'
   koiWon:
     - 'Fisher: “That was fine fishing. The turtle is still sulking. Another go?”'
   wish:
-    - 'Girl: “You give your wish to the wind. Not yet, though. The wind is napping.”'
+    - 'Girl: “You give your wish to the wind. The wind is just right. Want to try?”'
+  wishWon:
+    - 'Girl: “I saw your wishes go up! Want to send another lantern?”'
 
 # The two dumpling sellers ask the visitor to pick a side.
 dumplings:

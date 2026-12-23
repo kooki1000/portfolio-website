@@ -19,6 +19,7 @@ from layout import (BOAT, CAT_BRIDGE, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVE
                     blocked, spot, spots)
 from lib import C, BODY, Canvas
 from party import CHILD, ELDER, FISHER, HERO, KNIGHT, MAGE, sheet
+import wish
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'src' / 'assets' / 'game'
@@ -1083,6 +1084,8 @@ def build_town():
         post(x, 564)
     lantern_string('string-pond-w', (748, 541), (820, 541), 8, 565, 'koi')
     lantern_string('string-pond-e', (820, 541), (892, 541), 8, 565, 'koi')
+    lantern_string('string-hill-w', (112, 80), (178, 78), 9, 113, 'wish')
+    lantern_string('string-hill-e', (222, 78), (284, 84), 9, 113, 'wish')
 
     for x, y in [(440, 296), (722, 296), (868, 250), (880, 252)]:
         barrel(x, y)
@@ -1428,6 +1431,7 @@ where = pack()
 people()
 game_pictures()
 stamps()
+wish.build(ART)
 data = dict(w=W, h=H, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
             props=props, lights=lights, windows=windows, glowing=glowing, strings=strings, folk=folk, people=PEOPLE,
             plates=PLATES, places=PLACES, chimes=chimes)

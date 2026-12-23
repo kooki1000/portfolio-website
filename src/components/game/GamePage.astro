@@ -6,8 +6,10 @@ import { GAME_PATHS, LANG_PATHS, type Lang } from '../../lib/sections';
 import LanguageToggle from '../LanguageToggle.astro';
 import KoiGame from './KoiGame.astro';
 import MergeGame from './MergeGame.astro';
+import SparkGame from './SparkGame.astro';
 import TownMap from './TownMap.astro';
 import TownTalk from './TownTalk.astro';
+import WishGame from './WishGame.astro';
 
 interface Props {
   lang: Lang;
@@ -87,7 +89,9 @@ const script = JSON.stringify({
     <TownTalk words={words} />
     <TownMap words={words} />
     <MergeGame words={words} />
+    <SparkGame words={words} />
     <KoiGame words={words} />
+    <WishGame words={words} />
     <script is:inline type="application/json" data-words set:html={script} />
     <p class="window status" data-loading role="status">
       {words.loading}
