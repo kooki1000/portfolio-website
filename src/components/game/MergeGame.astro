@@ -10,36 +10,38 @@ const { words } = Astro.props;
 const merge = words.merge;
 ---
 
-<section class="window score" data-merge aria-labelledby="merge-title" hidden>
-  <h2 id="merge-title">{words.games.merge}</h2>
-  <dl>
-    <dt>{merge.score}</dt>
-    <dd data-score>0</dd>
-    <dt>{merge.best}</dt>
-    <dd data-best>0</dd>
-  </dl>
-  <p class="next">
-    {merge.next}
-    <span data-next aria-hidden="true"></span>
+<div data-game-ui="merge">
+  <section class="window score" data-merge aria-labelledby="merge-title" hidden>
+    <h2 id="merge-title">{words.games.merge}</h2>
+    <dl>
+      <dt>{merge.score}</dt>
+      <dd data-score>0</dd>
+      <dt>{merge.best}</dt>
+      <dd data-best>0</dd>
+    </dl>
+    <p class="next">
+      {merge.next}
+      <span data-next aria-hidden="true"></span>
+    </p>
+    <p class="how">{merge.how}</p>
+    <span class="seal" data-seal></span>
+  </section>
+  <p class="window earned" data-earned role="status" hidden>
+    {merge.earned}
   </p>
-  <p class="how">{merge.how}</p>
-  <span class="seal" data-seal></span>
-</section>
-<p class="window earned" data-earned role="status" hidden>
-  {merge.earned}
-</p>
-<div class="window over" data-over role="alertdialog" aria-labelledby="merge-over" hidden>
-  <p id="merge-over">{merge.over}</p>
-  <p>
-    {merge.score} <span data-final>0</span> · {merge.best} <span data-record>0</span>
-  </p>
-  <div>
-    <button class="cmd" type="button" data-again>
-      {merge.again}
-    </button>
-    <button class="cmd" type="button" data-leave>
-      {words.back}
-    </button>
+  <div class="window over" data-over role="alertdialog" aria-labelledby="merge-over" hidden>
+    <p id="merge-over">{merge.over}</p>
+    <p>
+      {merge.score} <span data-final>0</span> · {merge.best} <span data-record>0</span>
+    </p>
+    <div>
+      <button class="cmd" type="button" data-again>
+        {merge.again}
+      </button>
+      <button class="cmd" type="button" data-leave>
+        {words.back}
+      </button>
+    </div>
   </div>
 </div>
 

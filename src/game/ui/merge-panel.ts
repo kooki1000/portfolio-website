@@ -3,6 +3,7 @@
 import atlasUrl from '../../assets/game/atlas.png?url';
 import { TOWN } from '../data/town.ts';
 
+/** `root` holds Lantern Merge's windows and nothing else. */
 export function createMergePanel(root: HTMLElement) {
   const panel = root.querySelector<HTMLElement>('[data-merge]')!;
   const score = panel.querySelector<HTMLElement>('[data-score]')!;

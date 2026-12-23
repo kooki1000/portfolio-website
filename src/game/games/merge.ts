@@ -10,8 +10,8 @@ export interface MergeTests {
   state(): ReturnType<MergeScene['state']>;
 }
 
-export function createMergeGame(root: HTMLElement, host: GameHost): MiniGame {
-  const panel = createMergePanel(root);
+export function createMergeGame(windows: HTMLElement, host: GameHost): MiniGame {
+  const panel = createMergePanel(windows);
   const scene = new MergeScene({
     away: () => host.away(),
     calm: () => host.calm(),
@@ -21,7 +21,7 @@ export function createMergeGame(root: HTMLElement, host: GameHost): MiniGame {
     },
     over: (score) => panel.over(score, host.score('merge', score)),
   });
-  root.querySelector('[data-over] [data-again]')!.addEventListener('click', () => {
+  windows.querySelector('[data-over] [data-again]')!.addEventListener('click', () => {
     panel.again();
     scene.reset();
   });
