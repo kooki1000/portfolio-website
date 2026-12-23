@@ -468,6 +468,8 @@ function start() {
   });
 
   prompt.addEventListener('click', () => {
+    // Before it is hidden, so that an Enter pressed at once does not press it again.
+    prompt.blur();
     const spot = nearest(TOWN.spots, walker.x, walker.y);
     if (spot) use(spot);
   });
