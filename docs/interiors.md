@@ -1,8 +1,8 @@
 # Lantern Town interiors
 
-Six buildings in [Lantern Town](town.md) can be entered. This is their design: what each room holds, who is there and what they say. The rooms follow the [design guide](design-guide.md). They are not built yet.
+Six buildings in [Lantern Town](town.md) can be entered. This is what each room holds, who is there and what they say. The rooms follow the [design guide](design-guide.md).
 
-Contents: [temple hall](#temple-hall), [inn](#inn), [item shop](#item-shop), [teahouse](#teahouse), [farmhouse](#farmhouse), [firework workshop](#firework-workshop), [room rules](#room-rules).
+Contents: [temple hall](#temple-hall), [inn](#inn), [item shop](#item-shop), [teahouse](#teahouse), [farmhouse](#farmhouse), [firework workshop](#firework-workshop), [room rules](#room-rules), [how they are built](#how-they-are-built).
 
 It is the afternoon of the lantern festival, and every building is in the middle of getting ready. By night the work is done, and each room shows what was left behind.
 
@@ -17,7 +17,8 @@ It is the afternoon of the lantern festival, and every building is in the middle
 
 ## Room rules
 
-- **One room, one screen.** 480 × 300 art px at ×3, seen from above like the town. The visitor comes in by the door at the bottom and leaves the same way.
+- **One room, one screen.** 480 × 300 art px at ×3, seen from above like the town. The visitor comes in by the door at the bottom and leaves the same way. A window smaller than the room shows part of it and follows the visitor.
+- **In and out.** At a door in town, press Enter or click it, or walk up into it. To leave, walk down through the doorway, use **Go outside** or press Escape.
 - **Layout.** A back wall across the top, side walls, the floor below. The room’s name and the way out sit top left, commands top right, dialogue along the bottom, so nothing important goes in those places.
 - **A few things to check.** Each room has five to seven spots, with no score and nothing to win. A visit takes under a minute.
 - **Indoors is a little violet**, even by day. Each room has warm pools from its lamps and one cool light from a window, the river, water or the sky.
@@ -182,9 +183,10 @@ By day the shopkeeper’s question offers two answers:
 | Ladder | Night | 322, 18, 48, 96 | Through the hatch, a burst of gold. Everyone is up on the roof. | はしごの上に、金色の花火がひらきました。みんな屋根の上にいるようです。 |
 | Water and sand | Both | 412, 212, 44, 30 | Water and sand beside every post. No flames in here. | どの柱のそばにも、水と砂が置いてあります。 |
 
-## For the build
+## How they are built
 
-- The pictures above are whole scenes. The game needs each room split into a ground picture and standing objects, like the town, so that the visitor can walk behind things.
-- People are drawn into the pictures. In the game they are sprites: the novice, innkeeper, shopkeeper, tea master, grandmother and apprentice each need a new look in `chars.png`.
-- Walkable floor and collision boxes are not drawn up.
-- The scripts that drew these rooms use the helpers, people and atlas of `tools/art/`. They are not in this repository. They are in the project’s shared files, in `design-samples/6-interiors/gen/`.
+- `tools/art/rooms.py`, with its helpers in `room_kit.py`, draws each room's floor and standing objects, by day and by night, into `src/assets/game/room-<name>.png`, and writes `src/game/data/rooms.json`: the doors, spots, solid areas and lamps. Run it after `build.py`. A room's picture is fetched the first time it is entered.
+- The people and cats indoors are drawn into their room's sheet as standing sprites, so `chars.png` is unchanged.
+- The words are under `rooms:` in `src/content/game/en.yaml` and `ja.yaml`. A missing line fails the build.
+- The rules are in `src/game/logic/rooms.ts`, the drawing in `src/game/scenes/room.ts` and the way in and out in `src/game/indoors.ts`.
+- The pictures above are whole scenes drawn for the design.
