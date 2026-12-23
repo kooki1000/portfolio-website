@@ -1,13 +1,13 @@
 ---
-import town from '../assets/art/town.png';
+import town from '../assets/art/town.webp';
 import hero from '../assets/art/walk_hero.png';
-import { Hero } from '../lib/walk';
+import { START } from '../lib/walk';
 
-const { x, y, face, step } = new Hero().walker;
+const { x, y, face } = START;
 ---
 
-<div class="scene" aria-hidden="true">
-  <div class="stage">
+<div class="scene" data-scene aria-hidden="true">
+  <div class="stage" data-town>
     <!-- The mirrored copies fill screens wider than the art without a seam. -->
     <img class="before" src={town.src} alt="" />
     <img src={town.src} alt="" />
@@ -18,7 +18,7 @@ const { x, y, face, step } = new Hero().walker;
     <span
       class="walker"
       data-walker
-      style={`--x: ${x}; --y: ${y}; --face: ${face}; --step: ${step}; background-image: url(${hero.src})`}
+      style={`--x: ${x}; --y: ${y}; --face: ${face}; --step: 0; background-image: url(${hero.src})`}
     />
   </div>
 </div>
@@ -34,7 +34,8 @@ const { x, y, face, step } = new Hero().walker;
     pointer-events: none;
   }
 
-  /* 480 x 300 art. --px is the screen size of one art pixel. */
+  /* 480 x 1000 art, of which the top 480 x 300 is the first screen. --px is the screen size of
+     one art pixel. */
   .stage {
     --px: 3px;
 
@@ -42,13 +43,14 @@ const { x, y, face, step } = new Hero().walker;
     top: calc((100lvh - 300 * var(--px)) * 0.4);
     left: calc(50% - 240 * var(--px));
     width: calc(480 * var(--px));
-    height: calc(300 * var(--px));
+    height: calc(1000 * var(--px));
   }
 
   /* Grow in half-pixel steps until the art covers the screen's height. */
   @supports (width: round(up, 1px, 1px)) {
     .stage {
-      --px: max(3px, round(up, calc(100lvh / 300), 0.5px));
+      /* The hair off stops WebKit taking an exact fit, such as 900px, up a whole step. */
+      --px: max(3px, round(up, calc(100lvh / 300 - 0.01px), 0.5px));
     }
   }
 
@@ -69,19 +71,22 @@ const { x, y, face, step } = new Hero().walker;
     image-rendering: pixelated;
   }
 
-  /* Beside the text column: move the temple to the right of it. */
+  /* Beside the text column: move the temple to the right of it, and let the view follow the hero
+     down the town. --cam, the town row at the top of the screen, is set by info-page.ts. */
   @media (min-width: 1180px) and (min-height: 640px) {
     .actors {
       display: block;
     }
 
     .stage {
+      top: 0;
       left: calc(50% + 230px - 240 * var(--px));
+      transform: translateY(calc(var(--cam, 0) * var(--px) * -1));
     }
 
     @supports (width: round(up, 1px, 1px)) {
       .stage {
-        --px: max(2.5px, round(up, calc(100lvh / 300), 0.5px));
+        --px: max(2.5px, round(up, calc(100lvh / 300 - 0.01px), 0.5px));
       }
     }
   }

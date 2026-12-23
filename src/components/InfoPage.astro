@@ -122,8 +122,9 @@ const info = entry.data;
       width: 672px;
       max-width: none;
       margin: 0 0 0 28px;
-      /* Room for the last sections to scroll up and become current. */
-      padding: 28px 0 max(300px, 100vh - 520px);
+      /* Room for every section to scroll up to the top, so that the hero can reach the last
+         landmarks at the same pace as the others. */
+      padding: 28px 0 max(300px, 100vh - 290px);
     }
 
     .column-language,
