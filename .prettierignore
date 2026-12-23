@@ -2,3 +2,4 @@ dist/
 .astro/
 docs/
 package-lock.json
+src/game/data/town.json
