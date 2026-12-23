@@ -27,6 +27,13 @@ const script = JSON.stringify({
   play: words.play,
   notNow: words.notNow,
   dumplings: words.dumplings,
+  parts: words.parts,
+  time: words.time,
+  news: words.news,
+  ring: words.ring,
+  bell: words.bell,
+  hint: words.hint,
+  places: words.places,
 }).replaceAll('<', '\\u003c');
 ---
 
@@ -47,6 +54,7 @@ const script = JSON.stringify({
     </div>
     <div class="window place">
       <h1>{words.place}</h1>
+      <p class="part" data-part></p>
       <div class="slots" data-slots data-label={words.stamps} role="img" aria-label={count} hidden>
         {TOWN.places.map(([game]) => (
           <span class="slot" data-slot={game} />
@@ -57,6 +65,7 @@ const script = JSON.stringify({
       <button class="cmd" type="button" data-open-map hidden>
         {words.map}
       </button>
+      <button class="cmd" type="button" data-time hidden />
       <button class="cmd leave" type="button" data-leave>
         {words.back}
       </button>
@@ -68,6 +77,11 @@ const script = JSON.stringify({
     <button class="window minimap" type="button" data-minimap data-open-map hidden>
       <canvas width="216" height="138" aria-label={words.openMap}></canvas>
       <span>{words.youAreHere}</span>
+    </button>
+    <p class="window news" data-news role="status" hidden></p>
+    <button class="window hint" type="button" data-hint hidden>
+      <span class="arrow" data-arrow aria-hidden="true" />
+      <span data-hint-text />
     </button>
     <TownTalk words={words} />
     <TownMap words={words} />
@@ -169,8 +183,70 @@ const script = JSON.stringify({
     display: block;
   }
 
-  .game[data-playing] :is(.plates, .minimap, .place, [data-open-map]) {
+  .game[data-playing] :is(.plates, .minimap, .place, [data-open-map], [data-time], .news) {
     display: none;
+  }
+
+  .part {
+    margin: 4px 0 0;
+    font-size: 19px;
+    color: var(--soft);
+  }
+
+  .news,
+  .hint {
+    position: absolute;
+  }
+
+  /* The bottom left corner is the one no other window uses, until someone speaks. */
+  .news {
+    bottom: 24px;
+    left: 24px;
+    max-width: min(520px, 100% - 320px);
+    margin: 0;
+    padding: 8px 20px;
+    font-size: 21px;
+    pointer-events: none;
+  }
+
+  .game[data-talking] .news {
+    visibility: hidden;
+  }
+
+  .hint {
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px;
+    font: inherit;
+    font-size: 20px;
+    color: #fff;
+    white-space: nowrap;
+    border-width: 3px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  /* A long point, so that its direction is plain at any angle. */
+  .arrow {
+    width: 14px;
+    height: 18px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 100% 100%, 50% 70%, 0 100%);
+  }
+
+  /* In a short window the menu takes two columns, to leave the answers room below it. */
+  @media (max-height: 540px) {
+    .game:not([data-playing]) .commands {
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: 18px;
+      min-width: 0;
+      padding: 8px 14px;
+      font-size: 20px;
+    }
   }
 
   /* Smaller commands keep clear of the table in narrower windows. */
@@ -193,7 +269,8 @@ const script = JSON.stringify({
 
   /* A phone, upright or on its side, gets a card instead of the town. See NARROW in main.ts. */
   @media (max-width: 699px), (max-height: 439px) and (pointer: coarse) {
-    .game > :not(.narrow):not(noscript) {
+    /* Also what other components add, such as a game's score. */
+    .game > :global(:not(.narrow):not(noscript)) {
       display: none !important;
     }
 

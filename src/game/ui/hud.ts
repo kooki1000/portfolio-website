@@ -3,8 +3,10 @@ import { TOWN } from '../data/town.ts';
 import type { Point } from '../logic/collision.ts';
 
 export interface Hud {
-  /** Call once the town's picture is ready. */
-  ready(town: HTMLCanvasElement): void;
+  /** Call once the town is drawn. */
+  ready(): void;
+  /** What the maps show: the whole town, as it now looks. */
+  picture(town: HTMLCanvasElement): void;
   /** Call every frame with the canvas's scale, the top left of the view and the visitor. */
   update(zoom: number, scrollX: number, scrollY: number, hero: Point): void;
   /** Fill the slots for the games whose stamps the visitor has. */
@@ -77,9 +79,14 @@ export function createHud(
   let dot = '';
 
   return {
-    ready(picture) {
-      town = picture;
+    ready() {
       for (const element of [plateLayer, small, slots, ...openers]) element.hidden = false;
+    },
+
+    picture(next) {
+      town = next;
+      // Paint the small map again, though its dot has not moved.
+      dot = '';
     },
 
     stamps(won) {

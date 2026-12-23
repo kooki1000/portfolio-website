@@ -103,6 +103,12 @@ const game = defineCollection({
     startOver: text,
     startAsk: text,
     keepGoing: text,
+    parts: z.strictObject({ afternoon: text, evening: text, night: text }),
+    time: z.strictObject({ auto: text, day: text, night: text }),
+    news: z.strictObject({ evening: text, night: text }),
+    ring: text,
+    bell: z.strictObject({ day: lines, night: lines }),
+    hint: text,
     arrival: lines,
     /* Every person and thing needs its lines, so a missing one fails the build. */
     lines: z.strictObject({

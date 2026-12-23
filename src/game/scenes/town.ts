@@ -4,6 +4,9 @@ import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
 import { TOWN } from '../data/town.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
+import { Air } from './air.ts';
+import { Light, OVERHEAD } from './light.ts';
+import { SkyLantern } from './sky.ts';
 
 /** A character frame in chars.png. Each look has two walk frames across and four facings down. */
 const FRAME = { width: 16, height: 25 };
@@ -33,8 +36,12 @@ export interface TownHooks {
   /** Whether to hold things still that only move for show. */
   calm(): boolean;
   stamped(game: string): boolean;
-  /** The town is drawn. `picture` is the whole of it, for the maps. */
-  ready(picture: HTMLCanvasElement): void;
+  /** How dark it is: 0 afternoon, 0.5 evening, 1 night. */
+  level(): number;
+  /** Whether the town can be seen, with nothing opened over it. */
+  seen(): boolean;
+  /** The town is drawn. `map` draws the whole of it as it looks at a level of dark. */
+  ready(map: (level: number) => HTMLCanvasElement): void;
   fail(): void;
   /** A frame has moved on by this long. (x, y) is the top left of the view. */
   frame(x: number, y: number, milliseconds: number): void;
@@ -75,6 +82,10 @@ export class TownScene extends Phaser.Scene {
   private companions: [Person, number][] = [];
   private markers: [string, number, Phaser.GameObjects.Graphics][] = [];
   private seals = new Map<string, Phaser.GameObjects.Graphics>();
+  private light!: Light;
+  private lantern!: SkyLantern;
+  /** The games whose lanterns are up. A stamp won out of sight waits until the town is back. */
+  private readonly lit = new Set<string>();
 
   constructor(
     private readonly walker: Walker,
@@ -112,8 +123,11 @@ export class TownScene extends Phaser.Scene {
     }
     this.hero = new Person(this, 'hero');
     this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
+    this.gather();
+    this.light = new Light(this);
+    this.lantern = new SkyLantern(this, this.lit.has('merge'));
     this.draw(0, 0);
-    this.hooks.ready(this.picture());
+    this.hooks.ready(this.maps());
   }
 
   update(time: number, delta: number) {
@@ -122,6 +136,11 @@ export class TownScene extends Phaser.Scene {
     const milliseconds = Math.min(delta, 50);
     this.walker.update(milliseconds / 1000, this.hooks.keys());
     this.draw(time, milliseconds);
+  }
+
+  /** Take in the stamps won so far. */
+  private gather() {
+    for (const game of GAMES) if (this.hooks.stamped(game)) this.lit.add(game);
   }
 
   /** A little lit lantern that bobs over a game keeper's head. */
@@ -138,7 +157,7 @@ export class TownScene extends Phaser.Scene {
       .fillRect(-2, -1, 5, 1)
       .fillRect(-2, 9, 5, 1)
       .setX(x)
-      .setDepth(TOWN.h + 1);
+      .setDepth(OVERHEAD + 1);
   }
 
   /** The red seal that takes the lantern's place once the stamp is won. */
@@ -153,7 +172,7 @@ export class TownScene extends Phaser.Scene {
       .fillStyle(0xc4303c)
       .fillRect(-2, 0, 5, 1)
       .setPosition(x, y)
-      .setDepth(TOWN.h + 1)
+      .setDepth(OVERHEAD + 1)
       .setVisible(false);
   }
 
@@ -184,6 +203,44 @@ export class TownScene extends Phaser.Scene {
       this.seals.get(game)!.setVisible(won);
     }
     this.hooks.frame(x, y, milliseconds);
+    // After the frame has moved the day on.
+    if (this.hooks.seen()) this.gather();
+    const level = this.hooks.level();
+    const calm = this.hooks.calm();
+    this.light.update(time, { level, lit: this.lit, visitor: walker, calm });
+    this.lantern.update(milliseconds, this.lit.has('merge'), level, calm);
+  }
+
+  /** The whole town as it looks by day or night, for the maps. Each is drawn once. */
+  private maps() {
+    const day = this.picture();
+    const made = new Map<string, HTMLCanvasElement>();
+    let air: Air | null = null;
+    const blank = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = TOWN.w;
+      canvas.height = TOWN.h;
+      return canvas;
+    };
+    return (level: number) => {
+      // Afternoon, evening and night are enough for a map.
+      const near = Math.round(level * 2) / 2;
+      if (near === 0) return day;
+      const key = `${near} ${[...this.lit].join()}`;
+      let map = made.get(key);
+      if (map) return map;
+      air ??= new Air(this.textures.get('atlas').getSourceImage() as HTMLImageElement);
+      air.light(this.lit);
+      const colours = blank();
+      air.paint(colours.getContext('2d')!, 0, 0, near);
+      map = blank();
+      const context = map.getContext('2d')!;
+      context.drawImage(day, 0, 0);
+      context.globalCompositeOperation = 'multiply';
+      context.drawImage(colours, 0, 0);
+      made.set(key, map);
+      return map;
+    };
   }
 
   /** The whole town, without its people, drawn once for the maps. */

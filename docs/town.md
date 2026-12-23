@@ -56,17 +56,26 @@ The same view at night:
 
 The light changes gradually, and the title shows which part of the day it is.
 
-| Time | When (mock-up) | How it looks |
+| Time | When | How it looks |
 | --- | --- | --- |
 | Afternoon | From the start | Daylight that slowly warms |
 | Evening | From 27 seconds | Peach to violet light, lamps and windows glowing |
 | Night | From 68 seconds, darkest at 90 | Blue air, pools of lantern light, bright windows, fireflies |
 
-- Each stamp moves the clock on by 45 seconds, so two games bring night.
+- Each stamp moves the clock on by 45 seconds, so two games bring night. The change waits until the visitor is back from the game, so it is seen.
 - The day runs once and stays at night. It does not loop back to morning.
+- A line at the bottom of the screen says when the sun is setting and when night falls.
 - The **Time** command, or the N key, cycles between auto, day and night.
+- Ringing the temple bell turns day into night, or night into day.
+- The clock and the choice are kept between visits.
 
-These timings are first values and easy to change.
+These timings are first values and easy to change, in `src/game/data/day.ts`. The look of each light is in `src/game/data/light.ts`, and where the lights are comes from the art script.
+
+### What each stamp lights
+
+A game's hanging lanterns stay dark until its stamp is won. Lantern Merge lights the lanterns by the temple and the courtyard, and One-Spark Fireworks those over the rooftops. Greedy Koi and Wish Lanterns will get theirs when they are built.
+
+The lantern sent up in Lantern Merge joins the town's sky: it rises from the monk's table and drifts over the courtyard.
 
 ## Places
 
@@ -108,11 +117,14 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Run | Shift |
 | Talk, check, play | Enter, Space, E, or click |
 | Map | M |
-| Time of day | N |
+| Time of day | N, or the Time command |
+| Go to the next stamp | Click the pointer |
 | Drop a lantern (Lantern Merge) | Move the mouse and click |
 | Close, or leave a game | Escape |
 
-The map jumps straight to any of the four games. It also has **Start over**, which asks first and then clears the stamps and best scores.
+While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
+
+The map jumps straight to any of the four games, and darkens with the town. It also has **Start over**, which asks first and then clears the stamps and best scores.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
 

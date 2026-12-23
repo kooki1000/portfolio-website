@@ -1,9 +1,11 @@
 /* What each person and thing says. The words come from src/content/game/. */
-
 export interface Words {
   lines: Record<string, readonly string[]>;
   play: string;
   notNow: string;
+  /** Ring the temple bell, and what it brings. */
+  ring: string;
+  bell: { day: readonly string[]; night: readonly string[] };
   dumplings: {
     ask: string;
     steamed: string;
@@ -14,7 +16,7 @@ export interface Words {
 }
 
 /** Something a choice does besides being answered. */
-export type Action = 'forget' | 'merge';
+export type Action = 'forget' | 'merge' | 'bell';
 
 /** The mini-games that can be played so far. */
 export const BUILT: readonly string[] = ['merge'];
@@ -32,8 +34,25 @@ export interface Script {
   choices?: Choice[];
 }
 
-/** The two dumpling sellers answer as one, and a game's keeper offers to play. */
-export function scriptFor(key: string, words: Words, stamps = new Set<string>()): Script {
+/**
+ * The two dumpling sellers answer as one, a game's keeper offers to play and the temple has its
+ * bell, which switches between day and night.
+ */
+export function scriptFor(
+  key: string,
+  words: Words,
+  stamps = new Set<string>(),
+  dark = false,
+): Script {
+  if (key === 'temple') {
+    return {
+      lines: words.lines.temple,
+      choices: [
+        { label: words.ring, lines: words.bell[dark ? 'day' : 'night'], action: 'bell' },
+        { label: words.notNow, lines: [] },
+      ],
+    };
+  }
   if (key === 'merge') {
     return {
       lines: words.lines[stamps.has(key) ? 'mergeWon' : key],

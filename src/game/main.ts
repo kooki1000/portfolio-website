@@ -1,15 +1,19 @@
 /* Starts the game on /game/ and /ja/game/. */
 import Phaser from 'phaser';
 import stampsUrl from '../assets/game/stamps.png?url';
+import { DAY } from './data/day.ts';
 import { TOWN } from './data/town.ts';
 import { hits } from './logic/collision.ts';
+import { Day, partAt, type Mode, type Part } from './logic/day.ts';
 import { BUILT, scriptFor, type Words } from './logic/script.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
 import { MergeScene } from './scenes/merge.ts';
 import { TownScene } from './scenes/town.ts';
+import { createDayPanel, type DayWords } from './ui/day-panel.ts';
 import { createDialogue } from './ui/dialogue.ts';
+import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
 import { createMergePanel } from './ui/merge-panel.ts';
@@ -25,6 +29,11 @@ declare global {
       advance(seconds: number): void;
       /** Where a point of the town is on the screen, in CSS pixels. */
       onScreen(x: number, y: number): { x: number; y: number };
+      day: {
+        state(): { clock: number; mode: Mode; level: number; part: Part };
+        /** Move the festival day on. */
+        pass(seconds: number): void;
+      };
       /** Lantern Merge, for places measured from the middle of the screen. */
       merge: {
         drop(x: number): void;
@@ -67,12 +76,18 @@ function watchDensity(changed: () => void) {
 function start() {
   const view = () => viewFor(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
   const first = view();
-  const words = JSON.parse(root.querySelector('[data-words]')!.textContent!) as Words & {
-    arrival: string[];
-    startOver: string;
-    startAsk: string;
-    keepGoing: string;
-  };
+  const words = JSON.parse(root.querySelector('[data-words]')!.textContent!) as Words &
+    DayWords & {
+      arrival: string[];
+      startOver: string;
+      startAsk: string;
+      keepGoing: string;
+      /** What is said when the clock reaches evening and night. */
+      news: Record<Exclude<Part, 'afternoon'>, string>;
+      /** The pointer toward the next stamp, with {place} for where. */
+      hint: string;
+      places: Record<string, string>;
+    };
   if (document.documentElement.lang === 'ja') {
     // A Japanese line must not break inside the town's name. Word joiners hold it together.
     const name = root.querySelector('h1')!.textContent!.trim();
@@ -95,11 +110,16 @@ function start() {
   const stamps = new Set(visit?.stamps);
   const best: Record<string, number> = { ...visit?.best };
   if (visit && !hits(TOWN, visit.x, visit.y)) walker.jump(visit.x, visit.y, 0);
+  const day = new Day(visit?.clock, visit?.time);
+  /** The part of the day the visitor has been told of. */
+  let told = partAt(day.clock);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
   // language during it sees it again.
   let welcomed = !!visit;
   const keep = () => {
-    if (welcomed) keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps], best });
+    if (!welcomed) return;
+    const { clock, mode: time } = day;
+    keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps], best, clock, time });
   };
   addEventListener('pagehide', keep);
 
@@ -107,6 +127,7 @@ function start() {
     instant: () => calm.matches,
     act(action) {
       if (action === 'merge') play();
+      else if (action === 'bell') changeTime(() => day.ring());
       else if (action === 'forget') {
         welcomed = false;
         forgetVisit();
@@ -115,11 +136,25 @@ function start() {
     },
   });
   const prompt = root.querySelector<HTMLButtonElement>('[data-prompt]')!;
+  const dayPanel = createDayPanel(root, words);
+  const hint = createHint(root);
+  function changeTime(change: () => void) {
+    change();
+    dayPanel.hush();
+    dayPanel.show(day.part, day.mode);
+    keep();
+  }
+  dayPanel.time.addEventListener('click', () => {
+    dayPanel.time.blur();
+    changeTime(() => day.cycle());
+  });
 
   const toScreen = (x: number, y: number) => ({
     x: (x - scroll.x) * zoom,
     y: (y - scroll.y) * zoom,
   });
+  /** Whether the town can be seen, with no game or map over it. */
+  const seen = () => !playing && !document.querySelector('dialog[open]');
   /** Whether something is in the way of walking and talking. */
   const away = () => playing || narrow.matches || !!document.querySelector('dialog[open]');
   const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
@@ -128,7 +163,50 @@ function start() {
     heading = null;
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
-    dialogue.say(scriptFor(spot.key, words, stamps));
+    dialogue.say(scriptFor(spot.key, words, stamps, day.dark));
+  }
+
+  /** The nearest keeper of a game that can be played and has not given its stamp. */
+  function nextStop() {
+    const open = TOWN.spots.filter(({ key }) => BUILT.includes(key) && !stamps.has(key));
+    const far = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y);
+    return open.sort((a, b) => far(a) - far(b))[0];
+  }
+
+  /** Walk up to someone or something, and use it on arriving. */
+  function approach(spot: Spot) {
+    heading = spot;
+    walker.walkTo(spot.x, spot.y);
+  }
+
+  function showHint() {
+    const quiet = root.dataset.state !== 'ready' || away() || dialogue.open;
+    const spot = quiet ? undefined : nextStop();
+    if (!spot) {
+      hint.hide();
+      return;
+    }
+    const [x, y, w, h] = spot.hit;
+    const at = toScreen(x + w / 2, y + h / 2);
+    const [, place] = TOWN.places.find(([game]) => game === spot.key)!;
+    hint.point(at.x, at.y, words.hint.replace('{place}', words.places[place]));
+  }
+  hint.button.addEventListener('click', () => {
+    hint.button.blur();
+    const spot = nextStop();
+    if (spot) approach(spot);
+  });
+
+  /** Move the day on, and tell of dusk and nightfall as the visitor comes to see them. */
+  function passTime(seconds: number) {
+    if (!narrow.matches) day.pass(seconds);
+    if (seen()) day.follow(seconds, calm.matches);
+    dayPanel.show(day.part, day.mode);
+    const now = partAt(day.clock);
+    if (!seen() || now === told || now === 'afternoon') return;
+    told = now;
+    if (day.mode === 'auto') dayPanel.tell(words.news[now]);
+    keep();
   }
 
   /** Show "Talk" or "Check" over whatever is in reach. */
@@ -166,6 +244,8 @@ function start() {
     flew() {
       if (stamps.has('merge')) return;
       stamps.add('merge');
+      // A stamp brings evening closer.
+      day.pass(DAY.stamp);
       hud.stamps(stamps);
       panel.stamp();
       keep();
@@ -223,6 +303,9 @@ function start() {
   });
 
   let wasMoving = false;
+  /** The whole town as the maps show it, at a level of dark. */
+  let mapAt: (level: number) => HTMLCanvasElement;
+  let mapped: HTMLCanvasElement | null = null;
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: stage,
@@ -240,10 +323,13 @@ function start() {
         keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
         calm: () => calm.matches,
         stamped: (key) => stamps.has(key),
-        ready(picture) {
+        level: () => day.level,
+        seen,
+        ready(map) {
           loading.hidden = true;
           root.style.setProperty('--stamps', `url("${stampsUrl}")`);
-          hud.ready(picture);
+          mapAt = map;
+          hud.ready();
           hud.stamps(stamps);
           if (visit) keep();
           else {
@@ -261,8 +347,13 @@ function start() {
             if (inReach(heading)) use(heading);
             else heading = null;
           }
+          passTime(milliseconds / 1000);
           dialogue.update(milliseconds);
           showPrompt();
+          showHint();
+          // The maps turn with the light.
+          const map = mapAt?.(day.level) ?? null;
+          if (map && map !== mapped) hud.picture((mapped = map));
           hud.update(zoom, x, y, walker);
           if (wasMoving && !walker.moving) keep();
           wasMoving = walker.moving;
@@ -326,8 +417,11 @@ function start() {
       use(spot);
       return;
     }
-    heading = spot ?? null;
-    walker.walkTo(spot?.x ?? x, spot?.y ?? y);
+    if (spot) approach(spot);
+    else {
+      heading = null;
+      walker.walkTo(x, y);
+    }
   });
 
   prompt.addEventListener('click', () => {
@@ -345,6 +439,8 @@ function start() {
     const direction = directionOf(event.code);
     if (event.code === 'Escape') {
       dialogue.close();
+    } else if (event.code === 'KeyN') {
+      if (!event.repeat) changeTime(() => day.cycle());
     } else if (dialogue.choosing && direction) {
       // The answers sit in a column, or in a row in short windows.
       event.preventDefault();
@@ -379,6 +475,10 @@ function start() {
       for (let t = 0; t < seconds; t += 1 / 60) walker.update(1 / 60, NO_KEYS);
     },
     onScreen: toScreen,
+    day: {
+      state: () => ({ clock: day.clock, mode: day.mode, level: day.level, part: day.part }),
+      pass: (seconds) => day.pass(seconds),
+    },
     merge: {
       drop: (x) => merge.drop(x),
       advance: (seconds) => merge.advance(seconds),

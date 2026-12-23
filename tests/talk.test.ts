@@ -35,6 +35,8 @@ test('has something to say for every person and thing', () => {
     lines,
     play: 'Play',
     notNow: 'Not now',
+    ring: 'Ring',
+    bell: { day: ['light'], night: ['dark'] },
     dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
   };
   for (const { key } of town.spots) assert.ok(scriptFor(key, words).lines.length, key);
@@ -43,6 +45,9 @@ test('has something to say for every person and thing', () => {
   assert.deepEqual(scriptFor('merge', words).lines, ['merge']);
   assert.deepEqual(scriptFor('merge', words, new Set(['merge'])).lines, ['mergeWon']);
   assert.equal(scriptFor('merge', words).choices?.[0].action, 'merge');
+  // The temple bell turns day into night and back.
+  assert.deepEqual(scriptFor('temple', words).choices?.[0].lines, ['dark']);
+  assert.deepEqual(scriptFor('temple', words, new Set(), true).choices?.[0].lines, ['light']);
 });
 
 test('picks the closest thing in reach', () => {
@@ -53,7 +58,14 @@ test('picks the closest thing in reach', () => {
 });
 
 test('keeps a visit between pages, and ignores anything it cannot read', () => {
-  const saved = { x: 100, y: 200, stamps: ['merge'], best: { merge: 42 } };
+  const saved = {
+    x: 100,
+    y: 200,
+    stamps: ['merge'],
+    best: { merge: 42 },
+    clock: 50,
+    time: 'night' as const,
+  };
   assert.deepEqual(readSave(writeSave(saved)), saved);
   for (const text of [
     null,
@@ -67,6 +79,11 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
   }
   assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[2]}'), null);
   assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"best":{"merge":"9"}}'), null);
-  // A visit from before there were games.
-  assert.deepEqual(readSave('{"version":1,"x":1,"y":1,"stamps":[]}')?.best, {});
+  assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"clock":"9"}'), null);
+  assert.equal(readSave('{"version":1,"x":1,"y":1,"stamps":[],"time":"noon"}'), null);
+  // A visit from before there were games, or before the day passed.
+  const old = readSave('{"version":1,"x":1,"y":1,"stamps":[]}');
+  assert.deepEqual(old?.best, {});
+  assert.equal(old?.clock, 0);
+  assert.equal(old?.time, 'auto');
 });

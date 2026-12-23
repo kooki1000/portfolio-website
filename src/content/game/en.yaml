@@ -48,6 +48,26 @@ startOver: Start over
 startAsk: Start over? Your stamps and best scores will be cleared.
 keepGoing: Keep going
 
+# The day passes into night. The part of the day shows under the town's name.
+parts:
+  afternoon: Afternoon
+  evening: Evening
+  night: Night
+time:
+  auto: 'Time: auto'
+  day: 'Time: day'
+  night: 'Time: night'
+news:
+  evening: The sun is setting.
+  night: Night falls. The town’s lamps come on.
+ring: Ring the bell
+bell:
+  day:
+    - The bell rings. Day returns to the town.
+  night:
+    - The bell rings. Night falls at once.
+hint: 'Next stamp: {place}'
+
 arrival:
   - You arrive in Lantern Town on the afternoon of the lantern festival.
   - The town is not ready yet. Win a stamp at each of the four games to help it along.
@@ -65,7 +85,7 @@ merge:
 
 lines:
   temple:
-    - The temple doors stand open. Somewhere inside, a bell hums.
+    - The temple doors stand open. A bell hangs just inside.
   inn:
     - 'A card on the inn door reads: “Full for the festival.”'
   shop:
@@ -88,7 +108,7 @@ lines:
   boat:
     - A cormorant boat waits by the jetty. The birds are dozing.
   star:
-    - A star shines in the water, though there is none in the sky.
+    - A star shines in the water. Look up, and you cannot find it in the sky.
   chime0:
     - 'The first chime rings: mā.'
   chime1:

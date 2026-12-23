@@ -1,0 +1,80 @@
+import { expect, test, type Page } from '@playwright/test';
+import town from '../../src/game/data/town.json' with { type: 'json' };
+import { arrive, walkTo } from './visit.ts';
+
+const part = (page: Page) => page.locator('[data-part]');
+const time = (page: Page) => page.locator('[data-time]');
+const news = (page: Page) => page.locator('[data-news]');
+const hint = (page: Page) => page.locator('[data-hint]');
+const said = (page: Page) => page.locator('[data-typed]');
+const spot = (key: string) => town.spots.find((s) => s.key === key)!;
+const day = (page: Page) => page.evaluate(() => window.lanternTown!.day.state());
+const pass = (page: Page, seconds: number) =>
+  page.evaluate((by) => window.lanternTown!.day.pass(by), seconds);
+
+test('passes from afternoon through evening into night, and says so', async ({ page }) => {
+  await arrive(page);
+  await expect(part(page)).toHaveText('Afternoon');
+  await pass(page, 30);
+  await expect(part(page)).toHaveText('Evening');
+  await expect(news(page)).toHaveText('The sun is setting.');
+  await pass(page, 40);
+  await expect(part(page)).toHaveText('Night');
+  await expect(news(page)).toContainText('Night falls');
+});
+
+test('lets the visitor hold the day or the night, and remembers it', async ({ page }) => {
+  await arrive(page);
+  await expect(time(page)).toHaveText('Time: auto');
+  await page.keyboard.press('KeyN');
+  await expect(time(page)).toHaveText('Time: day');
+  await time(page).click();
+  await expect(time(page)).toHaveText('Time: night');
+  await expect(part(page)).toHaveText('Night');
+  // Night was asked for, so it is not news.
+  await expect(news(page)).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
+  await expect(time(page)).toHaveText('Time: night');
+  await expect(part(page)).toHaveText('Night');
+  await page.keyboard.press('KeyN');
+  await expect(part(page)).toHaveText('Afternoon');
+});
+
+test('turns day into night when the temple bell is rung', async ({ page }) => {
+  await arrive(page);
+  await walkTo(page, spot('temple').x, spot('temple').y);
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Ring the bell' }).click();
+  await expect(said(page)).toContainText('Night falls at once');
+  await expect(part(page)).toHaveText('Night');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Ring the bell' }).click();
+  await expect(said(page)).toContainText('Day returns');
+  await expect(part(page)).toHaveText('Afternoon');
+});
+
+test('points to the next stamp until it is won, which brings evening closer', async ({ page }) => {
+  await arrive(page);
+  await expect(hint(page)).toHaveText('Next stamp: Temple courtyard');
+  const before = (await day(page)).clock;
+  // Following the pointer walks up to the monk, who offers the game.
+  await hint(page).click();
+  await page.evaluate(() => window.lanternTown!.advance(30));
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.evaluate(() => {
+    const { merge } = window.lanternTown!;
+    for (const seconds of [1.5, 2]) {
+      merge.give(4);
+      merge.drop(0);
+      merge.advance(seconds);
+    }
+  });
+  await expect(page.locator('[data-earned]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect((await day(page)).clock).toBeGreaterThanOrEqual(before + 45);
+  await expect(part(page)).not.toHaveText('Afternoon');
+  await walkTo(page, town.start[0], town.start[1]);
+  await expect(hint(page)).toBeHidden();
+});
