@@ -2,16 +2,21 @@
    to BUILT in logic/script.ts. Its HTML goes in one element marked data-game-ui="<key>", which is
    where it looks for its windows. The town does the rest. */
 import type { GameKey } from '../logic/script.ts';
+import { createKoiGame, type KoiTests } from './koi.ts';
 import { createMergeGame, type MergeTests } from './merge.ts';
 import type { GameHost, MiniGame } from './types.ts';
 
 /** What each game offers the browser tests. */
 export interface GameTests {
   merge: MergeTests;
+  koi: KoiTests;
 }
 
 export function createGames(root: HTMLElement, host: GameHost): Record<GameKey, MiniGame> {
   /** Each game is given its own windows, so that none can pick up another's. */
   const windows = (key: GameKey) => root.querySelector<HTMLElement>(`[data-game-ui="${key}"]`)!;
-  return { merge: createMergeGame(windows('merge'), host) };
+  return {
+    merge: createMergeGame(windows('merge'), host),
+    koi: createKoiGame(windows('koi'), host),
+  };
 }

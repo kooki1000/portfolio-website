@@ -1,0 +1,294 @@
+---
+/* Around Greedy Koi: the score, the turtle's mood, the two things to do and the end of a round. */
+import type { CollectionEntry } from 'astro:content';
+import { KOI } from '../../game/data/koi.ts';
+
+interface Props {
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { words } = Astro.props;
+const koi = words.koi;
+const how = koi.how.replace('{goal}', `${KOI.goal}`).replace('{buckets}', `${KOI.buckets}`);
+// The words that change as the visitor plays.
+const lines = JSON.stringify({
+  moods: koi.moods,
+  bucket: koi.bucket,
+  start: koi.start,
+  caught: koi.caught,
+  tipped: koi.tipped,
+  kept: koi.kept,
+  earned: koi.earned,
+}).replaceAll('<', '\\u003c');
+---
+
+<div class="koi" data-game-ui="koi" hidden>
+  <section class="window score" aria-labelledby="koi-title">
+    <h2 id="koi-title">{words.games.koi}</h2>
+    <dl>
+      <dt>{koi.banked}</dt>
+      <dd data-koi-banked>0</dd>
+      <dt>{koi.best}</dt>
+      <dd data-koi-best>0</dd>
+      <dt>{koi.left}</dt>
+      <dd data-koi-left>{KOI.buckets}</dd>
+    </dl>
+    <p class="turtle">
+      <span>{koi.turtle}</span>
+      <span class="mood" data-koi-mood>
+        {koi.moods[0]}
+      </span>
+      <span class="temper" data-koi-temper aria-hidden="true">
+        {koi.moods.map(() => (
+          <i />
+        ))}
+      </span>
+    </p>
+    <p class="how">{how}</p>
+    <span class="seal" data-koi-seal></span>
+  </section>
+  <p class="window earned" data-koi-earned role="status" hidden></p>
+  <div class="window line">
+    <p class="bucket" data-koi-bucket></p>
+    <p data-koi-news role="status">
+      {koi.start}
+    </p>
+    <div class="actions">
+      <button class="cmd" type="button" data-koi-cast aria-disabled="true">
+        {koi.cast}
+      </button>
+      <button class="cmd" type="button" data-koi-bank aria-disabled="true">
+        {koi.bank}
+      </button>
+    </div>
+  </div>
+  <div class="window over" data-koi-over role="alertdialog" aria-labelledby="koi-over" hidden>
+    <p id="koi-over">{koi.over}</p>
+    <p>
+      {koi.banked} <span data-koi-final>0</span> · {koi.best} <span data-koi-record>0</span>
+    </p>
+    <div class="actions">
+      <button class="cmd" type="button" data-koi-again>
+        {koi.again}
+      </button>
+      <button class="cmd" type="button" data-leave>
+        {words.back}
+      </button>
+    </div>
+  </div>
+  <script is:inline type="application/json" data-koi-words set:html={lines} />
+</div>
+
+<style>
+  .koi {
+    display: contents;
+  }
+
+  /* There is nothing to click on the pond itself. */
+  :global(.game[data-playing='koi'] .canvas) {
+    cursor: default;
+  }
+
+  .score,
+  .earned,
+  .line,
+  .over {
+    position: absolute;
+  }
+
+  /* Narrow, so that it stays clear of the pond in the smallest window the town opens in. */
+  .score {
+    top: 24px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(250px, 50% - 190px);
+    min-width: 140px;
+    padding: 12px 16px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 12px;
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    color: var(--accent);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .turtle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+  }
+
+  .mood {
+    color: var(--accent);
+  }
+
+  /* Four lamps that light as the turtle grows cross. */
+  .temper {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .temper i {
+    width: 22px;
+    height: 10px;
+    border: 2px solid var(--ring-light);
+    border-radius: 3px;
+  }
+
+  .temper i.lit {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .temper[data-level='2'] i.lit {
+    background: #f09c38;
+    border-color: #f09c38;
+  }
+
+  .temper[data-level='3'] i.lit {
+    background: #f07858;
+    border-color: #f07858;
+  }
+
+  .how {
+    font-size: 17px;
+    color: var(--soft);
+  }
+
+  .seal {
+    width: 32px;
+    height: 32px;
+    border: 2px dashed var(--ring-light);
+    border-radius: 50%;
+  }
+
+  .seal.got {
+    background: var(--stamps) -64px 0 / 128px 32px;
+    border: 0;
+    image-rendering: pixelated;
+  }
+
+  .earned {
+    top: 24px;
+    left: 50%;
+    padding: 8px 24px;
+    font-size: 26px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .line {
+    bottom: 24px;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: min(540px, 100% - 48px);
+    padding: 12px 24px 8px;
+    font-size: 21px;
+    line-height: 1.4;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .bucket {
+    color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 48px;
+  }
+
+  .actions .cmd {
+    padding: 0;
+    font: inherit;
+    font-size: 28px;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .actions .cmd:hover {
+    color: var(--accent);
+  }
+
+  .actions .cmd[aria-disabled='true'] {
+    color: var(--ring-light);
+    cursor: default;
+  }
+
+  .over {
+    top: 50%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(440px, 100% - 48px);
+    padding: 20px 28px;
+    font-size: 26px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .over .actions {
+    gap: 0 32px;
+  }
+
+  .over .actions .cmd {
+    font-size: 26px;
+  }
+
+  /* A short window has no room for the how-to, and the buttons move to the very bottom. */
+  @media (max-height: 560px) {
+    .how {
+      display: none;
+    }
+
+    .line {
+      bottom: 8px;
+      gap: 0;
+      padding: 6px 16px 2px;
+      font-size: 18px;
+    }
+
+    .line .actions .cmd {
+      min-height: 36px;
+      font-size: 24px;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

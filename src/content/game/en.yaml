@@ -83,6 +83,28 @@ merge:
   over: The lanterns spilled over.
   earned: Stamp earned!
 
+koi:
+  how: Cast to catch koi. The fuller your bucket, the crosser the turtle, so bank your catch before it tips the bucket over. You have {buckets} buckets. Bank {goal} koi in all to get a stamp.
+  banked: Banked
+  best: Best
+  left: Buckets left
+  turtle: Turtle
+  moods:
+    - Dozing
+    - Watching
+    - Grumpy
+    - Furious
+  cast: Cast
+  bank: Bank it
+  bucket: 'In the bucket: {n}'
+  start: Cast your line when you are ready.
+  caught: A koi! Into the bucket it goes.
+  tipped: 'The turtle tipped your bucket! Koi lost: {n}.'
+  kept: 'Banked, safe from the turtle: {n}.'
+  again: Play again
+  over: That is the day’s fishing done.
+  earned: Stamp earned!
+
 lines:
   temple:
     - The temple doors stand open. A bell hangs just inside.
@@ -135,7 +157,9 @@ lines:
   spark:
     - 'Firework maker: “One spark is all you will get. I am still packing the shells.”'
   koi:
-    - 'Fisher: “The koi are biting. So is the turtle. Give me a moment.”'
+    - 'Fisher: “The koi are biting. So is the turtle. Care to try your luck?”'
+  koiWon:
+    - 'Fisher: “That was fine fishing. The turtle is still sulking. Another go?”'
   wish:
     - 'Girl: “You give your wish to the wind. Not yet, though. The wind is napping.”'
 

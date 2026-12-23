@@ -1,0 +1,102 @@
+/* What is drawn in HTML around Greedy Koi: the score, the turtle's mood, what just happened, the
+   news of a stamp and the end of a round. */
+import type { KoiNews, KoiState } from '../scenes/koi.ts';
+
+interface Words {
+  moods: string[];
+  /** The next four have {n} for a number of koi. */
+  bucket: string;
+  tipped: string;
+  kept: string;
+  caught: string;
+  start: string;
+  earned: string;
+}
+
+/** `all` holds Greedy Koi's windows and nothing else. */
+export function createKoiPanel(all: HTMLElement) {
+  const part = <T extends HTMLElement = HTMLElement>(name: string) =>
+    all.querySelector<T>(`[data-koi-${name}]`)!;
+  const words = JSON.parse(part('words').textContent!) as Words;
+  const temper = part('temper');
+  const seal = part('seal');
+  const earned = part('earned');
+  const end = part('over');
+  const cast = part<HTMLButtonElement>('cast');
+  const bank = part<HTMLButtonElement>('bank');
+  const again = part<HTMLButtonElement>('again');
+  let news = 0;
+  let busy = true;
+  let bucket = 0;
+  let left = 0;
+
+  const fill = (line: string, n: number) => line.replace('{n}', String(n));
+  const write = (name: string, text: string | number) => (part(name).textContent = String(text));
+  /** Greyed, not disabled, so that a button keeps the keyboard's focus between casts. */
+  const grey = () => {
+    cast.setAttribute('aria-disabled', String(busy || left === 0));
+    bank.setAttribute('aria-disabled', String(busy || bucket === 0));
+  };
+
+  function quiet() {
+    window.clearTimeout(news);
+    earned.hidden = end.hidden = true;
+    earned.textContent = '';
+  }
+
+  return {
+    cast,
+    bank,
+    again,
+    show(stamped: boolean) {
+      quiet();
+      seal.classList.toggle('got', stamped);
+      // Nothing can be done until the round is ready.
+      busy = true;
+      grey();
+      all.hidden = false;
+    },
+    hide() {
+      quiet();
+      all.hidden = true;
+    },
+    busy(now: boolean) {
+      busy = now;
+      grey();
+    },
+    change(state: KoiState, best: number, happened: KoiNews | null) {
+      bucket = state.bucket;
+      left = state.left;
+      write('banked', state.banked);
+      write('best', best);
+      write('left', state.left);
+      write('bucket', fill(words.bucket, state.bucket));
+      write('mood', words.moods[state.mood]);
+      temper.dataset.level = String(state.mood);
+      temper.querySelectorAll('i').forEach((lamp, i) => {
+        lamp.classList.toggle('lit', i <= state.mood);
+      });
+      write('news', happened ? fill(words[happened.kind], happened.count) : words.start);
+      grey();
+    },
+    /** Tell of the stamp for a few seconds. */
+    stamp() {
+      seal.classList.add('got');
+      earned.textContent = words.earned;
+      earned.hidden = false;
+      window.clearTimeout(news);
+      news = window.setTimeout(() => (earned.hidden = true), 4000);
+    },
+    over(banked: number, best: number) {
+      write('final', banked);
+      write('record', best);
+      // News of a stamp won with the last bucket stays up, clear of this window.
+      end.hidden = false;
+      again.focus({ preventScroll: true });
+    },
+    closeOver() {
+      end.hidden = true;
+      again.blur();
+    },
+  };
+}

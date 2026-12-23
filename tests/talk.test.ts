@@ -46,6 +46,8 @@ test('has something to say for every person and thing', () => {
   assert.deepEqual(scriptFor('merge', words).lines, ['merge']);
   assert.deepEqual(scriptFor('merge', words, new Set(['merge'])).lines, ['mergeWon']);
   assert.equal(scriptFor('merge', words).choices?.[0].action, 'merge');
+  assert.deepEqual(scriptFor('koi', words, new Set(['koi'])).lines, ['koiWon']);
+  assert.equal(scriptFor('koi', words).choices?.[0].action, 'koi');
   // The temple bell turns day into night and back.
   assert.deepEqual(scriptFor('temple', words).choices?.[0].lines, ['dark']);
   assert.deepEqual(scriptFor('temple', words, new Set(), true).choices?.[0].lines, ['light']);
