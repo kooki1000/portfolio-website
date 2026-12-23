@@ -814,13 +814,13 @@ def cats():
 
     sprite('cardtable', 22, 17, 11, 16, table)
     # The game sits to the west side of the bridge, so that walking down the middle goes past it.
-    place('cardtable', 243, 492)
-    place('cat-w', 243, 478)
-    place('cat-o', 235, 491)
-    place('cat-g', 251, 491)
-    place('cat-b', 243, 506)
-    block(228, 466, 30, 42)
-    spot('cats', 'Check', 270, 490, 20, (229, 466, 29, 42))
+    place('cardtable', 243, 491)
+    place('cat-w', 243, 477)
+    place('cat-o', 234, 499)
+    place('cat-g', 253, 499)
+    place('cat-b', 243, 508)
+    block(228, 466, 31, 44)
+    spot('cats', 'Check', 270, 490, 20, (229, 466, 30, 44))
 
 
 def sleeping_cat(x, y):
