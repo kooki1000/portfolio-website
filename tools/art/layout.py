@@ -32,21 +32,22 @@ def spot(key, verb, x, y, r, hit):
     spots.append({'key': key, 'verb': verb, 'x': x, 'y': y, 'r': r, 'hit': list(hit)})
 
 
-# Name plates for the four mini-game places and a few landmarks: (text, x, y)
+# Name plates for the four mini-game places and a few landmarks: (key, x, y). The names are in
+# src/content/game/.
 PLATES = [
-    ('Temple', 576, 30),
-    ('Temple courtyard', 694, 176),
-    ('Hilltop', 112, 70),
-    ('Rooftops', 976, 76),
-    ('Pond', 820, 706),
-    ('Inn', 384, 204),
-    ('Item shop', 768, 204),
+    ('temple', 576, 30),
+    ('courtyard', 694, 176),
+    ('hilltop', 112, 70),
+    ('rooftops', 976, 76),
+    ('pond', 820, 706),
+    ('inn', 384, 204),
+    ('shop', 768, 204),
 ]
 
-# Where "go there" on the map drops the visitor
+# Where "go there" on the map drops the visitor: (mini-game, the plate naming its place, x, y)
 PLACES = [
-    ('Temple courtyard', 'Lantern Merge', 624, 252, 'merge'),
-    ('Rooftops', 'One-Spark Fireworks', 952, 160, 'spark'),
-    ('Pond', 'Greedy Koi', 682, 618, 'koi'),
-    ('Hilltop', 'Wish Lanterns', 190, 160, 'wish'),
+    ('merge', 'courtyard', 624, 252),
+    ('spark', 'rooftops', 940, 166),
+    ('koi', 'pond', 682, 618),
+    ('wish', 'hilltop', 186, 156),
 ]
