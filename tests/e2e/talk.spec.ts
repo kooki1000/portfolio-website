@@ -124,3 +124,25 @@ test('keeps the answers clear of the menu in a short window', async ({ page }) =
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('button', { name: 'Fried' })).toBeFocused();
 });
+
+test('keeps the Japanese name of the town on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 700 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/ja/game/');
+  await expect(said(page)).toContainText('やってきました');
+  const lines = await said(page).evaluate((element) => {
+    const node = element.firstChild!;
+    const text = node.textContent!;
+    const range = document.createRange();
+    const tops = new Set<number>();
+    for (let i = text.indexOf('「'); i <= text.indexOf('」'); i++) {
+      // Word joiners hold the name together and take no room.
+      if (text[i] === '\u2060') continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      tops.add(Math.round(range.getClientRects()[0].top));
+    }
+    return tops.size;
+  });
+  expect(lines).toBe(1);
+});

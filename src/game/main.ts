@@ -61,6 +61,12 @@ function start() {
   const words = JSON.parse(root.querySelector('[data-words]')!.textContent!) as Words & {
     arrival: string[];
   };
+  if (document.documentElement.lang === 'ja') {
+    // A Japanese line must not break inside the town's name. Word joiners hold it together.
+    const name = root.querySelector('h1')!.textContent!.trim();
+    const whole = Array.from(name).join('\u2060');
+    words.arrival = words.arrival.map((line) => line.replaceAll(name, whole));
+  }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia(NARROW);
   const walker = new Walker(TOWN, TOWN.start[0], TOWN.start[1], 1);
