@@ -13,13 +13,18 @@ for (const { path, game, menu, button, note } of PAGES) {
     await page.getByRole('link', { name: menu, exact: true }).click();
     await expect(page).toHaveURL(game);
 
-    // A smaller window has a button under the text in place of the menu.
+    // A smaller window has a link at the top and a button under the text in place of the menu.
     await page.setViewportSize({ width: 1000, height: 700 });
     await page.goto(path);
     await expect(page.getByRole('link', { name: button })).toBeVisible();
     await expect(page.getByText(note)).toBeHidden();
+    await page.getByRole('link', { name: menu, exact: true }).click();
+    await expect(page).toHaveURL(game);
+    await page.goto(path);
 
+    // A phone has only the button, which says what the game is made for.
     await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole('link', { name: menu, exact: true })).toBeHidden();
     await expect(page.getByText(note)).toBeVisible();
     await page.getByRole('link', { name: button }).click();
     await expect(page).toHaveURL(game);
