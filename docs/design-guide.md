@@ -286,7 +286,7 @@ These are suggestions for screens the samples do not cover. Change them freely.
 - [Game design canvas](https://claude.ai/artifact/36cvCevvLBGvDP9SpNK158): the live Lantern Town, temple hall and Blossom Road screens.
 - [Information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): the page mock-ups.
 
-The information page art is in `src/assets/art/`. The scripts that draw the art are not in this repository yet. They are in the project's shared files:
+The information page art is in `src/assets/art/`. The game's art is in `src/assets/game/`, drawn by the scripts in `tools/art/`. The scripts for the information page art are not in this repository yet. They are in the project's shared files:
 
 - `design-samples/3-nostalgic-rpg/`: `temple-a-kit.zip` rebuilds Lantern Town and the hall, and `gen/a1.py` with `gen/a1_html.py` draws Blossom Road.
 - `design-samples/4-info-page/`: the information page art and walking logic.

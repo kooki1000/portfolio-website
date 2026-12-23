@@ -1,6 +1,6 @@
 # Portfolio website
 
-A personal site with two pages: an information page and, later, a small walk-around game.
+A personal site with two pages: an information page and a small walk-around game, Lantern Town. The game is being built.
 
 ## Run it
 
@@ -11,19 +11,34 @@ npm install
 npm run dev
 ```
 
+The information page is at `http://localhost:4321/` and the game at `http://localhost:4321/game/`.
+
 ## Change the wording
 
-Edit `src/content/info/en.yaml` and `ja.yaml`. No code changes are needed.
+Edit `en.yaml` and `ja.yaml` in `src/content/info/` (information page) or `src/content/game/` (game). No code changes are needed.
+
+## Redraw the town
+
+The game's art and the town plan are written by scripts. Run them after changing anything in `tools/art/`:
+
+```sh
+pip install -r tools/art/requirements.txt
+python3 -B tools/art/build.py
+```
 
 ## Checks
 
-| Command            | What it does                                                     |
-| ------------------ | ---------------------------------------------------------------- |
-| `npm run verify`   | Formatting, lint and type checks. Also runs before every commit. |
-| `npm run format`   | Fixes formatting                                                 |
-| `npm run lint:fix` | Fixes what the linter can                                        |
-| `npm run build`    | Builds the static site into `dist/`                              |
-| `npm run preview`  | Serves the built site                                            |
+| Command                 | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `npm run verify`        | Formatting, lint, type checks and tests. Also runs before every commit. |
+| `npm run format`        | Fixes formatting                                                        |
+| `npm run lint:fix`      | Fixes what the linter can                                               |
+| `npm run build`         | Builds the static site into `dist/`                                     |
+| `npm run preview`       | Serves the built site                                                   |
+| `npm run e2e`           | Browser tests of the game page                                          |
+| `npm run build:preview` | A copy of the game page to share privately, in `dist-preview/`          |
+
+The first time on a new machine, run `npx playwright install chromium` before `npm run e2e`.
 
 ## Package override
 

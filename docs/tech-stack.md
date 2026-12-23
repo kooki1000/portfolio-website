@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. The information page is built with placeholder text. The game page is not started, and nothing is hosted yet.
+Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far it draws the town. Nothing is hosted yet.
 
 ## Site structure
 
@@ -23,6 +23,8 @@ The game does not run behind the information page. The information page links to
 | Hosting | Cloudflare, static hosting | Free for static files, offers preview links, and the domain can live there too. |
 | Packages | npm | |
 | Code quality | ESLint and Prettier with their Astro plugins, plus a type check | Set up from the first commit. |
+| Tests | Node's test runner for the rules, Playwright for the game in a browser | The game's steps are checked without someone clicking through them. |
+| Game art | Python with Pillow | Scripts draw the town and write its plan, so there is no map editor. |
 
 Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) and Phaser 4.3.0. Phaser 4 is a fairly new major version, so check its documentation while building.
 
@@ -50,11 +52,20 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/lib/walk.ts` | Where the characters stand for each section and how they get there |
 | `src/scripts/info-page.ts` | Follows the scroll position |
 | `src/assets/art/` | Pixel art |
-| `tests/` | Checks that the characters only cross the water at the bridge |
+| `src/content/game/en.yaml`, `ja.yaml` | All the wording of the game page |
+| `src/components/game/` | The game page: the windows and dialogue drawn in HTML |
+| `src/game/logic/` | The game's rules in plain TypeScript, with no Phaser, so they can be tested |
+| `src/game/scenes/` | What Phaser draws |
+| `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |
+| `src/assets/game/` | The game's pixel art, also written by the art scripts |
+| `tools/art/` | The scripts that draw the town |
+| `tools/preview.mjs` | Builds a copy of the game page that can be shared privately |
+| `tests/` | Checks on the rules |
+| `tests/e2e/` | Checks on the game page in a browser |
 
 ## Languages
 
-- English at `/` and Japanese at `/ja/`.
+- English at `/` and Japanese at `/ja/`. The game is at `/game/` and `/ja/game/`.
 - A visible toggle on both pages opens the same page in the other language.
 - No automatic redirect based on the browser's language.
 - Each version points to the other with `hreflang` tags. They need full addresses, so they are written only when the build has `SITE_URL` set to the domain.
@@ -75,19 +86,19 @@ These help, but no ranking is guaranteed.
 
 **Information page:** static HTML and CSS. The scene is a 480 × 300 PNG scaled ×3 with `image-rendering: pixelated`, under one translucent layer. Windows are plain HTML and CSS. The walking characters are small elements using sprite sheets, moved by a timer and aimed by the scroll position. It needs no canvas, WebGL or game engine.
 
-**Game page:** a Phaser canvas. Dialogue boxes are drawn in HTML over the canvas, so Japanese and Chinese text stays sharp and translations live with the rest of the text.
+**Game page:** a Phaser canvas that fills the window, sized so that each art pixel is a whole number of screen pixels. Dialogue boxes are drawn in HTML over the canvas, so Japanese and Chinese text stays sharp and translations live with the rest of the text.
 
 ## Workflow
 
-Claude writes the code, and the owner directs and reviews it.
+Claude writes and reviews the code. The owner steps in whenever they want something changed, and that comes first.
 
-1. The site is built in parts, as the owner asks for them. The owner says explicitly when something should change.
-2. Each part is developed on its own branch, in small commits.
-3. ESLint, Prettier, the type check and the tests run before each commit. Each step gets its own commit, with the owner as co-author unless they say otherwise.
-4. A pull request comes with a preview link to try on a laptop and a phone.
-5. Merging publishes the change, and happens only after the owner approves.
+1. The game is built to its end in steps, without waiting for the owner's approval at each one.
+2. Each step is developed on its own branch, in small commits, with the owner as co-author unless they say otherwise.
+3. Formatting, lint, the type check and the tests run before each commit. The browser tests run before a pull request is opened.
+4. A second Claude session, which coordinates the project, reviews each pull request. It is merged once it passes.
+5. Nothing goes live without the owner's approval. When hosting is set up, a push to `main` must not publish on its own.
 
-The owner had the first build of the information page committed straight to `main`. So when hosting is set up, a push to `main` must not publish on its own without their approval.
+Until there is hosting, the game is tried with `npm run dev`, or through a private preview page built with `npm run build:preview`. Links to try on a phone come with hosting.
 
 The repository is private. The owner works on a Mac, so `.gitignore` covers macOS system files.
 

@@ -158,11 +158,11 @@ Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only 
 
 ## Still open
 
-- Which mini-game is built first.
-- How many stamps bring the full festival, and what it looks like.
-- How the visitor switches day and night in the finished game: a command, or something in town such as ringing the temple bell.
+- What the full festival looks like.
 - Whether cormorant fishing replaces Greedy Koi.
 - What the inside of the temple hall holds, if it is built.
 - What visitors should remember about the owner.
 
-The mock-up and the scripts that draw it are not in this repository. They are in the project's shared files, in `design-samples/5-lantern-town/`.
+Until changed, the build uses these choices: Lantern Merge is made first, all four stamps bring the full festival, and day and night switch by ringing the temple bell or pressing N.
+
+The scripts that draw the town's art are in `tools/art/`. The mock-up is not in this repository. It is in the project's shared files, in `design-samples/5-lantern-town/`.
