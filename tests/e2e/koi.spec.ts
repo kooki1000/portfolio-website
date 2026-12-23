@@ -144,7 +144,7 @@ test('plays in Japanese', async ({ page }) => {
   await page.keyboard.press('Escape');
   await walkTo(page, fisher.x, fisher.y);
   await page.locator('[data-prompt]').click();
-  await page.getByRole('button', { name: '遊ぶ' }).click();
+  await page.getByRole('button', { name: '遊ぶ', exact: true }).click();
   await expect(page.getByRole('heading', { name: '欲ばり鯉' })).toBeVisible();
   await page.getByRole('button', { name: '釣る' }).click();
   await expect(news(page)).toHaveText('鯉が釣れました！');
@@ -190,7 +190,7 @@ test('fits a small laptop window in Japanese', async ({ page }) => {
   await page.keyboard.press('Escape');
   await walkTo(page, fisher.x, fisher.y);
   await page.locator('[data-prompt]').click();
-  await page.getByRole('button', { name: '遊ぶ' }).click();
+  await page.getByRole('button', { name: '遊ぶ', exact: true }).click();
   await expect(windows(page).locator('[data-koi-cast]')).toHaveAttribute('aria-disabled', 'false');
 
   // Each row of the score is one line, inside its window.

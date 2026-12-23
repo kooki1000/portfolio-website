@@ -11,6 +11,12 @@ export async function arrive(page: Page) {
 
 export const hero = (page: Page) => page.evaluate(() => window.lanternTown!.hero());
 
+/** Let the picture catch up, as with where the view is, after moving the visitor about. */
+export const redrawn = (page: Page) =>
+  page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+
 export const openSettings = (page: Page) => page.locator('[data-open-settings]').click();
 
 /** Walk somewhere without waiting for it. */

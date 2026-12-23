@@ -73,7 +73,7 @@ test('points to the next stamp until it is won, which brings evening closer', as
   // Following the pointer walks up to the monk, who offers the game.
   await hint(page).click();
   await page.evaluate(() => window.lanternTown!.advance(30));
-  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.evaluate(() => {
     const { merge } = window.lanternTown!;
     for (const seconds of [1.5, 2]) {

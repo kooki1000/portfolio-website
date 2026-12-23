@@ -141,7 +141,9 @@ test('waits for a visitor who is indoors to step out, and is not offered there',
   await comeBack(page, GAMES, { x: door.x, y: door.y });
   const game = page.locator('[data-game]');
   await expect(game).toHaveAttribute('data-room', 'inn');
-  // Puts away what is said on coming in, which would hold the show back by itself.
+  // Puts away what is said on coming in, which would hold the show back by itself. It comes with
+  // the room's picture.
+  await expect(page.locator('[data-message]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-message]')).toBeHidden();
   // Longer than it takes to fall due out of doors.

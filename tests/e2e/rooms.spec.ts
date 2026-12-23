@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import rooms from '../../src/game/data/rooms.json' with { type: 'json' };
 import type { Room, RoomKey } from '../../src/game/data/rooms.ts';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, hero, openSettings, walkTo } from './visit.ts';
+import { arrive, hero, openSettings, redrawn, walkTo } from './visit.ts';
 
 const ROOMS = rooms.rooms as unknown as Record<RoomKey, Room>;
 const PROMPTS: Record<string, string> = { Check: 'Check', Talk: 'Talk', Ring: 'Ring the bell' };
@@ -126,6 +126,8 @@ test('goes in and out by clicking', async ({ page }) => {
   };
   const door = spot('shop');
   await walkTo(page, door.x, door.y + 20);
+  // The view follows on the next frame, and the click is aimed by where the view is.
+  await redrawn(page);
   await clickOn(door.hit);
   await expect.poll(() => inRoom(page), { timeout: 10_000 }).toBe('shop');
   await page.keyboard.press('Escape');
@@ -241,6 +243,7 @@ test('keeps the town in view until the room is up, and lets a visitor turn back'
       clip: { x: 150, y: 450, width: 300, height: 150 },
       style: '[data-game] > :not([data-canvas]) { visibility: hidden !important; }',
     });
+  await redrawn(page);
   const town = await patch();
   await page.keyboard.press('Enter');
   await expect(game(page)).toHaveAttribute('data-room', 'temple');
