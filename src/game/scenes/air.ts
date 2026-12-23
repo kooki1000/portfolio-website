@@ -2,6 +2,7 @@
    night with pools of lantern light. Drawn on canvases, so it serves both the screen and the maps. */
 import { AIR, LIGHTS, VISITOR } from '../data/light.ts';
 import { TOWN } from '../data/town.ts';
+import { shineOf } from '../logic/secrets.ts';
 import type { Point } from '../logic/collision.ts';
 import { spotAt } from '../logic/spots.ts';
 
@@ -72,7 +73,7 @@ export class Air {
     this.light(new Set());
   }
 
-  /** Draw the night again, with the hanging lanterns of these games, and any found ones, lit. */
+  /** Draw the night again, with the hanging lanterns of these games, and any hidden ones, lit. */
   light(lit: ReadonlySet<string>) {
     const strings = TOWN.strings.filter(([, , game]) => lit.has(game));
     const night = this.night.getContext('2d')!;
@@ -87,7 +88,7 @@ export class Air {
       night.drawImage(pool(r, rgb), x + dx - r, y + dy - r);
     };
     for (const [kind, x, y] of TOWN.lights) {
-      add(kind === 'hidden' && lit.has(hiddenAt(x, y)) ? 'found' : kind, x, y);
+      add(kind === 'hidden' ? shineOf(hiddenAt(x, y), lit) : kind, x, y);
     }
     for (const [x, y] of strings) add('string', x, y);
 

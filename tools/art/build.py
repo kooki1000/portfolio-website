@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
 
-from layout import (BOAT, CAT_BRIDGE, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVER, START, STREET, W, block,
+from layout import (BOAT, CAT_BRIDGE, EDGE, H, MAIN_BRIDGE, PLACES, PLATES, POND, RIVER, START, STREET, W, block,
                     blocked, spot, spots)
 from lib import C, BODY, Canvas
 from party import CHILD, ELDER, FISHER, HERO, sheet
@@ -1050,12 +1050,13 @@ def forest():
         if 534 < x < 618:
             continue
         tree(x, H + local.randrange(-6, 6), 15, local.choice([PINE, ORANGE, RED, GOLD, PINE]), shade=False)
-    block(0, 0, 20, RIVER[0])
-    block(0, RIVER[1], 20, H - RIVER[1])
-    block(W - 20, 0, 20, RIVER[0])
-    block(W - 20, RIVER[1], 20, H - RIVER[1])
-    block(0, H - 26, W, 26)
-    block(0, 0, W, 36)
+    left, top, right, bottom = EDGE
+    block(0, 0, left, RIVER[0])
+    block(0, RIVER[1], left, H - RIVER[1])
+    block(right, 0, W - right, RIVER[0])
+    block(right, RIVER[1], W - right, H - RIVER[1])
+    block(0, bottom, W, H - bottom)
+    block(0, 0, W, top)
 
 
 def build_town():
@@ -1167,8 +1168,8 @@ def build_town():
     hidden_lantern('lanternB', 1078, 650)
     for x, y, r, c in [(1064, 676, 17, ORANGE), (1104, 646, 15, PINE), (1100, 694, 16, RED), (1040, 640, 13, PINE)]:
         tree(x, y, r, c, solid=(x != 1062))
-    # the first lantern waits behind the big tree on the hill
-    hidden_lantern('lanternA', 66, 122)
+    # the first lantern peeks out from behind the big tree on the hill
+    hidden_lantern('lanternA', 61, 122)
 
 
 def fallen_leaves():
@@ -1470,7 +1471,7 @@ people()
 game_pictures()
 stamps()
 wish.build(ART)
-data = dict(w=W, h=H, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
+data = dict(w=W, h=H, edge=EDGE, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
             props=props, lights=lights, windows=windows, glowing=glowing, strings=strings, folk=folk, people=PEOPLE,
             plates=PLATES, places=PLACES, chimes=chimes)
 DATA.parent.mkdir(parents=True, exist_ok=True)

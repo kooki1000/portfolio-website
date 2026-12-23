@@ -4,8 +4,19 @@ import type { Point } from './collision.ts';
 export const SECRETS = ['boat', 'lanterns', 'cats', 'whale', 'chimes', 'argue', 'star'] as const;
 export type Secret = (typeof SECRETS)[number];
 
-/** The two lanterns tucked out of the way, by the keys of their spots. */
+/**
+ * The two lanterns tucked out of the way, by the keys of their spots: tech on the hill and business
+ * in the grove.
+ */
 export const HIDDEN: readonly string[] = ['lanternA', 'lanternB'];
+/** What is lit, besides the two themselves, once both have been touched. */
+export const PAIR = 'lanterns';
+
+/** How a hidden lantern shines: barely, dimly once touched, and fully once both have been. */
+export function shineOf(key: string, lit: ReadonlySet<string>): 'hidden' | 'touched' | 'found' {
+  if (lit.has(PAIR)) return 'found';
+  return lit.has(key) ? 'touched' : 'hidden';
+}
 /** How long to stand still by the pond before the whale passes, in seconds. */
 const STILL = 5;
 /** How often the star in the water is clicked before the rocket goes. */

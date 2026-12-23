@@ -220,13 +220,19 @@ const game = defineCollection({
     }),
     secrets: z.strictObject({ count: text, whale: text, horse: text, ray: text, rocket: text }),
     arrival: lines,
+    /* Said to a visitor who tries to leave town. */
+    leaving: text,
     /* Every person and thing needs its lines, so a missing one fails the build. */
     lines: z.strictObject({
       sign: lines,
       well: lines,
       napcat: lines,
       cats: lines,
-      lantern: lines,
+      /* The two hidden lanterns, alone and once both are found. */
+      lanternA: lines,
+      lanternAWon: lines,
+      lanternB: lines,
+      lanternBWon: lines,
       boat: lines,
       star: lines,
       chime0: lines,

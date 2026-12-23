@@ -24,10 +24,13 @@ test('counts the seven secrets as they are found, and keeps them', async ({ page
   await page.keyboard.press('Escape');
 
   await check(page, 'lanternA');
+  await expect(said(page)).toContainText('marked “Tech”. It glows faintly');
   await page.keyboard.press('Escape');
   await expect(count(page)).toHaveText('1 of 7 secrets found');
   await check(page, 'lanternB');
+  await expect(said(page)).toContainText('“Business” shines brightly');
   await page.keyboard.press('Enter');
+  await expect(said(page)).toContainText('building things, and putting them to work');
   await expect(said(page)).toContainText('A warm ray of light');
   await page.keyboard.press('Escape');
   await expect(count(page)).toHaveText('2 of 7 secrets found');
