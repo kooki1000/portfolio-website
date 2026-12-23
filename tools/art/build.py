@@ -1337,9 +1337,9 @@ def stamps():
 def merge_lanterns():
     """The lanterns of Lantern Merge, small to large: merge0 to merge5. Each is a round paper
     lantern as wide as the space it takes up in the game, so the game reads its size from here."""
-    sizes = [(8, '#ffd064', '#ffe39a', '#e0a038'), (11, '#ff9c3c', '#ffc470', '#d07028'),
-             (15, '#e85440', '#ff8a68', '#b03430'), (20, '#58a868', '#8cd492', '#3c7c50'),
-             (26, '#6474d8', '#98a8ff', '#4854a8'), (33, '#fff0d0', '#ffffff', '#e0bc80')]
+    sizes = [(10, '#ffd064', '#ffe39a', '#e0a038'), (14, '#ff9c3c', '#ffc470', '#d07028'),
+             (19, '#e85440', '#ff8a68', '#b03430'), (24, '#58a868', '#8cd492', '#3c7c50'),
+             (30, '#6474d8', '#98a8ff', '#4854a8'), (37, '#fff0d0', '#ffffff', '#e0bc80')]
     for i, (r, body, light, rib) in enumerate(sizes):
         def draw(cv, r=r, body=body, light=light, rib=rib):
             d = 2 * r + 1

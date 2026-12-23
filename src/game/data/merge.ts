@@ -14,7 +14,7 @@ export const MERGE = {
   /** Seconds between one drop and the next. */
   pause: 0.45,
   /** The inside of the table, in art pixels, around its middle. */
-  table: { width: 150, height: 165 },
+  table: { width: 140, height: 165 },
   /** How far below the top of the table the line is drawn. */
   line: 14,
 };
