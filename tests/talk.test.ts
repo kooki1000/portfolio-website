@@ -40,6 +40,8 @@ test('has something to say for every person and thing', () => {
     secrets: { count: '{got}', whale: 'w', horse: 'h', ray: 'r', rocket: 'k' },
     bell: { day: ['light'], night: ['dark'] },
     dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
+    about: { elder: 'big', sellers: 'ate' },
+    guest: { hungry: ['grr'], better: ['mm'], happy: ['more'], full: ['full'] },
   };
   // A door says nothing of its own: it leads inside.
   for (const { key, verb } of town.spots) {
@@ -57,6 +59,13 @@ test('has something to say for every person and thing', () => {
   assert.deepEqual(scriptFor('wish', words, new Set(['wish'])).lines, ['wishWon']);
   assert.deepEqual(scriptFor('koi', words, new Set(['koi'])).lines, ['koiWon']);
   assert.equal(scriptFor('koi', words).choices?.[0].action, 'koi');
+  // The Big Guest says how full they are, and is talked of until they are.
+  assert.deepEqual(scriptFor('guest', words).lines, ['grr']);
+  assert.deepEqual(scriptFor('guest', words, new Set(), false, 'happy').lines, ['more']);
+  assert.deepEqual(scriptFor('elder', words).lines, ['big', 'elder']);
+  assert.deepEqual(scriptFor('elder', words, new Set(), false, 'full').lines, ['elder']);
+  assert.deepEqual(scriptFor('fried', words).lines, ['ate', '?']);
+  assert.deepEqual(scriptFor('fried', words, new Set(), true, 'full').lines, ['?']);
 });
 
 test('gives every keeper of a game something to say once its stamp is won', () => {

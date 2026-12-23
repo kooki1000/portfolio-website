@@ -50,6 +50,12 @@ export const LIGHTS: Record<string, Kind> = {
     halo: { dy: -9, r: 34, rgb: '255,160,70', strength: 0.3 },
   },
   stall: { pool: { r: 36, rgb: '170,110,52' } },
+  /** The bud on the Big Guest's head, which lights them up after dark. */
+  bud: {
+    pool: { dy: 46, r: 62, rgb: '214,176,112' },
+    glow: { r: 13, rgb: '255,208,110', flicker: true },
+    halo: { r: 18, rgb: '255,196,100', strength: 0.65, flicker: true },
+  },
   door: { pool: { r: 26, rgb: '170,110,52' } },
   fire: {
     pool: { dy: 12, r: 44, rgb: '190,110,48' },

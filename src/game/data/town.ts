@@ -7,6 +7,19 @@ export interface Town extends Ground {
   /** Where the visitor arrives: [x, y] of the feet. */
   start: [number, number];
   boat: [number, number];
+  /** The Big Guest: where their feet are, and their pictures in guest.png. */
+  guest: {
+    x: number;
+    y: number;
+    /** The size of one face, and the point of it that stands on the ground. */
+    w: number;
+    h: number;
+    anchor: [number, number];
+    /** The faces, from left to right. */
+    faces: string[];
+    /** The thought of a dumpling: [x, y, width, height]. */
+    bubble: [number, number, number, number];
+  };
   /** The pond: [x, y, half its width, half its height], from its middle. */
   pond: [number, number, number, number];
   /** Frames of the atlas: [x, y, width, height, anchor x, anchor y]. */

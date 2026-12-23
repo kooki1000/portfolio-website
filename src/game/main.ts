@@ -10,7 +10,8 @@ import { createIndoors, type Usable as Spot } from './indoors.ts';
 import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
 import { Festival, partAtSecond } from './logic/festival.ts';
-import { isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
+import { moodOf } from './logic/guest.ts';
+import { gameAt, isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
 import type { RoomWords } from './logic/rooms.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
@@ -136,6 +137,8 @@ function start() {
   const allWon = () => TOWN.places.every(([game]) => stamps.has(game));
   /** The part of the day the visitor has been told of. */
   let told = partAt(day.clock);
+  /** How the Big Guest feels. The stall is not built yet, so no course has been filled. */
+  const mood = () => moodOf(0, festival.seen);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
   // language during it sees it again.
   let welcomed = !!visit;
@@ -252,7 +255,7 @@ function start() {
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
     if (indoors.use(spot)) return;
-    const script = scriptFor(spot.key, words, stamps, festival.seen);
+    const script = scriptFor(spot.key, words, stamps, festival.seen, mood());
     const touched = secrets.lanterns.size;
     const pieces = secrets.use(spot.key);
     if (secrets.lanterns.size > touched) sound.play('twinkle');
@@ -411,7 +414,7 @@ function start() {
     // Above the little lantern, where there is one.
     const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
     // Keepers of games that are not built yet only talk.
-    const verb = isBuilt(spot.key) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
+    const verb = isBuilt(gameAt(spot.key)) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
     if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
     const bottom = clearOfCorners(at, prompt.offsetWidth / 2, prompt.offsetHeight);
     prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(bottom)}px) translate(-50%, -100%)`;
@@ -506,6 +509,7 @@ function start() {
     level: () => day.shown(calm.matches),
     festival: () => ({ show: festival.time, on: festival.on }),
     view: (visitor) => festival.view(visitor, calm.matches),
+    mood,
     bang: () => sound.play('firework'),
     seen,
     indoors: () => !!indoors.room,

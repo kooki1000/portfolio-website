@@ -2,13 +2,16 @@ import Phaser from 'phaser';
 import atlasUrl from '../../assets/game/atlas.png?url';
 import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
+import guestUrl from '../../assets/game/guest.png?url';
 import { TOWN } from '../data/town.ts';
+import { faceOf, type Mood } from '../logic/guest.ts';
 import type { SetPiece } from '../logic/secrets.ts';
 import { scrollAlong } from '../logic/view.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import type { Point } from '../logic/collision.ts';
 import { Air } from './air.ts';
 import { Festivities } from './festival.ts';
+import { BigGuest } from './guest.ts';
 import { Light, OVERHEAD } from './light.ts';
 import { SetPieces } from './set-pieces.ts';
 import { SkyLantern } from './sky.ts';
@@ -45,6 +48,8 @@ export interface TownHooks {
   lanterns(): Iterable<string>;
   /** How dark it is: 0 afternoon, 0.5 evening, 1 night. */
   level(): number;
+  /** How the Big Guest feels. */
+  mood(): Mood;
   /** The festival: seconds into its show while it runs, and whether the town is dressed for it. */
   festival(): { show: number | null; on: boolean };
   /** Where the view is centred, given where the visitor is. */
@@ -106,6 +111,7 @@ export class TownScene extends Phaser.Scene {
   private lantern!: SkyLantern;
   private pieces!: SetPieces;
   private festivities!: Festivities;
+  private guest!: BigGuest;
   private chimes: Phaser.GameObjects.Image[] = [];
   private sellers: [Person, number, number, number][] = [];
   /**
@@ -126,6 +132,7 @@ export class TownScene extends Phaser.Scene {
     this.load.image('ground', groundUrl);
     this.load.image('atlas', atlasUrl);
     this.load.image('chars', charsUrl);
+    this.load.image('guest', guestUrl);
   }
 
   create() {
@@ -170,6 +177,7 @@ export class TownScene extends Phaser.Scene {
       flare: (on) => (this.light.flare = on),
     });
     this.festivities = new Festivities(this, () => this.hooks.bang());
+    this.guest = new BigGuest(this);
     this.draw(0, 0);
     this.hooks.ready(this.maps());
   }
@@ -267,6 +275,9 @@ export class TownScene extends Phaser.Scene {
       view: { x, y, width, height },
     });
     this.lantern.update(milliseconds, this.lit.has('merge'), level, calm);
+    const mood = this.hooks.mood();
+    const face = faceOf(mood, calm ? 0 : time / 1000);
+    this.guest.draw({ face, hungry: mood !== 'full' }, bob);
   }
 
   /** The whole town as it looks by day or night, for the maps. Each is drawn once. */
@@ -313,6 +324,9 @@ export class TownScene extends Phaser.Scene {
       const [sx, sy, w, h, anchorX, anchorY] = TOWN.sprites[name];
       context.drawImage(sheet('atlas'), sx, sy, w, h, x - anchorX, y - anchorY, w, h);
     }
+    // The Big Guest is large enough to be found on the map.
+    const { x, y, w, h, anchor } = TOWN.guest;
+    context.drawImage(sheet('guest'), 0, 0, w, h, x - anchor[0], y - anchor[1], w, h);
     return canvas;
   }
 
@@ -322,6 +336,11 @@ export class TownScene extends Phaser.Scene {
     for (const [name, [x, y, width, height]] of Object.entries(TOWN.sprites)) {
       atlas.add(name, 0, x, y, width, height);
     }
+    const guest = this.textures.get('guest');
+    TOWN.guest.faces.forEach((face, i) =>
+      guest.add(face, 0, i * TOWN.guest.w, 0, TOWN.guest.w, TOWN.guest.h),
+    );
+    guest.add('bubble', 0, ...TOWN.guest.bubble);
     const chars = this.textures.get('chars');
     const { width, height } = FRAME;
     TOWN.people.forEach((look, i) => {
