@@ -92,10 +92,11 @@ export class Light {
         .image(0, 0, speck)
         .setDepth(OVERHEAD + 0.3)
         .setBlendMode(Phaser.BlendModes.SCREEN);
+      // Above all the halos, so that the two ways of blending do not take turns.
       const dot = scene.add
         .rectangle(0, 0, 1, 1, 0xeaffb0)
         .setOrigin(0)
-        .setDepth(OVERHEAD + 0.3);
+        .setDepth(OVERHEAD + 0.35);
       this.flies.push([halo.setVisible(false), dot.setVisible(false)]);
     }
     this.star = scene.add.graphics().setDepth(OVERHEAD + 0.3);
