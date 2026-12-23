@@ -137,7 +137,7 @@ All shown at night. Six of the buildings can be entered: their rooms are in [int
 
 ## Screen and controls
 
-The screen shows 480 × 300 art px at ×3. The town's name, the time and four stamp slots sit top left, commands top right, a small map bottom right and dialogue along the bottom. Two companions follow the visitor.
+The screen shows 480 × 300 art px at ×3. The town's name, the time and four stamp slots sit top left, commands top right, a small map bottom right and dialogue along the bottom.
 
 ![The arrival screen with the first line of dialogue](images/town/screen-arrival.png)
 

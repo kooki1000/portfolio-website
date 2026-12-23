@@ -1141,7 +1141,7 @@ def build(name, draw, doors):
 
 if __name__ == '__main__':
     rooms = {name: build(name, draw, doors) for name, (draw, doors) in ROOMS.items()}
-    # The game gives the visitor and companions the same light as the things around them.
+    # The game gives the visitor the same light as the things around them.
     data = dict(air=dict(day=DAY_AIR, night=NIGHT_AIR, dayLamps=DAY_LAMPS), rooms=rooms)
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('rooms', len(rooms))

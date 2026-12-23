@@ -559,6 +559,9 @@ const script = JSON.stringify({
   .globe {
     width: 0.7em;
     height: 0.7em;
+    /* The letters sit low in their line, so centring on the line leaves the globe high. */
+    position: relative;
+    top: 0.07em;
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.4;
