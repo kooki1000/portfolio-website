@@ -176,9 +176,11 @@ stall:
     yawn: Your guest yawns. Let’s start this course again.
     filled: 'Course filled! Lanterns earned: {n}.'
     fed: Your guest is full, and the festival can begin.
+    fedAgain: Your guest is full once more.
   next: Next course
   again: Play again
   festival: Start the festival
+  replay: Watch the festival again
   guide:
     line: Dumplings go from the cook to the steamer to the helper, who throws them to your guest.
     pile: See them pile up? That is just before the slow step. Here it is the steamer.

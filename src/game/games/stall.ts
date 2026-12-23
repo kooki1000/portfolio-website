@@ -38,6 +38,7 @@ export function createStallGame(windows: HTMLElement, host: GameHost): MiniGame 
     // Kept with the scores: 1 once the guide has been followed or skipped.
     guided: () => host.score('stallGuide', 0) > 0,
     guideDone: () => host.score('stallGuide', 1),
+    festive: () => host.festive(),
   });
   const tests: StallTests = {
     state: () => scene.state(),

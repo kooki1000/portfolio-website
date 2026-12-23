@@ -529,6 +529,7 @@ function start() {
     away: () => narrow.matches || settings.open,
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
+    festive: () => festival.seen,
     award,
     sound: (name, pitch) => sound.play(name, pitch),
     score(key, score) {
@@ -731,6 +732,11 @@ function start() {
   for (const button of root.querySelectorAll('[data-leave]')) {
     button.addEventListener('click', leave);
   }
+  // Once the show has been had it does not begin by itself, so the stall's button plays it again.
+  // The stall has been left by the time this runs.
+  root.querySelector('[data-stall-festival]')!.addEventListener('click', () => {
+    if (festival.seen && !away() && !indoors.room) beginFestival();
+  });
   /** A place on the screen, measured in art pixels from its middle, as the games measure. */
   const fromMiddle = (event: MouseEvent) => {
     const box = game.canvas.getBoundingClientRect();

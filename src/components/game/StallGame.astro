@@ -20,6 +20,8 @@ const lines = JSON.stringify({
   rings: stall.rings,
   tummy: stall.tummy,
   ...stall.news,
+  start: stall.festival,
+  replay: stall.replay,
   guide: stall.guide,
 }).replaceAll('<', '\\u003c');
 ---

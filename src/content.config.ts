@@ -188,10 +188,12 @@ const game = defineCollection({
         /** With {n} for the lanterns earned. */
         filled: text,
         fed: text,
+        fedAgain: text,
       }),
       next: text,
       again: text,
       festival: text,
+      replay: text,
       /** The first round's guide, one thing at a time, and the way out of it. */
       guide: z.strictObject({ line: text, pile: text, card: text, spot: text, bell: text }),
       skip: text,

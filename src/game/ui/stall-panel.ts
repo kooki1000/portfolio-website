@@ -24,6 +24,11 @@ interface Words {
   /** Has {n} for the lanterns earned. */
   filled: string;
   fed: string;
+  /** The same, once the festival has been had. */
+  fedAgain: string;
+  /** The button that starts the festival, and what it reads once the show can only be replayed. */
+  start: string;
+  replay: string;
   guide: Record<'line' | 'pile' | 'card' | 'spot' | 'bell', string>;
 }
 
@@ -39,6 +44,8 @@ export interface StallActions {
   /** Whether the first round's guide has been seen, and keep that it has. */
   guided(): boolean;
   guideDone(): void;
+  /** Whether the festival has been had. */
+  festive(): boolean;
 }
 
 const isStep = (place: StallPlace): place is Step =>
@@ -94,7 +101,8 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     const course = STALL.courses[state.course];
     if (result?.kind === 'filled') {
       const fed = state.lanterns.every((n) => n > 0);
-      return `${fill(words.filled, { n: result.lanterns })}${fed ? ` ${words.fed}` : ''}`;
+      const full = actions.festive() ? words.fedAgain : words.fed;
+      return `${fill(words.filled, { n: result.lanterns })}${fed ? ` ${full}` : ''}`;
     }
     if (result?.kind === 'yawn') return words.yawn;
     if (state.phase === 'running' || state.phase === 'ending') {
@@ -202,6 +210,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     ring.setAttribute('aria-disabled', String(!choosing || (!!taught && taught !== 'bell')));
     show(next, result?.kind === 'filled' && !fed);
     show(again, result?.kind === 'yawn' || (result?.kind === 'filled' && fed));
+    write('festival', actions.festive() ? words.replay : words.start);
     show(festival, result?.kind === 'filled' && fed);
     lay();
   }

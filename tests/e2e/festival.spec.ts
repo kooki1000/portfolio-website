@@ -46,6 +46,7 @@ test('begins once the Big Guest is fed and the visitor is back in town', async (
   await page.waitForTimeout(1500);
   expect((await show(page)).time).toBeNull();
 
+  await expect(page.locator('[data-stall-festival]')).toHaveText('Start the festival');
   await page.locator('[data-stall-festival]').click();
   await running(page);
   await expect(caption(page)).toHaveText('Your guest is full! The lantern festival begins.');
@@ -57,6 +58,33 @@ test('begins once the Big Guest is fed and the visitor is back in town', async (
   await expect(card(page).locator('.stamp')).toHaveCount(4);
   await expect(card(page).locator('.stamp.got')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('can be watched again by filling the stall once it has been had', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await comeBack(page, [], {
+    best: { stall2: 3, stall3: 3, stallGuide: 1 },
+    festival: true,
+  });
+  const guest = town.spots.find((s) => s.key === 'guest')!;
+  await walkTo(page, guest.x, guest.y);
+  await page.locator('[data-prompt]').click();
+  await (await offer(page)).click();
+  await page.locator('[data-card="secondSteamer"]').click();
+  await page.locator('[data-place="secondSteamer"]').click();
+  await page.locator('[data-stall-ring]').click();
+  await page.evaluate(() => window.lanternTown!.stall.advance(60));
+  await expect(page.locator('[data-stall-news]')).toContainText('full once more');
+  // It does not begin by itself a second time.
+  expect((await show(page)).time).toBeNull();
+
+  // An Enter here goes to it.
+  await expect(page.locator('[data-stall-festival]')).toBeFocused();
+  await page.getByRole('button', { name: 'Watch the festival again' }).click();
+  await running(page);
+  await expect(page.locator('[data-game-ui="stall"]')).toBeHidden();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(card(page)).toBeVisible();
 });
 
 test('adds the part of each game played, stamp or not', async ({ page }) => {

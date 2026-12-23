@@ -233,7 +233,7 @@ A show of up to about twenty seconds goes round the town, with one line for each
 
 While it runs the town holds still, and the toolbar is put away except for **About me**. **Skip** or Escape ends it. It closes with a card that shows the four stamps, with a dashed ring for each one not won, and the secrets found. It offers **Stay for the festival** or **About me**.
 
-Garlands hang along the main street from the start, as paper lanterns that are not yet lit. Afterwards the town stays dressed: the lit garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again, from out of doors. **Start over** clears it all.
+Garlands hang along the main street from the start, as paper lanterns that are not yet lit. Afterwards the town stays dressed: the lit garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again, from out of doors, and so does filling the stall once more. **Start over** clears it all.
 
 With motion reduced, the view cuts from stop to stop and shows still pictures, with no flash.
 

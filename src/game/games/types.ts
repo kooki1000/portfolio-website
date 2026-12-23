@@ -9,6 +9,8 @@ export interface GameHost {
   /** Whether to leave out what only moves for show. */
   calm(): boolean;
   stamped(key: string): boolean;
+  /** Whether the festival has been had. */
+  festive(): boolean;
   /** Win the game's stamp. False if the visitor had it already. */
   award(key: string): boolean;
   /** Take in a score, keep it if it is the best so far, and give back the best. */
