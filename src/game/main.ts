@@ -115,7 +115,7 @@ function start() {
     // A Japanese line must not break inside the town's name. Word joiners hold it together.
     const name = root.querySelector('h1')!.textContent!.trim();
     const whole = Array.from(name).join('\u2060');
-    words.arrival = words.arrival.map((line) => line.replaceAll(name, whole));
+    words.opening.ready = words.opening.ready.replaceAll(name, whole);
   }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia(NARROW);
