@@ -1,0 +1,129 @@
+---
+/* The message box, the choice window and the prompt over whatever is in reach. */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { words } = Astro.props;
+---
+
+<div class="speech">
+  <div class="window choice" data-choice role="group" aria-label={words.choose} hidden></div>
+  <button class="window message" type="button" data-message aria-label={words.next} hidden>
+    <span data-typed aria-hidden="true"></span>
+    <span class="more" data-more aria-hidden="true">
+      ▼
+    </span>
+  </button>
+</div>
+<p class="said" data-said aria-live="polite"></p>
+<button
+  class="window prompt"
+  type="button"
+  data-prompt
+  data-talk={words.talk}
+  data-check={words.check}
+  hidden
+></button>
+
+<style>
+  .speech {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 18px;
+    width: min(1040px, 100% - 48px);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .speech > * {
+    pointer-events: auto;
+  }
+
+  .message {
+    position: relative;
+    width: 100%;
+    min-height: 140px;
+    padding: 18px 40px 18px 30px;
+    font: inherit;
+    font-size: 28px;
+    line-height: 1.5;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .more {
+    position: absolute;
+    right: 24px;
+    bottom: 8px;
+    font-size: 20px;
+    animation: blink 0.9s steps(2, start) infinite;
+  }
+
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .more {
+      animation: none;
+    }
+  }
+
+  .choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 200px;
+    padding: 8px 20px;
+    font-size: 30px;
+  }
+
+  /* The buttons are made in the script, so they carry none of this file's scoping. */
+  .choice :global(.cmd) {
+    min-height: 46px;
+    padding: 0;
+    font: inherit;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .prompt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 4px 14px;
+    font: inherit;
+    font-size: 22px;
+    color: #fff;
+    white-space: nowrap;
+    border-width: 3px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

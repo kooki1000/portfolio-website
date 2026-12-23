@@ -50,8 +50,8 @@ for (const path of ['/game/', '/ja/game/']) {
 
     await page.setViewportSize({ width: 1100, height: 700 });
     await expectWholePixels(page);
-    // A narrow window: on a high-density screen one art pixel is then one CSS pixel.
-    await page.setViewportSize({ width: 500, height: 700 });
+    // A shallow window: on a high-density screen one art pixel is then one CSS pixel.
+    await page.setViewportSize({ width: 900, height: 340 });
     await expectWholePixels(page);
     expect(errors).toEqual([]);
   });

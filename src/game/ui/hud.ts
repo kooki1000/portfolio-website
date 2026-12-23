@@ -7,6 +7,8 @@ export interface Hud {
   ready(town: HTMLCanvasElement): void;
   /** Call every frame with the canvas's scale, the top left of the view and the visitor. */
   update(zoom: number, scrollX: number, scrollY: number, hero: Point): void;
+  /** Fill the slots for the games whose stamps the visitor has. */
+  stamps(won: ReadonlySet<string>): void;
 }
 
 export function createHud(
@@ -21,6 +23,8 @@ export function createHud(
   const largeCanvas = dialog.querySelector('canvas')!;
   const here = dialog.querySelector<HTMLElement>('[data-here]')!;
   const openers = [...root.querySelectorAll<HTMLButtonElement>('[data-open-map]')];
+  const slots = root.querySelector<HTMLElement>('[data-slots]')!;
+  const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
   let town: HTMLCanvasElement | null = null;
   let hero: Point = { x: TOWN.start[0], y: TOWN.start[1] };
 
@@ -60,7 +64,14 @@ export function createHud(
   return {
     ready(picture) {
       town = picture;
-      for (const element of [plateLayer, small, ...openers]) element.hidden = false;
+      for (const element of [plateLayer, small, slots, ...openers]) element.hidden = false;
+    },
+
+    stamps(won) {
+      for (const slot of slots.querySelectorAll<HTMLElement>('[data-slot]')) {
+        slot.classList.toggle('got', won.has(slot.dataset.slot!));
+      }
+      slots.setAttribute('aria-label', slots.dataset.label!.replace('{got}', String(won.size)));
     },
 
     update(zoom, scrollX, scrollY, at) {
@@ -69,6 +80,18 @@ export function createHud(
         const x = Math.round((Number(plate.dataset.x) - scrollX) * zoom);
         const y = Math.round((Number(plate.dataset.y) - scrollY) * zoom);
         plate.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      }
+      // A name plate under the prompt is put away while the prompt shows.
+      const cover = prompt.hidden ? null : prompt.getBoundingClientRect();
+      for (const plate of plates) {
+        const box = cover && plate.getBoundingClientRect();
+        const covered =
+          !!box &&
+          box.left < cover.right &&
+          box.right > cover.left &&
+          box.top < cover.bottom &&
+          box.bottom > cover.top;
+        plate.style.visibility = covered ? 'hidden' : '';
       }
       // Redraw the small map only when its dot moves.
       const k = smallCanvas.width / TOWN.w;

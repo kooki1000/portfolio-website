@@ -49,6 +49,11 @@
   box-sizing: border-box;
 }
 
+/* Japanese lines break between phrases where the browser can do it. */
+:lang(ja) {
+  word-break: auto-phrase;
+}
+
 html {
   scroll-behavior: smooth;
   text-size-adjust: 100%;

@@ -55,6 +55,8 @@ const info = defineCollection({
 });
 
 /* The wording of the game page: one YAML file per language in src/content/game/. */
+const lines = z.array(text).min(1);
+
 const game = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/game' }),
   schema: z.strictObject({
@@ -80,6 +82,46 @@ const game = defineCollection({
       shop: text,
     }),
     games: z.strictObject({ merge: text, spark: text, koi: text, wish: text }),
+    narrow: z.strictObject({ title: text, body: text }),
+    talk: text,
+    check: text,
+    next: text,
+    choose: text,
+    stamps: text,
+    arrival: lines,
+    /* Every person and thing needs its lines, so a missing one fails the build. */
+    lines: z.strictObject({
+      temple: lines,
+      inn: lines,
+      shop: lines,
+      tea: lines,
+      sign: lines,
+      well: lines,
+      napcat: lines,
+      cats: lines,
+      lantern: lines,
+      boat: lines,
+      star: lines,
+      chime0: lines,
+      chime1: lines,
+      chime2: lines,
+      chime3: lines,
+      elder: lines,
+      child: lines,
+      guard: lines,
+      scholar: lines,
+      merge: lines,
+      spark: lines,
+      koi: lines,
+      wish: lines,
+    }),
+    dumplings: z.strictObject({
+      ask: text,
+      steamed: text,
+      fried: text,
+      afterSteamed: lines,
+      afterFried: lines,
+    }),
     loading: text,
     failed: text,
     needsScript: text,

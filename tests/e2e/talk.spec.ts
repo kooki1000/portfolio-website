@@ -1,0 +1,96 @@
+import { expect, test, type Page } from '@playwright/test';
+import town from '../../src/game/data/town.json' with { type: 'json' };
+import { arrive, hero, walkTo } from './visit.ts';
+
+const message = (page: Page) => page.locator('[data-message]');
+const said = (page: Page) => page.locator('[data-typed]');
+const prompt = (page: Page) => page.locator('[data-prompt]');
+const spot = (key: string) => town.spots.find((s) => s.key === key)!;
+
+test('welcomes a first visit, and remembers where the visitor was', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/game/');
+  await expect(said(page)).toContainText('You arrive in Lantern Town');
+  await page.keyboard.press('Enter');
+  await expect(said(page)).toContainText('stamp');
+  await page.keyboard.press('Space');
+  await expect(said(page)).toContainText('arrow keys');
+  await message(page).click();
+  await expect(message(page)).toBeHidden();
+  await expect(page.getByRole('img', { name: '0 of 4 stamps' })).toBeVisible();
+
+  await walkTo(page, spot('sign').x, spot('sign').y);
+  // The position is kept when the walk ends, which the next frame notices.
+  await expect(prompt(page)).toBeVisible();
+  const before = await hero(page);
+  await page.reload();
+  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
+  await expect(message(page)).toBeHidden();
+  const after = await hero(page);
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(2);
+});
+
+test('has something to say at every person and thing', async ({ page }) => {
+  await arrive(page);
+  for (const { key, x, y, verb } of town.spots) {
+    await page.keyboard.press('Escape');
+    await walkTo(page, x, y);
+    await expect(prompt(page), key).toHaveText(verb === 'Check' ? 'Check ⏎' : 'Talk ⏎');
+    await page.keyboard.press('Enter');
+    await expect(message(page), key).toBeVisible();
+    await expect(said(page), key).not.toBeEmpty();
+  }
+});
+
+test('walks up to a clicked person and talks', async ({ page }) => {
+  await arrive(page);
+  const [x, y, w, h] = spot('elder').hit;
+  const at = await page.evaluate(
+    ([px, py]) => window.lanternTown!.onScreen(px, py),
+    [x + w / 2, y + h / 2],
+  );
+  await page.mouse.click(at.x, at.y);
+  await expect(said(page)).toContainText('Elder:', { timeout: 10_000 });
+  // A click reads on while there is more.
+  await page.mouse.click(720, 300);
+  await expect(said(page)).toContainText('One rests low');
+});
+
+test('lets the visitor pick a side over dumplings', async ({ page }) => {
+  await arrive(page);
+  await walkTo(page, spot('steamed').x, spot('steamed').y);
+  await prompt(page).click();
+  const steamed = page.getByRole('button', { name: 'Steamed' });
+  const fried = page.getByRole('button', { name: 'Fried' });
+  await expect(steamed).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(fried).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(said(page)).toContainText('Uncle: “See?');
+  await expect(fried).toBeHidden();
+});
+
+test('ends a talk when the visitor walks off', async ({ page }) => {
+  await arrive(page);
+  await walkTo(page, spot('sign').x, spot('sign').y);
+  await page.keyboard.press('KeyE');
+  await expect(message(page)).toBeVisible();
+  const before = await hero(page);
+  await page.keyboard.down('ArrowDown');
+  await expect(message(page)).toBeHidden();
+  await expect.poll(async () => (await hero(page)).y).toBeGreaterThan(before.y + 5);
+  await page.keyboard.up('ArrowDown');
+});
+
+test('shows a card instead of the town on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/game/');
+  const card = page.getByRole('heading', { name: 'Lantern Town is made for a laptop.' });
+  await expect(card).toBeVisible();
+  await expect(page.locator('[data-canvas] canvas')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'About me' })).toBeVisible();
+  // The town starts once the window is wide enough.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
+  await expect(card).toBeHidden();
+});

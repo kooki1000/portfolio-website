@@ -1,12 +1,17 @@
 /* Starts the game on /game/ and /ja/game/. */
 import Phaser from 'phaser';
+import stampsUrl from '../assets/game/stamps.png?url';
 import { TOWN } from './data/town.ts';
-import { spotAt } from './logic/spots.ts';
+import { hits } from './logic/collision.ts';
+import { scriptFor, type Words } from './logic/script.ts';
+import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
 import { TownScene } from './scenes/town.ts';
+import { createDialogue } from './ui/dialogue.ts';
 import { createHud } from './ui/hud.ts';
-import { heldKeys } from './ui/keys.ts';
+import { directionOf, heldKeys } from './ui/keys.ts';
+import { keepVisit, loadVisit } from './ui/storage.ts';
 
 declare global {
   interface Window {
@@ -21,6 +26,11 @@ declare global {
     };
   }
 }
+
+type Spot = (typeof TOWN.spots)[number];
+
+/** Windows too small for the town. The same rule shows the card in GamePage.astro. */
+const NARROW = '(max-width: 699px), (max-height: 439px) and (pointer: coarse)';
 
 const root = document.querySelector<HTMLElement>('[data-game]')!;
 const loading = root.querySelector<HTMLElement>('[data-loading]')!;
@@ -48,21 +58,76 @@ function watchDensity(changed: () => void) {
 function start() {
   const view = () => viewFor(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
   const first = view();
+  const words = JSON.parse(root.querySelector('[data-words]')!.textContent!) as Words & {
+    arrival: string[];
+  };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia(NARROW);
   const walker = new Walker(TOWN, TOWN.start[0], TOWN.start[1], 1);
   const keys = heldKeys();
   let zoom = first.zoom;
   let scroll = { x: 0, y: 0 };
+  /** What the visitor is walking up to. */
+  let heading: Spot | null = null;
+
+  // A returning visitor carries on where they were.
+  const visit = loadVisit();
+  const stamps = new Set(visit?.stamps);
+  if (visit && !hits(TOWN, visit.x, visit.y)) walker.jump(visit.x, visit.y, 0);
+  const keep = () => keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps] });
+  addEventListener('pagehide', keep);
+
+  const dialogue = createDialogue(root, () => calm.matches);
+  const prompt = root.querySelector<HTMLButtonElement>('[data-prompt]')!;
+
+  const toScreen = (x: number, y: number) => ({
+    x: (x - scroll.x) * zoom,
+    y: (y - scroll.y) * zoom,
+  });
+  /** Whether something is in the way of walking and talking. */
+  const away = () => narrow.matches || !!document.querySelector('dialog[open]');
+  const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
+
+  function use(spot: Spot) {
+    heading = null;
+    const [x, y, w, h] = spot.hit;
+    walker.lookAt(x + w / 2, y + h / 2);
+    dialogue.say(scriptFor(spot.key, words));
+  }
+
+  /** Show "Talk" or "Check" over whatever is in reach. */
+  function showPrompt() {
+    const spot =
+      dialogue.open || walker.walking || away()
+        ? undefined
+        : nearest(TOWN.spots, walker.x, walker.y);
+    prompt.hidden = !spot;
+    if (!spot) return;
+    const [x, y, w] = spot.hit;
+    // Above the little lantern, where there is one.
+    const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
+    const verb = spot.verb === 'Check' ? prompt.dataset.check! : prompt.dataset.talk!;
+    if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
+    prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
+  }
 
   const hud = createHud(root, {
-    onOpen: () => keys.clear(),
+    onOpen() {
+      keys.clear();
+      heading = null;
+      dialogue.close();
+      prompt.hidden = true;
+    },
     onJump(game) {
       const [, , x, y] = TOWN.places.find(([key]) => key === game)!;
       // Turn to face whoever runs the game there.
       const [, folkX, folkY] = TOWN.folk.find((person) => person[4] === game)!;
       walker.jump(x, y, facingTowards(folkX - x, folkY - y));
+      keep();
     },
   });
 
+  let wasMoving = false;
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: stage,
@@ -75,22 +140,38 @@ function start() {
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
     scene: new TownScene(walker, {
-      // The town holds still while the map is open.
-      keys: () => (document.querySelector('dialog[open]') ? NO_KEYS : keys.current()),
+      // The town holds still while the map is open or something is being said.
+      keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
+      calm: () => calm.matches,
+      stamped: (key) => stamps.has(key),
       ready(picture) {
         loading.hidden = true;
+        root.style.setProperty('--stamps', `url("${stampsUrl}")`);
         hud.ready(picture);
+        hud.stamps(stamps);
+        if (!visit) dialogue.say({ lines: words.arrival });
+        keep();
         root.dataset.state = 'ready';
       },
       fail,
-      frame(x, y) {
+      frame(x, y, milliseconds) {
         scroll = { x, y };
+        if (heading && !walker.walking) {
+          if (inReach(heading)) use(heading);
+          else heading = null;
+        }
+        dialogue.update(milliseconds);
+        showPrompt();
         hud.update(zoom, x, y, walker);
+        if (wasMoving && !walker.moving) keep();
+        wasMoving = walker.moving;
       },
     }),
   });
 
   const resize = () => {
+    // A phone turned on its side and back passes through here too.
+    if (window.innerWidth === 0) return;
     const next = view();
     zoom = next.zoom;
     // Resize first. resize() leaves the canvas's CSS size alone at a zoom of 1; setZoom() writes it.
@@ -100,29 +181,88 @@ function start() {
   window.addEventListener('resize', resize);
   watchDensity(resize);
 
-  // Click to walk. Clicking a person or a thing walks up to it.
+  // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
     (document.activeElement as HTMLElement | null)?.blur();
+    // While there is more to read, a click reads on.
+    if (dialogue.unfinished) {
+      dialogue.advance();
+      return;
+    }
+    dialogue.close();
     const box = game.canvas.getBoundingClientRect();
     const x = (event.clientX - box.left) / zoom + scroll.x;
     const y = (event.clientY - box.top) / zoom + scroll.y;
-    const target = spotAt(TOWN.spots, x, y) ?? { x, y };
-    walker.walkTo(target.x, target.y);
+    const spot = spotAt(TOWN.spots, x, y);
+    if (spot && inReach(spot)) {
+      use(spot);
+      return;
+    }
+    heading = spot ?? null;
+    walker.walkTo(spot?.x ?? x, spot?.y ?? y);
+  });
+
+  prompt.addEventListener('click', () => {
+    const spot = nearest(TOWN.spots, walker.x, walker.y);
+    if (spot) use(spot);
+  });
+
+  addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || away()) return;
+    const direction = directionOf(event.code);
+    if (event.code === 'Escape') {
+      dialogue.close();
+    } else if (dialogue.choosing && (direction === 'up' || direction === 'down')) {
+      event.preventDefault();
+      dialogue.move(direction === 'up' ? -1 : 1);
+    } else if (direction && !event.repeat) {
+      // Walking off ends a talk.
+      heading = null;
+      dialogue.close();
+    } else if (['Enter', 'Space', 'KeyE'].includes(event.code)) {
+      const focused = document.activeElement;
+      const control = focused?.matches('a, button');
+      // A focused button or link answers Enter and Space by itself.
+      if (control && event.code !== 'KeyE') return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (dialogue.choosing) (focused as HTMLElement).click();
+      else if (dialogue.open) dialogue.advance();
+      else {
+        const spot = nearest(TOWN.spots, walker.x, walker.y);
+        if (spot) use(spot);
+      }
+    }
   });
 
   window.lanternTown = {
     hero: () => ({ x: walker.x, y: walker.y, walking: walker.walking }),
-    walkTo: (x, y) => walker.walkTo(x, y),
+    walkTo(x, y) {
+      dialogue.close();
+      walker.walkTo(x, y);
+    },
     advance(seconds) {
       for (let t = 0; t < seconds; t += 1 / 60) walker.update(1 / 60, NO_KEYS);
     },
-    onScreen: (x, y) => ({ x: (x - scroll.x) * zoom, y: (y - scroll.y) * zoom }),
+    onScreen: toScreen,
   };
 }
 
-try {
-  start();
-} catch (error) {
-  console.error(error);
-  fail();
+/** Start the town, or wait until the window is large enough for it. */
+function begin() {
+  const narrow = matchMedia(NARROW);
+  if (narrow.matches) {
+    root.dataset.state = 'waiting';
+    narrow.addEventListener('change', begin, { once: true });
+    return;
+  }
+  root.dataset.state = 'loading';
+  try {
+    start();
+  } catch (error) {
+    console.error(error);
+    fail();
+  }
 }
+
+begin();

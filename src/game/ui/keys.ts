@@ -13,6 +13,9 @@ const CODES: Record<string, keyof Keys> = {
   ShiftRight: 'run',
 };
 
+/** Which way a key points, if it is a walking key. */
+export const directionOf = (code: string) => (CODES[code] === 'run' ? undefined : CODES[code]);
+
 /** Follows which walking keys are held. Keys go by their place on the keyboard, so any layout works. */
 export function heldKeys() {
   const held = new Set<string>();

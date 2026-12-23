@@ -1,0 +1,95 @@
+/* The message box along the bottom, the choice above it and the "Talk" or "Check" prompt. */
+import type { Script } from '../logic/script.ts';
+import { Talk } from '../logic/talk.ts';
+
+export function createDialogue(root: HTMLElement, instant: () => boolean) {
+  const box = root.querySelector<HTMLButtonElement>('[data-message]')!;
+  const typed = box.querySelector<HTMLElement>('[data-typed]')!;
+  const more = box.querySelector<HTMLElement>('[data-more]')!;
+  const choice = root.querySelector<HTMLElement>('[data-choice]')!;
+  // Screen readers hear each line whole, not letter by letter.
+  const said = root.querySelector<HTMLElement>('[data-said]')!;
+  let talk: Talk | null = null;
+  let script: Script | null = null;
+
+  function show() {
+    if (!talk) return;
+    typed.textContent = talk.shown;
+    more.hidden = !talk.typed || talk.choosing;
+    if (talk.choosing && talk.typed && choice.hidden) offer();
+  }
+
+  function offer() {
+    choice.replaceChildren(
+      ...script!.choices!.map(({ label, lines }) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cmd';
+        button.textContent = label;
+        button.addEventListener('click', () => say({ lines }));
+        return button;
+      }),
+    );
+    choice.hidden = false;
+    (choice.firstElementChild as HTMLElement).focus({ preventScroll: true });
+  }
+
+  function close() {
+    talk = script = null;
+    box.hidden = choice.hidden = true;
+    choice.replaceChildren();
+    said.textContent = '';
+    delete root.dataset.talking;
+  }
+
+  function say(next: Script) {
+    close();
+    script = next;
+    talk = new Talk(next.lines, { asks: !!next.choices, instant: instant() });
+    box.hidden = false;
+    root.dataset.talking = 'true';
+    said.textContent = talk.line;
+    show();
+  }
+
+  function advance() {
+    if (!talk) return;
+    const line = talk.line;
+    if (!talk.advance()) {
+      close();
+      return;
+    }
+    if (talk.line !== line) said.textContent = talk.line;
+    show();
+  }
+
+  box.addEventListener('click', advance);
+
+  return {
+    say,
+    advance,
+    close,
+    get open() {
+      return talk !== null;
+    },
+    /** Whether a choice is on screen. */
+    get choosing() {
+      return !choice.hidden;
+    },
+    /** Whether a press would show more of what is being said. */
+    get unfinished() {
+      return talk !== null && (!talk.typed || talk.hasMore);
+    },
+    /** Move the cursor up or down the choices. */
+    move(by: number) {
+      const all = [...choice.children] as HTMLElement[];
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      all[(at + by + all.length) % all.length]?.focus({ preventScroll: true });
+    },
+    update(milliseconds: number) {
+      if (!talk || talk.typed) return;
+      talk.tick(milliseconds);
+      show();
+    },
+  };
+}

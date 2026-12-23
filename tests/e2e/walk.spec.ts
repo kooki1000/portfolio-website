@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
+import { arrive, hero, walkTo } from './visit.ts';
 
 const PLACES = ['Temple', 'Temple courtyard', 'Hilltop', 'Rooftops', 'Pond', 'Inn', 'Item shop'];
 const GAMES: Record<string, string> = {
@@ -8,13 +9,6 @@ const GAMES: Record<string, string> = {
   koi: 'Greedy Koi',
   wish: 'Wish Lanterns',
 };
-
-async function arrive(page: Page) {
-  await page.goto('/game/');
-  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
-}
-
-const hero = (page: Page) => page.evaluate(() => window.lanternTown!.hero());
 
 const distanceTo = async (page: Page, x: number, y: number) => {
   const at = await hero(page);
@@ -43,13 +37,7 @@ test('walks to a clicked point', async ({ page }) => {
 test('walks to every person and thing', async ({ page }) => {
   await arrive(page);
   for (const spot of town.spots) {
-    await page.evaluate(
-      ([x, y]) => {
-        window.lanternTown!.walkTo(x, y);
-        window.lanternTown!.advance(30);
-      },
-      [spot.x, spot.y],
-    );
+    await walkTo(page, spot.x, spot.y);
     expect(await distanceTo(page, spot.x, spot.y), spot.key).toBeLessThan(spot.r);
     // The view has followed.
     const seen = await page.evaluate(

@@ -25,13 +25,19 @@ const STANDING: [string, number, number, number][] = [
   ['boat', TOWN.boat[0], TOWN.boat[1], TOWN.boat[1] + 1],
 ];
 
+/** The mini-games, whose keepers stand under a little lantern. */
+const GAMES = TOWN.places.map(([game]) => game);
+
 export interface TownHooks {
   keys(): Keys;
+  /** Whether to hold things still that only move for show. */
+  calm(): boolean;
+  stamped(game: string): boolean;
   /** The town is drawn. `picture` is the whole of it, for the maps. */
   ready(picture: HTMLCanvasElement): void;
   fail(): void;
-  /** A frame has moved on. (x, y) is the top left of the view. */
-  frame(x: number, y: number): void;
+  /** A frame has moved on by this long. (x, y) is the top left of the view. */
+  frame(x: number, y: number, milliseconds: number): void;
 }
 
 /** A character, drawn over a small shadow. */
@@ -67,6 +73,7 @@ export class TownScene extends Phaser.Scene {
   private failed = false;
   private hero!: Person;
   private companions: [Person, number][] = [];
+  private markers: [string, number, Phaser.GameObjects.Graphics][] = [];
 
   constructor(
     private readonly walker: Walker,
@@ -96,22 +103,43 @@ export class TownScene extends Phaser.Scene {
         .setOrigin(0)
         .setDepth(depth);
     }
-    for (const [look, x, y, facing] of TOWN.folk) new Person(this, look).place(x, y, facing);
+    for (const [look, x, y, facing, key] of TOWN.folk) {
+      new Person(this, look).place(x, y, facing);
+      if (GAMES.includes(key)) this.markers.push([key, y - 37, this.marker(x)]);
+    }
     this.hero = new Person(this, 'hero');
     this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
-    this.draw();
+    this.draw(0, 0);
     this.hooks.ready(this.picture());
   }
 
-  update(_time: number, delta: number) {
+  update(time: number, delta: number) {
     if (this.failed) return;
     // A long gap, such as after switching tabs, must not carry the visitor through a wall.
-    this.walker.update(Math.min(delta / 1000, 0.05), this.hooks.keys());
-    this.draw();
+    const milliseconds = Math.min(delta, 50);
+    this.walker.update(milliseconds / 1000, this.hooks.keys());
+    this.draw(time, milliseconds);
+  }
+
+  /** A little lit lantern that bobs over a game keeper's head. */
+  private marker(x: number) {
+    return this.add
+      .graphics()
+      .fillStyle(0x2a1c30)
+      .fillRect(-4, -2, 9, 13)
+      .fillStyle(0xffd064)
+      .fillRect(-3, 0, 7, 9)
+      .fillStyle(0xfff4c0)
+      .fillRect(-1, 2, 3, 5)
+      .fillStyle(0xc84838)
+      .fillRect(-2, -1, 5, 1)
+      .fillRect(-2, 9, 5, 1)
+      .setX(x)
+      .setDepth(TOWN.h + 1);
   }
 
   /** Move the characters and the view to where the walker now is. */
-  private draw() {
+  private draw(time: number, milliseconds: number) {
     const { walker } = this;
     const step = walker.moving ? Math.floor(walker.distance / 9) % 2 : 0;
     // A shade in front of a companion standing on the same spot.
@@ -130,7 +158,11 @@ export class TownScene extends Phaser.Scene {
     const x = along(walker.x, width, TOWN.w);
     const y = along(walker.y - 14, height, TOWN.h);
     this.cameras.main.setScroll(x, y);
-    this.hooks.frame(x, y);
+    const bob = this.hooks.calm() ? 0 : Math.round(Math.sin(time / 260) * 1.5);
+    for (const [game, top, marker] of this.markers) {
+      marker.setY(top + bob).setVisible(!this.hooks.stamped(game));
+    }
+    this.hooks.frame(x, y, milliseconds);
   }
 
   /** The whole town, without its people, drawn once for the maps. */

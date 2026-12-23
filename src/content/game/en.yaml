@@ -7,6 +7,10 @@ menu: Menu
 about: About me
 language: Language
 view: Lantern Town seen from above. Walk with the arrow keys or WASD, or click where to go.
+loading: Loading the town…
+failed: The town could not load. Reload the page to try again.
+needsScript: Lantern Town needs JavaScript.
+
 map: Map
 mapTitle: Town map
 mapHint: Pick a place to go straight there.
@@ -26,6 +30,88 @@ games:
   spark: One-Spark Fireworks
   koi: Greedy Koi
   wish: Wish Lanterns
-loading: Loading the town…
-failed: The town could not load. Reload the page to try again.
-needsScript: Lantern Town needs JavaScript.
+
+# Shown instead of the town on a phone or a very narrow window.
+narrow:
+  title: Lantern Town is made for a laptop.
+  body: Open it on a wider screen to walk around. Everything about me is on the information page.
+
+talk: Talk
+check: Check
+next: Next
+choose: Choose an answer
+stamps: '{got} of 4 stamps'
+
+arrival:
+  - You arrive in Lantern Town on the afternoon of the lantern festival.
+  - The town is not ready yet. Win a stamp at each of the four games to help it along.
+  - Walk with the arrow keys or WASD, or click where to go. Press Enter to talk or check.
+
+# What each person and thing says. Use quotes and a name for speakers.
+lines:
+  temple:
+    - The temple doors stand open. Somewhere inside, a bell hums.
+  inn:
+    - 'A card on the inn door reads: “Full for the festival.”'
+  shop:
+    - The item shop sells paper lanterns, three for 10 G.
+  tea:
+    - The teahouse smells of roasted tea.
+  sign:
+    - 'North: the temple. North-west: the hill.'
+    - 'North-east: the rooftops. South-east: the pond.'
+  well:
+    - You drop a pebble. Far below, it says plop.
+  napcat:
+    - The cat opens one eye, then closes it.
+  cats:
+    - Four cats sit around a tiny table, thirteen cards each.
+    - 'White cat: “One no trump.”'
+    - 'Black cat: “Meow. Double.”'
+  lantern:
+    - An old paper lantern, tucked out of the way. It glows at your touch.
+  boat:
+    - A cormorant boat waits by the jetty. The birds are dozing.
+  star:
+    - A star shines in the water, though there is none in the sky.
+  chime0:
+    - 'The first chime rings: mā.'
+  chime1:
+    - 'The second chime rings: má.'
+  chime2:
+    - 'The third chime rings: mǎ.'
+  chime3:
+    - 'The fourth chime rings: mà.'
+  elder:
+    - 'Elder: “Two old lanterns went missing at last year’s festival.”'
+    - 'Elder: “One rests high. One rests low.”'
+  child:
+    - 'Child: “The chimes sing mā, má, mǎ, mà.”'
+    - 'Child: “Grandpa says one of them calls a horse!”'
+  guard:
+    - 'Guard: “The cats on the west bridge take their game very seriously.”'
+  scholar:
+    - 'Scholar: “Keep still by the pond and something big swims past.”'
+    - 'Scholar: “Some stars only show in the water.”'
+  merge:
+    - 'Monk: “The little lanterns like to join. Come back once the table is set.”'
+  spark:
+    - 'Firework maker: “One spark is all you will get. I am still packing the shells.”'
+  koi:
+    - 'Fisher: “The koi are biting. So is the turtle. Give me a moment.”'
+  wish:
+    - 'Girl: “You give your wish to the wind. Not yet, though. The wind is napping.”'
+
+# The two dumpling sellers ask the visitor to pick a side.
+dumplings:
+  ask: 'Auntie: “Steamed!” Uncle: “Fried, with a crisp bottom!” Both look at you.'
+  steamed: Steamed
+  fried: Fried
+  afterSteamed:
+    - 'Auntie: “See? A visitor with taste!”'
+    - 'Uncle: “Taste?! You have not even tried mine!”'
+    - They argue twice as hard. Both slip you a free dumpling.
+  afterFried:
+    - 'Uncle: “See? A visitor with taste!”'
+    - 'Auntie: “Taste?! You have not even tried mine!”'
+    - They argue twice as hard. Both slip you a free dumpling.
