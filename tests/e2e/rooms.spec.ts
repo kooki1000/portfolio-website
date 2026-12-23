@@ -95,6 +95,8 @@ test('takes a visitor who walks up into a door, and lets them walk down out of i
   await page.keyboard.down('ArrowUp');
   await expect.poll(() => inRoom(page)).toBe('inn');
   await page.keyboard.up('ArrowUp');
+  // What is said on coming in holds the keys, and comes with the room's picture.
+  await expect(message(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await page.keyboard.down('ArrowDown');
   await expect.poll(() => inRoom(page)).toBeNull();
@@ -130,6 +132,7 @@ test('goes in and out by clicking', async ({ page }) => {
   await redrawn(page);
   await clickOn(door.hit);
   await expect.poll(() => inRoom(page), { timeout: 10_000 }).toBe('shop');
+  await expect(message(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Go outside' }).click();
   expect(await inRoom(page)).toBeNull();
