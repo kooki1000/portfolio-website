@@ -49,6 +49,8 @@ export interface TownHooks {
   festival(): { show: number | null; on: boolean };
   /** Where the view is centred, given where the visitor is. */
   view(visitor: Point): Point;
+  /** A firework of the festival's show has gone off. */
+  bang(): void;
   /** Whether the town can be seen, with nothing opened over it. */
   seen(): boolean;
   /** The town is drawn. `map` draws the whole of it as it looks at a level of dark. */
@@ -165,7 +167,7 @@ export class TownScene extends Phaser.Scene {
       },
       flare: (on) => (this.light.flare = on),
     });
-    this.festivities = new Festivities(this);
+    this.festivities = new Festivities(this, () => this.hooks.bang());
     this.draw(0, 0);
     this.hooks.ready(this.maps());
   }
@@ -178,9 +180,9 @@ export class TownScene extends Phaser.Scene {
     this.draw(time, milliseconds);
   }
 
-  /** Show what a secret sets off. Only once the town is drawn. */
+  /** Show what a secret sets off, and say whether it began. Only once the town is drawn. */
   setOff(piece: SetPiece) {
-    this.pieces.start(piece);
+    return this.pieces.start(piece);
   }
 
   /** Take in the stamps won and the lanterns found so far. */

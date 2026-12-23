@@ -36,13 +36,15 @@ export class SetPieces {
     private readonly movers: Movers,
   ) {}
 
+  /** Set it going. False if it is a spectacle that is still running. */
   start(piece: SetPiece) {
     const key = piece.kind === 'swing' ? `swing${piece.chime}` : piece.kind;
     const now = this.running.get(key);
     // What moves a thing already there starts afresh. A spectacle runs to its end first.
-    if (now && !['twinkle', 'argue', 'swing'].includes(piece.kind)) return;
+    if (now && !['twinkle', 'argue', 'swing'].includes(piece.kind)) return false;
     now?.end();
     this.running.set(key, { ...this.make(piece), age: 0 });
+    return true;
   }
 
   update(seconds: number, calm: boolean) {

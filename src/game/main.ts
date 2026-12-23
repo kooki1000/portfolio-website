@@ -26,7 +26,8 @@ import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
 import { createSettings } from './ui/settings.ts';
-import { forgetVisit, keepVisit, loadVisit } from './ui/storage.ts';
+import { createSound } from './ui/sound.ts';
+import { forgetVisit, keepSound, keepVisit, loadSound, loadVisit } from './ui/storage.ts';
 
 declare global {
   interface Window {
@@ -54,6 +55,9 @@ declare global {
     };
   }
 }
+
+/** The chimes' sounds, in the order of their tones. */
+const CHIMES = ['chime0', 'chime1', 'chime2', 'chime3'] as const;
 
 /** Windows too small for the town. The same rule shows the card in GamePage.astro. */
 const NARROW = '(max-width: 699px), (max-height: 439px) and (pointer: coarse)';
@@ -154,8 +158,11 @@ function start() {
   };
   addEventListener('pagehide', keep);
 
+  const sound = createSound(loadSound());
+
   const dialogue = createDialogue(root, {
     instant: () => calm.matches,
+    spoke: () => sound.play('talk'),
     act(action) {
       if (action === 'argue') setOff(secrets.argue());
       else if (action === 'forget') {
@@ -184,6 +191,13 @@ function start() {
       prompt.hidden = true;
     },
     onTime: (mode) => changeTime(() => (day.mode = mode)),
+    sound: sound.on,
+    onSound(on) {
+      sound.set(on);
+      keepSound(on);
+      // So that switching it on is heard at once.
+      sound.play('talk');
+    },
     onStartOver() {
       dialogue.say({
         lines: [words.startAsk],
@@ -207,6 +221,7 @@ function start() {
     dark: () => day.dark,
     stamps: () => stamps,
     ring: () => changeTime(() => day.ring()),
+    sound: (name) => sound.play(name),
     keep,
     game: () => game,
   });
@@ -228,7 +243,9 @@ function start() {
     walker.lookAt(x + w / 2, y + h / 2);
     if (indoors.use(spot)) return;
     const script = scriptFor(spot.key, words, stamps, festival.seen);
+    const touched = secrets.lanterns.size;
     const pieces = secrets.use(spot.key);
+    if (secrets.lanterns.size > touched) sound.play('twinkle');
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
       kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [words.secrets[kind]] : [],
@@ -241,7 +258,10 @@ function start() {
   /** Show what has been set off, count it and keep it. */
   function setOff(pieces: SetPiece[]) {
     if (!pieces.length && secrets.found.size === counted) return;
-    for (const piece of pieces) town.setOff(piece);
+    for (const piece of pieces) {
+      if (town.setOff(piece)) sound.play(piece.kind === 'swing' ? CHIMES[piece.chime] : piece.kind);
+    }
+    if (secrets.found.size > counted) sound.play('secret');
     counted = secrets.found.size;
     hud.secrets(counted);
     keep();
@@ -306,6 +326,7 @@ function start() {
     hint.hide();
     // The festival is held at night, whatever the visitor had the clock at.
     festival.start(day.mode);
+    sound.play('bell');
     changeTime(() => {
       day.pass(DAY.end);
       day.mode = 'auto';
@@ -364,6 +385,7 @@ function start() {
     if (stamps.has(key)) return false;
     stamps.add(key);
     day.pass(DAY.stamp);
+    sound.play('stamp');
     hud.stamps(stamps);
     if (allWon()) festivalPanel.waiting();
     keep();
@@ -376,6 +398,7 @@ function start() {
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
     award,
+    sound: (name, pitch) => sound.play(name, pitch),
     score(key, score) {
       if (score > (best[key] ?? 0)) {
         best[key] = score;
@@ -443,6 +466,7 @@ function start() {
     level: () => day.level,
     festival: () => ({ show: festival.time, on: festival.on }),
     view: (visitor) => festival.view(visitor, calm.matches),
+    bang: () => sound.play('firework'),
     seen,
     ready(map) {
       loading.hidden = true;
@@ -508,7 +532,7 @@ function start() {
     backgroundColor: '#241a3c',
     pixelArt: true,
     banner: false,
-    // Sounds will be short tones made in code, so Phaser's sound system is not needed.
+    // Sounds are short tones made in code, in ui/sound.ts, so Phaser's sound system is not needed.
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
     scene: [town, room, ...Object.values(miniGames).map(({ scene }) => scene)],

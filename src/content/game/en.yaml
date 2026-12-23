@@ -61,6 +61,10 @@ time:
   auto: Auto
   day: Day
   night: Night
+sound:
+  label: Sound
+  on: 'On'
+  off: 'Off'
 news:
   evening: The sun is setting.
   night: Night falls. The town’s lamps come on.

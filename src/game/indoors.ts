@@ -37,6 +37,7 @@ export function createIndoors(options: {
   stamps(): ReadonlySet<string>;
   /** Ring the temple bell. */
   ring(): void;
+  sound(name: 'door' | 'bell'): void;
   /** Called on the way in and out, so that the visit is kept. */
   keep(): void;
   game(): Phaser.Game;
@@ -57,6 +58,7 @@ export function createIndoors(options: {
     const dark = options.dark();
     inside = { key, door, dark };
     dialogue.close();
+    options.sound('door');
     // No frame runs while the picture is fetched, so the prompt at the door is put away here.
     prompt.hidden = true;
     walker.walkOn(groundIn(room, dark));
@@ -79,6 +81,7 @@ export function createIndoors(options: {
     if (!inside || !door) return;
     inside = null;
     dialogue.close();
+    options.sound('door');
     const { x, y } = townSpot(door);
     walker.walkOn(TOWN);
     walker.jump(x, y, 0);
@@ -127,6 +130,7 @@ export function createIndoors(options: {
       else if (key === 'bell') {
         // Said first, as it is rung from the day or night that is ending.
         dialogue.say({ lines: words.bell[dark ? 'day' : 'night'] });
+        options.sound('bell');
         options.ring();
       } else {
         dialogue.say(

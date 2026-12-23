@@ -15,6 +15,7 @@ export function createMergeGame(windows: HTMLElement, host: GameHost): MiniGame 
   const scene = new MergeScene({
     away: () => host.away(),
     calm: () => host.calm(),
+    sound: (name, pitch) => host.sound(name, pitch),
     changed: (score, next) => panel.change(score, host.score('merge', score), next),
     flew() {
       if (host.award('merge')) panel.stamp();

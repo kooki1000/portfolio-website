@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import sheetUrl from '../../assets/game/koi.png?url';
 import art from '../data/koi-art.json';
 import { KOI } from '../data/koi.ts';
+import type { SoundName } from '../data/sound.ts';
 import { KoiRules } from '../logic/koi.ts';
 
 export interface KoiState {
@@ -24,6 +25,7 @@ export interface KoiHooks {
   away(): boolean;
   /** Whether to leave out what only moves for show. */
   calm(): boolean;
+  sound(name: SoundName): void;
   /** Koi have been banked, which counts toward the score and the stamp at once. */
   kept(banked: number): void;
   /** A cast or a bank is being shown, and the next one has to wait. */
@@ -155,6 +157,7 @@ export class KoiScene extends Phaser.Scene {
       Phaser.Math.Between(40, 68),
     );
     const from = calm ? spot : ROD_TIP;
+    this.hooks.sound('cast');
     this.run(
       calm ? STILL : THROW,
       (t) => {
@@ -163,6 +166,7 @@ export class KoiScene extends Phaser.Scene {
       },
       () => {
         this.float = spot;
+        this.hooks.sound('plop');
         if (catches.turtle) this.tip(spot, catches.lost);
         else this.land(spot);
       },
@@ -173,6 +177,7 @@ export class KoiScene extends Phaser.Scene {
     if (!this.ready) return;
     const count = this.rules.bank();
     if (!count) return;
+    this.hooks.sound('bank');
     this.hooks.kept(this.rules.banked);
     const news: KoiNews = { kind: 'kept', count };
     if (this.hooks.calm()) {
@@ -238,6 +243,7 @@ export class KoiScene extends Phaser.Scene {
   private land(spot: Point) {
     const count = this.rules.bucket;
     const news: KoiNews = { kind: 'caught', count };
+    this.hooks.sound('catch');
     if (this.hooks.calm()) {
       this.settle(news);
       return;
@@ -259,6 +265,7 @@ export class KoiScene extends Phaser.Scene {
   /** The turtle rushes in, over goes the bucket and the koi swim off. */
   private tip(spot: Point, lost: number) {
     const news: KoiNews = { kind: 'tipped', count: lost };
+    this.hooks.sound('tip');
     if (this.hooks.calm()) {
       this.run(STILL, undefined, () => this.settle(news));
       this.bucket.setFrame('bucket-tipped');
@@ -328,7 +335,10 @@ export class KoiScene extends Phaser.Scene {
     this.rushing = false;
     this.publish(news);
     this.hooks.busy(false);
-    if (this.rules.over) this.hooks.over(this.rules.banked);
+    if (this.rules.over) {
+      this.hooks.sound('done');
+      this.hooks.over(this.rules.banked);
+    }
   }
 
   private publish(news: KoiNews | null) {
