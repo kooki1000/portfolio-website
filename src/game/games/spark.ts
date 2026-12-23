@@ -1,0 +1,62 @@
+/* Connects One-Spark Fireworks to the town. */
+import { SPARK } from '../data/spark.ts';
+import { placeSky } from '../logic/spark.ts';
+import { SparkScene } from '../scenes/spark.ts';
+import { createSparkPanel } from '../ui/spark-panel.ts';
+import type { GameHost, MiniGame } from './types.ts';
+
+export interface SparkTests {
+  /** Begin the round of this seed. */
+  restart(seed: number): void;
+  /** Strike the spark at a place measured from the top left of the sky. */
+  strike(x: number, y: number): void;
+  advance(seconds: number): void;
+  state(): ReturnType<SparkScene['state']>;
+}
+
+export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame {
+  const panel = createSparkPanel(windows);
+  /** Where the sky was put, and the screen it was put on. */
+  let placed: { screen: string; at: { x: number; y: number } } | undefined;
+  const scene: SparkScene = new SparkScene({
+    away: () => host.away(),
+    calm: () => host.calm(),
+    place(width, height) {
+      const { zoom } = scene.scale;
+      const screen = `${width} ${height} ${zoom}`;
+      // The windows are only measured again when the screen changes, not at every frame.
+      if (placed?.screen !== screen) {
+        const { score, menu } = panel.windows(zoom);
+        placed = { screen, at: placeSky({ width, height }, SPARK.sky, score, menu) };
+      }
+      return placed.at;
+    },
+    changed: (lit) => panel.change(lit, host.score('spark', lit)),
+    reached() {
+      if (host.award('spark')) panel.stamp();
+    },
+    over: (lit) => panel.over(lit, host.stamped('spark')),
+  });
+  windows.querySelector('[data-spark-over] [data-again]')!.addEventListener('click', () => {
+    panel.again();
+    scene.reset();
+  });
+  const tests: SparkTests = {
+    restart: (seed) => scene.reset(seed),
+    strike: (x, y) => scene.strike(x, y),
+    advance: (seconds) => scene.advance(seconds),
+    state: () => scene.state(),
+  };
+
+  return {
+    scene,
+    open() {
+      placed = undefined;
+      panel.show(host.stamped('spark'));
+    },
+    close: () => panel.hide(),
+    move: (at) => scene.aim(at.x, at.y),
+    click: (at) => scene.press(at.x, at.y),
+    tests,
+  };
+}

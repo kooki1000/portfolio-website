@@ -1,0 +1,185 @@
+---
+/* Around One-Spark Fireworks: the count, the news of a stamp and the end of a round. */
+import type { CollectionEntry } from 'astro:content';
+import { SPARK } from '../../game/data/spark.ts';
+
+interface Props {
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { words } = Astro.props;
+const spark = words.spark;
+const fill = (text: string) =>
+  text.replace('{goal}', String(SPARK.goal)).replace('{total}', String(SPARK.shells));
+---
+
+<div
+  class="spark"
+  data-game-ui="spark"
+  data-earned-words={spark.earned}
+  data-result-words={spark.result}
+  data-short-words={spark.short}
+  hidden
+>
+  <section class="window score" data-spark-score aria-labelledby="spark-title">
+    <h2 id="spark-title">{words.games.spark}</h2>
+    <dl>
+      <dt>{spark.lit}</dt>
+      <dd data-spark-lit>0</dd>
+      <dt>{spark.goal}</dt>
+      <dd>{SPARK.goal}</dd>
+      <dt>{spark.best}</dt>
+      <dd data-spark-best>0</dd>
+    </dl>
+    <p class="how">{fill(spark.how)}</p>
+    <span class="seal" data-spark-seal></span>
+  </section>
+  <p class="window earned" data-spark-earned role="status" hidden></p>
+  <div class="window over" data-spark-over role="alertdialog" aria-labelledby="spark-result" hidden>
+    <p id="spark-result" data-spark-result></p>
+    <p class="short" data-spark-short></p>
+    <div>
+      <button class="cmd" type="button" data-again>
+        {spark.again}
+      </button>
+      <button class="cmd" type="button" data-leave>
+        {words.back}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Clicks go through to the sky, except on the windows. */
+  .spark {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .score,
+  .earned,
+  .over {
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  .score {
+    top: 24px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(230px, 50% - 190px);
+    min-width: 140px;
+    padding: 12px 16px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    color: var(--accent);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .how {
+    font-size: 17px;
+    color: var(--soft);
+  }
+
+  .seal {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 2px dashed var(--ring-light);
+    border-radius: 50%;
+  }
+
+  .seal.got {
+    background: var(--stamps) -32px 0 / 128px 32px;
+    border: 0;
+    image-rendering: pixelated;
+  }
+
+  .earned {
+    top: 24px;
+    left: 50%;
+    padding: 8px 24px;
+    font-size: 26px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .over {
+    top: 50%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(440px, 100% - 48px);
+    padding: 20px 28px;
+    font-size: 26px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .short {
+    font-size: 21px;
+    color: var(--soft);
+  }
+
+  .short:empty {
+    display: none;
+  }
+
+  .over div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+  }
+
+  .over .cmd {
+    padding: 0;
+    font: inherit;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .over .cmd:hover {
+    color: var(--accent);
+  }
+
+  /* A short window has no room for the how-to under the score. */
+  @media (max-height: 540px) {
+    .how {
+      display: none;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>
