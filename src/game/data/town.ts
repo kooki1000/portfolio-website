@@ -4,6 +4,8 @@ import json from './town.json';
 
 /** The town plan written by tools/art/build.py. Positions are in art pixels. */
 export interface Town extends Ground {
+  /** Where the forest round the town begins: [left, top, right, bottom]. */
+  edge: [number, number, number, number];
   /** Where the visitor arrives: [x, y] of the feet. */
   start: [number, number];
   boat: [number, number];

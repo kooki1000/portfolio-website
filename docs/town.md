@@ -4,7 +4,7 @@ Lantern Town is where the game page takes place: a small festival town that visi
 
 The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
 
-Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
+Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [leaving town](#leaving-town), [secrets](#secrets), [open questions](#still-open).
 
 ## The plan
 
@@ -210,6 +210,10 @@ Besides the four game hosts:
 | Auntie and Uncle | Dumpling stalls | Argue steamed against fried, and ask you to pick |
 
 The signpost, well and a napping cat also answer with a line. Who is indoors is in [interiors](interiors.md).
+
+## Leaving town
+
+The roads run out short of the forest. A visitor who walks on into it, or clicks past it, is told why they cannot leave: “You step forward, but your shadow stays put. It likes the lanterns here too much to leave.”
 
 ## Secrets
 

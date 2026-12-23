@@ -15,6 +15,9 @@ STREET = (316, 352)
 
 POND = (820, 630, 122, 58)  # centre x, centre y, half width, half height
 
+# Where the forest round the town begins: left, top, right, bottom
+EDGE = (20, 36, W - 20, H - 26)
+
 # Things the visitor cannot walk through: (x, y, width, height)
 blocked = []
 

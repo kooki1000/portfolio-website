@@ -110,6 +110,9 @@ arrival:
   - The town is not ready yet. Win a stamp at each of the four games to help it along.
   - Walk with the arrow keys or WASD, or click where to go. Press Enter to talk or check.
 
+# Said to a visitor who walks into the forest round the town.
+leaving: You step forward, but your shadow stays put. It likes the lanterns here too much to leave.
+
 # What each person and thing says. Use quotes and a name for speakers.
 merge:
   how: Click to drop a lantern. Two alike join into a bigger one. Grow one big enough to fly and you get a stamp.
