@@ -126,6 +126,8 @@ const GULP = 0.2;
 /** How long the guest waits before they droop again. */
 const PATIENCE = 1.3;
 const BETWEEN_LANTERNS = 0.3;
+/** How long the guide's practice run lasts. */
+const REHEARSAL = 6;
 
 export class StallScene extends Phaser.Scene {
   private rules!: StallRules;
@@ -254,9 +256,11 @@ export class StallScene extends Phaser.Scene {
     return true;
   }
 
-  /** Put away what a result showed, to try again or go on. */
-  settle() {
-    this.result = null;
+  /** A short run that costs no ring, for the guide to point at. */
+  rehearse() {
+    if (!this.rules.rehearse(REHEARSAL)) return;
+    this.clearAway();
+    this.hooks.sound('bell');
     this.changed();
   }
 
@@ -485,6 +489,8 @@ export class StallScene extends Phaser.Scene {
       this.tumble(event.before as 'steamer' | 'helper');
     } else if (event.kind === 'trouble') {
       this.hooks.sound('tip');
+    } else if (event.kind === 'shown') {
+      this.hooks.changed(this.state());
     } else {
       const filled = event.kind === 'filled';
       this.ending = {

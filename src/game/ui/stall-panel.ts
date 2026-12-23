@@ -24,6 +24,7 @@ interface Words {
   /** Has {n} for the lanterns earned. */
   filled: string;
   fed: string;
+  guide: Record<'line' | 'pile' | 'card' | 'spot' | 'bell', string>;
 }
 
 export interface StallActions {
@@ -33,11 +34,21 @@ export interface StallActions {
   point(card: CardKey | null, held: boolean): void;
   ring(): boolean;
   begin(course: number): void;
-  settle(): void;
+  /** Run the stall for a moment without using a ring. */
+  rehearse(): void;
+  /** Whether the first round's guide has been seen, and keep that it has. */
+  guided(): boolean;
+  guideDone(): void;
 }
 
 const isStep = (place: StallPlace): place is Step =>
   place === 'cook' || place === 'steamer' || place === 'helper';
+
+/** What the guide points at, in the picture's pixels: the line of work and the pile of dough. */
+const LINE = { x: 8, y: 66, w: 140, h: 50 };
+const PILE = { x: 38, y: 74, w: 30, h: 42 };
+/** The card that the guide teaches with. */
+const FIRST_CARD: CardKey = 'secondSteamer';
 
 /** `all` holds the stall's windows and nothing else. */
 export function createStallPanel(all: HTMLElement, actions: StallActions) {
@@ -52,6 +63,9 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
   const next = part<HTMLButtonElement>('next');
   const again = part<HTMLButtonElement>('again');
   const festival = part<HTMLButtonElement>('festival');
+  const guide = part('guide');
+  const mark = part('mark');
+  const onward = part<HTMLButtonElement>('onward');
 
   let state: StallState | null = null;
   let result: StallResult | null = null;
@@ -59,6 +73,11 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
   let chosen: CardKey | null = null;
   /** Whether the spare helper is picked up. */
   let held = false;
+  /**
+   * How far the first round's guide has got: showing the line, then the pile, then the change to
+   * make. 'off' once it is done, and for anyone who has seen it.
+   */
+  let lesson: 'off' | 'line' | 'pile' | 'change' = 'off';
   /** Where the picture was last laid. */
   let laid = { left: 0, top: 0, zoom: 1 };
 
@@ -88,6 +107,58 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     return course.picks === 1 ? words.pickOne : words.pickTwo;
   }
 
+  /** The one thing the guide is pointing at now. */
+  function step() {
+    if (lesson !== 'change') return lesson === 'off' ? null : lesson;
+    if (state!.placed.includes(FIRST_CARD)) return 'bell';
+    return chosen ? 'spot' : 'card';
+  }
+
+  function endLesson() {
+    if (lesson === 'off') return;
+    lesson = 'off';
+    actions.guideDone();
+  }
+
+  /** Where something of the picture is on the screen. */
+  const onScreen = (box: { x: number; y: number; w: number; h: number }) => ({
+    left: laid.left + box.x * laid.zoom,
+    top: laid.top + box.y * laid.zoom,
+    width: box.w * laid.zoom,
+    height: box.h * laid.zoom,
+  });
+
+  /** Put the guide's words over what they are about, with a mark round it. */
+  function point() {
+    const now = state && step();
+    guide.hidden = mark.hidden = !now;
+    if (!now) return;
+    const target =
+      now === 'card'
+        ? cards.find((card) => card.dataset.card === FIRST_CARD)!.getBoundingClientRect()
+        : now === 'bell'
+          ? ring.getBoundingClientRect()
+          : onScreen(
+              now === 'line' ? LINE : now === 'pile' ? PILE : placeBox(FIRST_CARD, state!.spare),
+            );
+    write('say', words.guide[now]);
+    show(onward, now === 'line' || now === 'pile');
+    // Not until the practice run is over, so that there is a pile to look at.
+    onward.setAttribute('aria-disabled', String(state!.phase !== 'choosing'));
+    Object.assign(mark.style, {
+      left: `${target.left - 6}px`,
+      top: `${target.top - 6}px`,
+      width: `${target.width + 12}px`,
+      height: `${target.height + 12}px`,
+    });
+    const middle = target.left + target.width / 2;
+    const half = guide.offsetWidth / 2;
+    const left = Math.min(window.innerWidth - half - 12, Math.max(half + 12, middle)) - half;
+    guide.style.left = `${left}px`;
+    guide.style.top = `${Math.max(8, target.top - guide.offsetHeight - 22)}px`;
+    guide.style.setProperty('--arrow', `${middle - left}px`);
+  }
+
   function show(button: HTMLElement, shown: boolean) {
     // Focus moves on rather than being lost with a button that goes.
     if (!shown && button === document.activeElement) button.blur();
@@ -99,6 +170,8 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     const course = STALL.courses[state.course];
     const choosing = state.phase === 'choosing';
     const over = result?.kind === 'filled' || result?.kind === 'yawn';
+    // While the guide is up, only what it points at can be used.
+    const taught = step();
     const fed = state.lanterns.every((n) => n > 0);
 
     write('course', fill(words.course, { n: state.course + 1, total: STALL.courses.length }));
@@ -110,6 +183,8 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     const earned = state.lanterns.reduce((sum, n) => sum + n, 0);
     write('lanterns', `${earned} / ${STALL.courses.length * STALL.rings}`);
     write('news', news());
+    // The guide is saying it, so the window does not say it too.
+    part('news').style.visibility = taught ? 'hidden' : '';
 
     for (const card of cards) {
       const key = card.dataset.card as CardKey;
@@ -117,11 +192,14 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       show(card, course.cards.includes(key) && !over);
       card.setAttribute('aria-pressed', String(placed || chosen === key));
       card.classList.toggle('placed', placed);
-      card.setAttribute('aria-disabled', String(!choosing));
+      card.setAttribute(
+        'aria-disabled',
+        String(!choosing || taught === 'line' || taught === 'pile'),
+      );
     }
 
     show(ring, !over);
-    ring.setAttribute('aria-disabled', String(!choosing));
+    ring.setAttribute('aria-disabled', String(!choosing || (!!taught && taught !== 'bell')));
     show(next, result?.kind === 'filled' && !fed);
     show(again, result?.kind === 'yawn' || (result?.kind === 'filled' && fed));
     show(festival, result?.kind === 'filled' && fed);
@@ -150,6 +228,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     }
     const spare = places.find((button) => button.dataset.place === 'spare')!;
     spare.setAttribute('aria-pressed', String(held));
+    point();
   }
 
   function choose(card: CardKey | null, holding = false) {
@@ -165,7 +244,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
 
   for (const card of cards) {
     card.addEventListener('click', () => {
-      if (!state || state.phase !== 'choosing') return;
+      if (!state || card.getAttribute('aria-disabled') === 'true') return;
       const key = card.dataset.card as CardKey;
       const course = STALL.courses[state.course];
       if (state.placed.includes(key)) {
@@ -197,11 +276,17 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       } else if (chosen === place) {
         chosen = null;
         actions.place(place);
+        // On to what comes next: another card while one may be picked, and the bell after that.
+        const another =
+          state.placed.length < STALL.courses[state.course].picks &&
+          cards.find((card) => !card.hidden && card.getAttribute('aria-pressed') === 'false');
+        (another || ring).focus({ preventScroll: true });
       }
     });
   }
   ring.addEventListener('click', () => {
     if (ring.getAttribute('aria-disabled') === 'true') return;
+    endLesson();
     result = null;
     chosen = null;
     held = false;
@@ -232,6 +317,23 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       );
   });
 
+  onward.addEventListener('click', () => {
+    if (onward.getAttribute('aria-disabled') === 'true') return;
+    if (lesson === 'line') {
+      lesson = 'pile';
+      actions.rehearse();
+    } else if (lesson === 'pile') {
+      lesson = 'change';
+      refresh();
+      cards.find((card) => card.dataset.card === FIRST_CARD)!.focus({ preventScroll: true });
+    }
+  });
+  part('skip').addEventListener('click', () => {
+    endLesson();
+    refresh();
+    ring.focus({ preventScroll: true });
+  });
+
   return {
     /** How much of the foot of the screen the bottom window covers, in CSS pixels. */
     covered: () => (all.hidden ? 0 : window.innerHeight - line.getBoundingClientRect().top + 10),
@@ -243,9 +345,13 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       lay();
     },
     change(now: StallState) {
+      const first = !state;
       state = now;
+      // Only before the first course has ever been filled.
+      if (first && now.course === 0 && now.lanterns[0] === 0 && !actions.guided()) lesson = 'line';
       if (now.phase === 'running' && result?.kind === 'missed') result = null;
       refresh();
+      if (first && lesson === 'line') onward.focus({ preventScroll: true });
     },
     end(what: StallResult) {
       result = what;
@@ -265,6 +371,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       state = result = null;
       chosen = null;
       held = false;
+      lesson = 'off';
       all.hidden = false;
     },
     hide() {

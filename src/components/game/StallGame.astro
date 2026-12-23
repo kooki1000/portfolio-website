@@ -20,6 +20,7 @@ const lines = JSON.stringify({
   rings: stall.rings,
   tummy: stall.tummy,
   ...stall.news,
+  guide: stall.guide,
 }).replaceAll('<', '\\u003c');
 ---
 
@@ -81,6 +82,19 @@ const lines = JSON.stringify({
       </button>
       <button class="cmd" type="button" data-stall-again hidden>
         {stall.again}
+      </button>
+    </div>
+  </div>
+  {/* The first round's guide: a mark round one thing at a time, and a few words over it. */}
+  <div class="mark" data-stall-mark aria-hidden="true" hidden></div>
+  <div class="window guide" data-stall-guide hidden>
+    <p data-stall-say role="status"></p>
+    <div class="row">
+      <button class="cmd" type="button" data-stall-onward>
+        {words.next}
+      </button>
+      <button class="cmd quiet" type="button" data-stall-skip>
+        {stall.skip}
       </button>
     </div>
   </div>
@@ -322,6 +336,64 @@ const lines = JSON.stringify({
     .cmd {
       min-height: 44px;
     }
+  }
+
+  .mark,
+  .guide {
+    position: absolute;
+    z-index: 2;
+  }
+
+  .mark {
+    border: 3px dashed var(--accent);
+    border-radius: 10px;
+    pointer-events: none;
+    animation: mark 0.9s steps(2, jump-none) infinite;
+  }
+
+  @keyframes mark {
+    to {
+      border-color: var(--cream);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark {
+      animation: none;
+    }
+  }
+
+  .guide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: min(340px, 100% - 24px);
+    padding: 10px 16px 6px;
+    font-size: 20px;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  /* A point at whatever the words are about. */
+  .guide::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 6px);
+    left: var(--arrow, 50%);
+    border: 11px solid transparent;
+    border-top-color: var(--cream);
+    transform: translateX(-50%);
+  }
+
+  .guide .cmd {
+    min-height: 40px;
+    font-size: 22px;
+  }
+
+  .guide .quiet {
+    font-size: 17px;
+    color: var(--soft);
   }
 
   [hidden] {

@@ -216,3 +216,19 @@ test('plays the same however the frames fall', () => {
   assert.equal(uneven.time, even.time);
   assert.deepEqual(uneven.waiting, even.waiting);
 });
+
+test('shows the pile in a practice run that costs no ring', () => {
+  const stall = new StallRules(STALL, 1);
+  assert.ok(stall.rehearse(6));
+  const events = stall.step(10);
+  assert.equal(events.at(-1)?.kind, 'shown');
+  assert.equal(stall.phase, 'choosing');
+  assert.equal(stall.rung, 0);
+  assert.ok(stall.waiting.steamer >= 5, 'dough should be waiting for the steamer');
+  assert.deepEqual(stall.lanterns, [0, 0, 0]);
+  // The ring that follows starts afresh and counts.
+  assert.ok(stall.ring());
+  // Just the one that always waits there at the bell.
+  assert.equal(stall.waiting.steamer, 1);
+  assert.equal(stall.rung, 1);
+});

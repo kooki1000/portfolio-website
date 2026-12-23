@@ -192,6 +192,9 @@ const game = defineCollection({
       next: text,
       again: text,
       festival: text,
+      /** The first round's guide, one thing at a time, and the way out of it. */
+      guide: z.strictObject({ line: text, pile: text, card: text, spot: text, bell: text }),
+      skip: text,
     }),
     merge: z.strictObject({
       how: text,

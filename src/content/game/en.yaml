@@ -172,6 +172,13 @@ stall:
   next: Next course
   again: Play again
   festival: Start the festival
+  guide:
+    line: Dumplings go from the cook to the steamer to the helper, who throws them to your guest.
+    pile: See them pile up? That is just before the slow step. Here it is the steamer.
+    card: Give the steamer some help. Click this card.
+    spot: Now click the glowing spot.
+    bell: Ring the bell, and watch the tummy bar fill.
+  skip: Skip the guide
 merge:
   how: Click to drop a lantern. Two alike join into a bigger one. Grow one big enough to fly and you get a stamp.
   score: Score
