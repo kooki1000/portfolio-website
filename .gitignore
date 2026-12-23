@@ -12,6 +12,7 @@ node_modules/
 
 # Build output and caches
 dist/
+test-results/
 .astro/
 .wrangler/
 
