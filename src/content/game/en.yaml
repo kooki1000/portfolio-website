@@ -82,6 +82,13 @@ merge:
   again: Play again
   over: The lanterns spilled over.
   earned: Stamp earned!
+wish:
+  how: Drag back and let go to float a lantern on the wind. Catch {goal} wish tags with your {lanterns} lanterns to win a stamp.
+  tags: Tags
+  lanterns: Lanterns
+  over: All your lanterns are away.
+  all: You caught every wish tag!
+  goal: Catch {goal} tags in one round for the stamp.
 
 lines:
   temple:
@@ -137,7 +144,9 @@ lines:
   koi:
     - 'Fisher: “The koi are biting. So is the turtle. Give me a moment.”'
   wish:
-    - 'Girl: “You give your wish to the wind. Not yet, though. The wind is napping.”'
+    - 'Girl: “You give your wish to the wind. The wind is just right. Want to try?”'
+  wishWon:
+    - 'Girl: “I saw your wishes go up! Want to send another lantern?”'
 
 # The two dumpling sellers ask the visitor to pick a side.
 dumplings:

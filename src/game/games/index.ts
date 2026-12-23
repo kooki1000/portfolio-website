@@ -4,14 +4,19 @@
 import type { GameKey } from '../logic/script.ts';
 import { createMergeGame, type MergeTests } from './merge.ts';
 import type { GameHost, MiniGame } from './types.ts';
+import { createWishGame, type WishTests } from './wish.ts';
 
 /** What each game offers the browser tests. */
 export interface GameTests {
   merge: MergeTests;
+  wish: WishTests;
 }
 
 export function createGames(root: HTMLElement, host: GameHost): Record<GameKey, MiniGame> {
   /** Each game is given its own windows, so that none can pick up another's. */
   const windows = (key: GameKey) => root.querySelector<HTMLElement>(`[data-game-ui="${key}"]`)!;
-  return { merge: createMergeGame(windows('merge'), host) };
+  return {
+    merge: createMergeGame(windows('merge'), host),
+    wish: createWishGame(windows('wish'), host),
+  };
 }
