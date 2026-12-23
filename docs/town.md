@@ -4,13 +4,13 @@ Lantern Town is where the game page takes place: a small festival town that visi
 
 The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
 
-Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
+Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#the-big-guest), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
 
 ## The plan
 
 - **Easy to grasp, playable for a while.** It is not an action game and needs no special controls. It is made for a laptop; the information page covers phones.
 - **One town, no mode menu.** Visitors walk wherever they like from the start.
-- **A light story.** You arrive on the afternoon of the lantern festival, and the goal is to get the town ready.
+- **A light story.** The town is getting ready for the Lantern Festival when a very big, very hungry guest arrives. A short [opening](#the-opening) tells this.
 - **Stamps.** Each finished game gives one, lights part of the town and brings evening closer. A small hint points to the next stop, and nothing is locked.
 - **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The [full festival](#the-lantern-festival) only happens once the stamps are collected, and the town stays open afterwards.
 - **Day or night.** The visitor can switch between them.
@@ -18,6 +18,36 @@ Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-nig
 - **In Japanese.** The town is 「提灯のまち」, written with those brackets, and a lantern is always 提灯, never ランタン.
 
 Not in the mock-up: the goal being stated, parts of town lighting up for each stamp, the next-stop hint and the full festival. All are in the game.
+
+## The opening
+
+A first visit begins with five short scenes, about half a minute in all. They play in the town itself, between a bar at the top and a caption bar at the bottom.
+
+| Scene | What is seen | Caption |
+| --- | --- | --- |
+| 1 | The town in the afternoon, people hanging lanterns | The town is getting ready for the Lantern Festival. |
+| 2 | The view shakes, lanterns swing and a shadow grows | Then the ground begins to shake. |
+| 3 | The Big Guest drops down by the market stalls, stomach growling | A very big guest has arrived. They’re hungry. |
+| 4 | Dumplings pile up at the stalls | The dumpling stall can’t keep up. Find what’s slow and fix it. |
+| 5 | A glimpse of the festival at night | Feed them, and let the festival begin. |
+
+Each scene moves on by itself, or at once with a click, Enter, Space or the right arrow. **Skip** or Escape ends the opening. The language can be changed and **About me** reached throughout. It ends with the welcome lines, which say where to go.
+
+A returning visitor does not see it again, though **Start over** brings it back. The day's clock starts when it ends. With motion reduced, each scene is a still picture, with no shake, pan, fall or fade.
+
+The scenes' timings and views are in `src/game/data/opening.ts`, and the captions are with the other wording in `src/content/game/`.
+
+## The Big Guest
+
+![The six faces of the Big Guest](images/town/big-guest.png)
+
+The Big Guest is round and teal, wears a red festival headband and has a small glowing bud on top. They are friendly and always hungry. They sit on the grass just east of the dumpling stalls, large enough to spot from far away and on the map, with a thought of a dumpling over their head.
+
+Walking up to them is the way into the dumpling stall game, which is not built yet: for now they only talk. Their face shows how they are doing: droopy with a sigh now and then while hungry, brighter after each course, then full and happy once the festival has come.
+
+While they are hungry, the elder, child, guard, scholar and Uncle speak of them before what they always say.
+
+`tools/art/guest.py` draws them, at any size.
 
 ## Layout
 
@@ -31,7 +61,7 @@ Not in the mock-up: the goal being stated, parts of town lighting up for each st
 | 4 | Pond | Koi, reeds and a fisher on the bank. **Greedy Koi** |
 | 5 | Inn | Full for the festival |
 | 6 | Item shop | Sells paper lanterns |
-| 7 | Dumpling stalls | Two shopkeepers who never agree |
+| 7 | Dumpling stalls | Two shopkeepers who never agree, and [the Big Guest](#the-big-guest) beside them |
 | 8 | Teahouse | Smells of roasted tea |
 | 9 | Wind chimes | Four chimes, one for each Mandarin tone |
 | 10 | Cat bridge | A plain wooden bridge with four cats on it |
@@ -144,12 +174,13 @@ The town has short sounds and no music. Each one answers something the visitor d
 | Where | What is heard |
 | --- | --- |
 | Town and rooms | A blip for each new line, a door on the way in and out, the temple bell |
+| Opening | A rumble, the thud of a landing, a growl and a pop |
 | Stamps | A thump and two notes |
 | Secrets | A sound for what each sets off, then a short run of notes when a secret is new. The four chimes ring the four Mandarin tones. |
 | Mini-games | Lanterns dropping and joining, bursts in the sky, casts, catches and the turtle, launches and wish tags, and two notes when a round ends |
 | Festival | The bell as it begins, and each firework of the show |
 
-Sound is on until the visitor switches it off in **Settings**. The choice is kept on their device and outlasts **Start over**. A browser lets a page make a sound only after a click or a key press, so the welcome is silent. The sounds are listed in `src/game/data/sound.ts`.
+Sound is on until the visitor switches it off in **Settings**. The choice is kept on their device and outlasts **Start over**. A browser lets a page make a sound only after a click or a key press, so the opening is silent until the visitor has done one of those. The sounds are listed in `src/game/data/sound.ts`.
 
 ## Mini-games
 
@@ -191,7 +222,7 @@ A show of about twenty seconds goes round the town, with one line for each stop,
 
 While it runs the town holds still, and the toolbar is put away except for **About me**. **Skip** or Escape ends it. It closes with a card that shows the four stamps and the secrets found, and offers **Stay for the festival** or **About me**.
 
-Afterwards the town stays dressed: the garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again, from out of doors. **Start over** clears it all.
+Garlands hang along the main street from the start, as paper lanterns that are not yet lit. Afterwards the town stays dressed: the lit garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again, from out of doors. **Start over** clears it all.
 
 With motion reduced, the view cuts from stop to stop and shows still pictures, with no flash.
 

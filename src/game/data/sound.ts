@@ -123,6 +123,26 @@ export const SOUNDS = {
   // A round of any game has ended.
   done: [note(523, 0.2, 0.12, 0.3), note(392, 0.4, 0.12, 0.46)],
 
+  /* The opening. */
+  rumble: [slide('noise', [130, 60], 1.6, 0.5), slide('sine', [62, 40], 1.6, 0.4)],
+  thud: [slide('sine', [95, 40], 0.5, 0.5), slide('noise', [420, 90], 0.4, 0.5)],
+  // A very hungry stomach.
+  growl: [
+    {
+      wave: 'sawtooth',
+      pitch: [
+        [0, 82],
+        [0.22, 128],
+        [0.4, 74],
+        [0.62, 112],
+        [0.95, 58],
+      ],
+      length: 1,
+      volume: 0.12,
+    } as Voice,
+  ],
+  pop: [slide('sine', [420, 760], 0.07, 0.14)],
+
   /* The festival. */
   firework: [slide('noise', [1900, 220], 0.6, 0.3), slide('sine', [110, 55], 0.3, 0.2)],
 } as const satisfies Record<string, readonly Voice[]>;

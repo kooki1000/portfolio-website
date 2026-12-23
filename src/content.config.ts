@@ -130,6 +130,18 @@ const game = defineCollection({
       shop: text,
     }),
     games: z.strictObject({ merge: text, spark: text, koi: text, wish: text }),
+    /* The captions of the opening's five scenes. */
+    opening: z.strictObject({ ready: text, shake: text, arrive: text, stall: text, feed: text }),
+    /* What the Big Guest says, by how full they are. */
+    guest: z.strictObject({ hungry: lines, better: lines, happy: lines, full: lines }),
+    /* What some townsfolk say first while the Big Guest is hungry. */
+    about_guest: z.strictObject({
+      elder: text,
+      child: text,
+      guard: text,
+      scholar: text,
+      sellers: text,
+    }),
     narrow: z.strictObject({ title: text, body: text }),
     talk: text,
     check: text,

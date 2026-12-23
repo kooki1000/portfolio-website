@@ -31,6 +31,32 @@ games:
   koi: Greedy Koi
   wish: Wish Lanterns
 
+# The five scenes shown before a first visit, one caption each.
+opening:
+  ready: The town is getting ready for the Lantern Festival.
+  shake: Then the ground begins to shake.
+  arrive: A very big guest has arrived. They’re hungry.
+  stall: The dumpling stall can’t keep up. Find what’s slow and fix it.
+  feed: Feed them, and let the festival begin.
+
+# The Big Guest, by how full they are, and what townsfolk say of them while they are hungry.
+guest:
+  hungry:
+    - The Big Guest’s stomach growls. Grrrrr.
+    - 'Big Guest: “So… hungry…”'
+  better:
+    - 'Big Guest: “Mmm! That was good. Is there more?”'
+  happy:
+    - 'Big Guest: “Just a little more, and I’ll be ready for the festival.”'
+  full:
+    - 'Big Guest: “I’m so full. This is the best festival ever.”'
+about_guest:
+  elder: 'Elder: “A guest that size brings luck. An unfed one brings noise.”'
+  child: 'Child: “Did you see them? They’re bigger than the stalls!”'
+  guard: 'Guard: “I asked our big visitor to move along. They asked me for dumplings.”'
+  scholar: 'Scholar: “The old books say no festival begins while a guest is hungry.”'
+  sellers: 'Uncle: “That one ate every dumpling I had, and is still looking at me.”'
+
 # Shown instead of the town on a phone or a very narrow window.
 narrow:
   title: Lantern Town is made for a laptop.
@@ -93,7 +119,7 @@ festival:
   again: Watch the festival
   afterwards:
     elder: 'Elder: “I have seen many festivals, but few as bright as this one.”'
-    child: 'Child: “Did you see? The sky was full of lanterns!”'
+    child: 'Child: “Did you see? The Big Guest clapped for the fireworks!”'
     guard: 'Guard: “Even the cats looked up from their cards.”'
     scholar: 'Scholar: “Tonight there are more lights in the pond than stars.”'
 
@@ -106,8 +132,8 @@ secrets:
   rocket: A tiny rocket zips out across the water!
 
 arrival:
-  - You arrive in Lantern Town on the afternoon of the lantern festival.
-  - The town is not ready yet. Win a stamp at each of the four games to help it along.
+  - The Big Guest is waiting beside the dumpling stalls. Walk up to them to help.
+  - The four games around town give stamps, and each adds something to the festival.
   - Walk with the arrow keys or WASD, or click where to go. Press Enter to talk or check.
 
 # What each person and thing says. Use quotes and a name for speakers.

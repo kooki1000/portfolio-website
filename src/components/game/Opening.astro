@@ -1,0 +1,157 @@
+---
+/* The opening: a bar above and below the town while five short scenes say what the game is about. */
+import type { CollectionEntry } from 'astro:content';
+import { GAME_PATHS, LANG_PATHS, type Lang } from '../../lib/sections';
+import LanguageToggle from '../LanguageToggle.astro';
+
+interface Props {
+  lang: Lang;
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { lang, words } = Astro.props;
+---
+
+<div class="opening" data-opening hidden>
+  <div class="band head">
+    <p>
+      {words.place} <span class="count" data-scene-count></span>
+    </p>
+    <div class="ways">
+      <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
+      <a class="cmd" href={LANG_PATHS[lang]}>
+        {words.about}
+      </a>
+      <button class="skip" type="button" data-scene-skip>
+        {words.festival.skip}
+      </button>
+    </div>
+  </div>
+  <div class="band foot" data-scene-foot>
+    <p data-scene-caption role="status"></p>
+    <button class="more" type="button" aria-label={words.next}>
+      ▼
+    </button>
+  </div>
+</div>
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+
+  /* The bars are of one height, so that what the view is centred on stays in the middle. */
+  .opening {
+    --band: clamp(68px, 14vh, 128px);
+  }
+
+  .band {
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    height: var(--band);
+    background: linear-gradient(180deg, #232a6e 0%, var(--window-bottom) 100%);
+    text-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .head {
+    top: 0;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 28px;
+    font-size: 24px;
+    border-bottom: 4px solid var(--cream);
+    box-shadow: 0 4px 0 var(--ring-dark);
+  }
+
+  .foot {
+    bottom: 0;
+    justify-content: center;
+    padding: 0 64px;
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.4;
+    color: var(--accent);
+    text-align: center;
+    border-top: 4px solid var(--cream);
+    box-shadow: 0 -4px 0 var(--ring-dark);
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .count {
+    margin-left: 12px;
+    color: var(--soft);
+  }
+
+  .ways {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .skip {
+    min-width: 96px;
+    min-height: 44px;
+    padding: 2px 20px;
+    font: inherit;
+    color: var(--ink);
+    text-shadow: none;
+    background: var(--cream);
+    border: 3px solid var(--ring-light);
+    border-radius: 999px;
+    box-shadow: 0 0 0 3px var(--ring-dark);
+    cursor: pointer;
+  }
+
+  .skip:hover {
+    background: var(--accent);
+  }
+
+  .more {
+    position: absolute;
+    right: 20px;
+    bottom: 8px;
+    min-width: 44px;
+    min-height: 36px;
+    padding: 0;
+    font: inherit;
+    font-size: 20px;
+    color: #fff;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    animation: blink 0.9s steps(2, start) infinite;
+  }
+
+  .more:focus-visible {
+    animation: none;
+  }
+
+  @keyframes blink {
+    to {
+      color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .more {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .head {
+      padding: 0 16px;
+      font-size: 19px;
+    }
+
+    .ways {
+      gap: 14px;
+    }
+  }
+</style>

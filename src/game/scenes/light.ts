@@ -136,6 +136,12 @@ export class Light {
       this.since.set(game, this.started ? seconds : -KINDLE);
       changed = true;
     }
+    // The opening's glimpse of the festival lights lanterns that then go dark again.
+    for (const game of this.since.keys()) {
+      if (lit.has(game)) continue;
+      this.since.delete(game);
+      changed = true;
+    }
     this.started = true;
     if (!changed) return;
     this.air.light(lit);

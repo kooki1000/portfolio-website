@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
 import { isBuilt } from '../../src/game/logic/script.ts';
-import { arrive, hero, openSettings, walkTo } from './visit.ts';
+import { arrive, hero, openSettings, skipOpening, walkTo } from './visit.ts';
 
 const message = (page: Page) => page.locator('[data-message]');
 const said = (page: Page) => page.locator('[data-typed]');
@@ -11,7 +11,8 @@ const spot = (key: string) => town.spots.find((s) => s.key === key)!;
 test('welcomes a first visit, and remembers where the visitor was', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/game/');
-  await expect(said(page)).toContainText('You arrive in Lantern Town');
+  await skipOpening(page);
+  await expect(said(page)).toContainText('The Big Guest is waiting');
   await page.keyboard.press('Enter');
   await expect(said(page)).toContainText('stamp');
   await page.keyboard.press('Space');
@@ -34,10 +35,12 @@ test('welcomes a first visit, and remembers where the visitor was', async ({ pag
 test('welcomes a visitor again who left during the welcome', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/game/');
-  await expect(said(page)).toContainText('You arrive in Lantern Town');
+  await skipOpening(page);
+  await expect(said(page)).toContainText('The Big Guest is waiting');
   await openSettings(page);
   await page.getByRole('link', { name: '日本語' }).click();
-  await expect(said(page)).toContainText('やってきました');
+  await skipOpening(page);
+  await expect(said(page)).toContainText('待っています');
 });
 
 test('has something to say at every person and thing', async ({ page }) => {
@@ -67,8 +70,11 @@ test('walks up to a clicked person and talks', async ({ page }) => {
     [x + w / 2, y + h / 2],
   );
   await page.mouse.click(at.x, at.y);
-  await expect(said(page)).toContainText('Elder:', { timeout: 10_000 });
+  // While the Big Guest is hungry, that is what the elder speaks of first.
+  await expect(said(page)).toContainText('brings luck', { timeout: 10_000 });
   // A click reads on while there is more.
+  await page.mouse.click(720, 300);
+  await expect(said(page)).toContainText('Two old lanterns');
   await page.mouse.click(720, 300);
   await expect(said(page)).toContainText('One rests low');
 });
@@ -77,6 +83,8 @@ test('lets the visitor pick a side over dumplings', async ({ page }) => {
   await arrive(page);
   await walkTo(page, spot('steamed').x, spot('steamed').y);
   await prompt(page).click();
+  // Uncle speaks of the Big Guest first.
+  await page.keyboard.press('Enter');
   const steamed = page.getByRole('button', { name: 'Steamed' });
   const fried = page.getByRole('button', { name: 'Fried' });
   await expect(steamed).toBeFocused();
@@ -127,6 +135,7 @@ test('keeps the answers clear of the menu in a short window', async ({ page }) =
   await arrive(page);
   await walkTo(page, spot('steamed').x, spot('steamed').y);
   await prompt(page).click();
+  await page.keyboard.press('Enter');
   const choice = (await page.locator('[data-choice]').boundingBox())!;
   const menu = (await page.getByRole('navigation').boundingBox())!;
   expect(choice.y).toBeGreaterThanOrEqual(menu.y + menu.height);
@@ -138,8 +147,10 @@ test('keeps the Japanese name of the town on one line', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 700 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/ja/game/');
-  await expect(said(page)).toContainText('やってきました');
-  const lines = await said(page).evaluate((element) => {
+  // The opening's first caption names the town.
+  const caption = page.locator('[data-scene-caption]');
+  await expect(caption).toContainText('支度');
+  const lines = await caption.evaluate((element) => {
     const node = element.firstChild!;
     const text = node.textContent!;
     const range = document.createRange();
@@ -169,5 +180,7 @@ test('starts over only when asked twice', async ({ page }) => {
   await openSettings(page);
   await page.getByRole('button', { name: 'Start over' }).click();
   await page.locator('[data-choice]').getByRole('button', { name: 'Start over' }).click();
-  await expect(said(page)).toContainText('You arrive in Lantern Town');
+  // As a first visit, the opening and all.
+  await skipOpening(page);
+  await expect(said(page)).toContainText('The Big Guest is waiting');
 });
