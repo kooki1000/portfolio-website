@@ -147,6 +147,7 @@ const game = defineCollection({
     ring: text,
     bell: z.strictObject({ day: lines, night: lines }),
     hint: text,
+    secrets: z.strictObject({ count: text, whale: text, horse: text, ray: text, rocket: text }),
     arrival: lines,
     /* Every person and thing needs its lines, so a missing one fails the build. */
     lines: z.strictObject({

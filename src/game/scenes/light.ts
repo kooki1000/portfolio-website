@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { LIGHTS, type Look } from '../data/light.ts';
 import { TOWN } from '../data/town.ts';
 import type { Point } from '../logic/collision.ts';
-import { Air, glow, pool } from './air.ts';
+import { Air, glow, hiddenAt, pool } from './air.ts';
 
 /** A depth above everything that stands in the town, including the trees past its bottom edge. */
 export const OVERHEAD = TOWN.h * 2;
@@ -15,7 +15,7 @@ const FIREFLIES = 70;
 export interface Sky {
   /** 0 is afternoon, 0.5 evening and 1 night. */
   level: number;
-  /** The mini-games whose hanging lanterns are lit. */
+  /** The mini-games whose hanging lanterns are lit, and the hidden lanterns found. */
   lit: ReadonlySet<string>;
   visitor: Point;
   /** Whether to hold things still that only move for show. */
@@ -47,6 +47,8 @@ export class Light {
   private readonly since = new Map<string, number>();
   private drawn = '';
   private started = false;
+  /** Whether the star in the water is flaring, as when it is clicked. */
+  flare = false;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.air = new Air(scene.textures.get('atlas').getSourceImage() as HTMLImageElement);
@@ -69,6 +71,10 @@ export class Light {
         game,
       ]),
     ];
+    // A hidden lantern shines once it is found, lit by its own key.
+    for (const [kind, x, y] of TOWN.lights) {
+      if (kind === 'hidden') sources.push(['found', x, y, hiddenAt(x, y)]);
+    }
     // All the glows first, then all the halos, so that each kind is drawn in one go.
     for (const night of [false, true]) {
       sources.forEach(([kind, x, y, game], i) => {
@@ -199,7 +205,7 @@ export class Light {
   }
 
   private twinkle(time: number, calm: boolean) {
-    const arm = calm || Math.sin(time / 420) > 0.2 ? 3 : 1;
+    const arm = this.flare ? 6 : calm || Math.sin(time / 420) > 0.2 ? 3 : 1;
     if (this.star.getData('arm') === arm) return;
     this.star.setData('arm', arm);
     this.star
@@ -207,5 +213,6 @@ export class Light {
       .fillStyle(0xfff8d0)
       .fillRect(-arm, 0, arm * 2 + 1, 1)
       .fillRect(0, -arm, 1, arm * 2 + 1);
+    if (this.flare) this.star.fillRect(-2, -2, 5, 5);
   }
 }

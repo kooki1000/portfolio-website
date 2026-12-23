@@ -8,6 +8,7 @@ import type { GameHost } from './games/types.ts';
 import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
 import { isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
+import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
@@ -104,6 +105,7 @@ function start() {
   const best: Record<string, number> = { ...visit?.best };
   if (visit && !hits(TOWN, visit.x, visit.y)) walker.jump(visit.x, visit.y, 0);
   const day = new Day(visit?.clock, visit?.time);
+  const secrets = new Secrets(visit?.secrets, visit?.lanterns);
   /** The part of the day the visitor has been told of. */
   let told = partAt(day.clock);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
@@ -112,7 +114,16 @@ function start() {
   const keep = () => {
     if (!welcomed) return;
     const { clock, mode: time } = day;
-    keepVisit({ x: walker.x, y: walker.y, stamps: [...stamps], best, clock, time });
+    keepVisit({
+      x: walker.x,
+      y: walker.y,
+      stamps: [...stamps],
+      best,
+      clock,
+      time,
+      secrets: [...secrets.found],
+      lanterns: [...secrets.lanterns],
+    });
   };
   addEventListener('pagehide', keep);
 
@@ -120,6 +131,7 @@ function start() {
     instant: () => calm.matches,
     act(action) {
       if (action === 'bell') changeTime(() => day.ring());
+      else if (action === 'argue') setOff(secrets.argue());
       else if (action === 'forget') {
         welcomed = false;
         forgetVisit();
@@ -155,7 +167,24 @@ function start() {
     heading = null;
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
-    dialogue.say(scriptFor(spot.key, words, stamps, day.dark));
+    const script = scriptFor(spot.key, words, stamps, day.dark);
+    const pieces = secrets.use(spot.key);
+    // What a secret sets off is told as well as shown. The rocket is news enough by itself.
+    const told = pieces.flatMap(({ kind }) =>
+      kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [words.secrets[kind]] : [],
+    );
+    const rocket = pieces.some(({ kind }) => kind === 'rocket');
+    dialogue.say({ ...script, lines: rocket ? told : [...script.lines, ...told] });
+    setOff(pieces);
+  }
+
+  /** Show what has been set off, count it and keep it. */
+  function setOff(pieces: SetPiece[]) {
+    if (!pieces.length && secrets.found.size === counted) return;
+    for (const piece of pieces) town.setOff(piece);
+    counted = secrets.found.size;
+    hud.secrets(counted);
+    keep();
   }
 
   /** The nearest keeper of a game that can be played and has not given its stamp. */
@@ -300,10 +329,62 @@ function start() {
     },
   });
 
+  /** How many secrets the screen shows as found. */
+  let counted = secrets.found.size;
   let wasMoving = false;
   /** The whole town as the maps show it, at a level of dark. */
   let mapAt: (level: number) => HTMLCanvasElement;
   let mapped: HTMLCanvasElement | null = null;
+  const town = new TownScene(walker, {
+    // The town holds still while the map is open or something is being said.
+    keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
+    calm: () => calm.matches,
+    stamped: (key) => stamps.has(key),
+    lanterns: () => secrets.lanterns,
+    level: () => day.level,
+    seen,
+    ready(map) {
+      loading.hidden = true;
+      root.style.setProperty('--stamps', `url("${stampsUrl}")`);
+      mapAt = map;
+      hud.ready();
+      hud.stamps(stamps);
+      hud.secrets(secrets.found.size);
+      if (visit) keep();
+      else {
+        dialogue.say({ lines: words.arrival }, () => {
+          welcomed = true;
+          keep();
+        });
+      }
+      root.dataset.state = 'ready';
+    },
+    fail,
+    frame(x, y, milliseconds) {
+      scroll = { x, y };
+      if (heading && !walker.walking) {
+        if (inReach(heading)) use(heading);
+        else heading = null;
+      }
+      passTime(milliseconds / 1000);
+      dialogue.update(milliseconds);
+      // Standing about by the pond, with nothing open or being said.
+      const still = !walker.moving && !away() && !dialogue.open;
+      const passing = secrets.wait(milliseconds / 1000, still, byPond(walker, TOWN.pond));
+      if (passing.length) {
+        dayPanel.tell(words.secrets.whale);
+        setOff(passing);
+      }
+      showPrompt();
+      showHint();
+      // The maps turn with the light.
+      const map = mapAt?.(day.level) ?? null;
+      if (map && map !== mapped) hud.picture((mapped = map));
+      hud.update(zoom, x, y, walker);
+      if (wasMoving && !walker.moving) keep();
+      wasMoving = walker.moving;
+    },
+  });
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: stage,
@@ -315,50 +396,7 @@ function start() {
     // Sounds will be short tones made in code, so Phaser's sound system is not needed.
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.NONE, zoom: first.zoom },
-    scene: [
-      new TownScene(walker, {
-        // The town holds still while the map is open or something is being said.
-        keys: () => (away() || dialogue.open ? NO_KEYS : keys.current()),
-        calm: () => calm.matches,
-        stamped: (key) => stamps.has(key),
-        level: () => day.level,
-        seen,
-        ready(map) {
-          loading.hidden = true;
-          root.style.setProperty('--stamps', `url("${stampsUrl}")`);
-          mapAt = map;
-          hud.ready();
-          hud.stamps(stamps);
-          if (visit) keep();
-          else {
-            dialogue.say({ lines: words.arrival }, () => {
-              welcomed = true;
-              keep();
-            });
-          }
-          root.dataset.state = 'ready';
-        },
-        fail,
-        frame(x, y, milliseconds) {
-          scroll = { x, y };
-          if (heading && !walker.walking) {
-            if (inReach(heading)) use(heading);
-            else heading = null;
-          }
-          passTime(milliseconds / 1000);
-          dialogue.update(milliseconds);
-          showPrompt();
-          showHint();
-          // The maps turn with the light.
-          const map = mapAt?.(day.level) ?? null;
-          if (map && map !== mapped) hud.picture((mapped = map));
-          hud.update(zoom, x, y, walker);
-          if (wasMoving && !walker.moving) keep();
-          wasMoving = walker.moving;
-        },
-      }),
-      ...Object.values(miniGames).map(({ scene }) => scene),
-    ],
+    scene: [town, ...Object.values(miniGames).map(({ scene }) => scene)],
   });
 
   const resize = () => {

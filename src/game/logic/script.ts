@@ -3,6 +3,8 @@ export interface Words {
   lines: Record<string, readonly string[]>;
   play: string;
   notNow: string;
+  /** What is said of the secrets, and how many are found. */
+  secrets: { count: string; whale: string; horse: string; ray: string; rocket: string };
   /** Ring the temple bell, and what it brings. */
   ring: string;
   bell: { day: readonly string[]; night: readonly string[] };
@@ -22,7 +24,7 @@ export type GameKey = (typeof BUILT)[number];
 export const isBuilt = (key: string): key is GameKey => (BUILT as readonly string[]).includes(key);
 
 /** Something a choice does besides being answered. */
-export type Action = 'forget' | 'bell' | GameKey;
+export type Action = 'forget' | 'bell' | 'argue' | GameKey;
 
 export interface Choice {
   label: string;
@@ -71,8 +73,8 @@ export function scriptFor(
     return {
       lines: [ask],
       choices: [
-        { label: steamed, lines: afterSteamed },
-        { label: fried, lines: afterFried },
+        { label: steamed, lines: afterSteamed, action: 'argue' },
+        { label: fried, lines: afterFried, action: 'argue' },
       ],
     };
   }

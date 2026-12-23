@@ -7,6 +7,8 @@ export interface Town extends Ground {
   /** Where the visitor arrives: [x, y] of the feet. */
   start: [number, number];
   boat: [number, number];
+  /** The pond: [x, y, half its width, half its height], from its middle. */
+  pond: [number, number, number, number];
   /** Frames of the atlas: [x, y, width, height, anchor x, anchor y]. */
   sprites: Record<string, [number, number, number, number, number, number]>;
   /** Standing objects: [frame, x, y, depth]. */

@@ -3,9 +3,11 @@ import atlasUrl from '../../assets/game/atlas.png?url';
 import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
 import { TOWN } from '../data/town.ts';
+import type { SetPiece } from '../logic/secrets.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import { Air } from './air.ts';
 import { Light, OVERHEAD } from './light.ts';
+import { SetPieces } from './set-pieces.ts';
 import { SkyLantern } from './sky.ts';
 
 /** A character frame in chars.png. Each look has two walk frames across and four facings down. */
@@ -36,6 +38,8 @@ export interface TownHooks {
   /** Whether to hold things still that only move for show. */
   calm(): boolean;
   stamped(game: string): boolean;
+  /** The hidden lanterns found so far. */
+  lanterns(): Iterable<string>;
   /** How dark it is: 0 afternoon, 0.5 evening, 1 night. */
   level(): number;
   /** Whether the town can be seen, with nothing opened over it. */
@@ -84,7 +88,13 @@ export class TownScene extends Phaser.Scene {
   private seals = new Map<string, Phaser.GameObjects.Graphics>();
   private light!: Light;
   private lantern!: SkyLantern;
-  /** The games whose lanterns are up. A stamp won out of sight waits until the town is back. */
+  private pieces!: SetPieces;
+  private chimes: Phaser.GameObjects.Image[] = [];
+  private sellers: [Person, number, number, number][] = [];
+  /**
+   * The games whose lanterns are up, and the hidden lanterns found. A stamp won out of sight waits
+   * until the town is back.
+   */
   private readonly lit = new Set<string>();
 
   constructor(
@@ -110,13 +120,17 @@ export class TownScene extends Phaser.Scene {
     this.add.image(0, 0, 'ground').setOrigin(0).setDepth(-1);
     for (const [name, x, y, depth] of STANDING) {
       const [, , , , anchorX, anchorY] = TOWN.sprites[name];
-      this.add
+      const image = this.add
         .image(x - anchorX, y - anchorY, 'atlas', name)
         .setOrigin(0)
         .setDepth(depth);
+      // In the order of TOWN.chimes, which is the order of the four tones.
+      if (/^chime\d$/.test(name)) this.chimes.push(image);
     }
     for (const [look, x, y, facing, key] of TOWN.folk) {
-      new Person(this, look).place(x, y, facing);
+      const person = new Person(this, look);
+      person.place(x, y, facing);
+      if (key === 'steamed' || key === 'fried') this.sellers.push([person, x, y, facing]);
       if (!GAMES.includes(key)) continue;
       this.markers.push([key, y - 37, this.marker(x)]);
       this.seals.set(key, this.seal(x, y - 32));
@@ -126,6 +140,18 @@ export class TownScene extends Phaser.Scene {
     this.gather();
     this.light = new Light(this);
     this.lantern = new SkyLantern(this, this.lit.has('merge'));
+    const [[, chimeY]] = TOWN.chimes;
+    this.pieces = new SetPieces(this, {
+      swing: (chime, dx) => {
+        const [x] = TOWN.chimes[chime];
+        const [, , , , anchorX, anchorY] = TOWN.sprites[`chime${chime}`];
+        this.chimes[chime].setPosition(x - anchorX + dx, chimeY - anchorY);
+      },
+      shake: (dx) => {
+        for (const [person, x, y, facing] of this.sellers) person.place(x + dx, y, facing);
+      },
+      flare: (on) => (this.light.flare = on),
+    });
     this.draw(0, 0);
     this.hooks.ready(this.maps());
   }
@@ -138,9 +164,15 @@ export class TownScene extends Phaser.Scene {
     this.draw(time, milliseconds);
   }
 
-  /** Take in the stamps won so far. */
+  /** Show what a secret sets off. Only once the town is drawn. */
+  setOff(piece: SetPiece) {
+    this.pieces.start(piece);
+  }
+
+  /** Take in the stamps won and the lanterns found so far. */
   private gather() {
     for (const game of GAMES) if (this.hooks.stamped(game)) this.lit.add(game);
+    for (const key of this.hooks.lanterns()) this.lit.add(key);
   }
 
   /** A little lit lantern that bobs over a game keeper's head. */
@@ -207,6 +239,7 @@ export class TownScene extends Phaser.Scene {
     if (this.hooks.seen()) this.gather();
     const level = this.hooks.level();
     const calm = this.hooks.calm();
+    this.pieces.update(milliseconds / 1000, calm);
     this.light.update(time, { level, lit: this.lit, visitor: walker, calm });
     this.lantern.update(milliseconds, this.lit.has('merge'), level, calm);
   }

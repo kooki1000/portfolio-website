@@ -58,6 +58,12 @@ export const LIGHTS: Record<string, Kind> = {
   },
   /** The two lanterns tucked out of the way glow faintly, as a hint. */
   hidden: { pool: { r: 18, rgb: '180,120,56', strength: 0.7 } },
+  /** Once touched, each shines in its own right. */
+  found: {
+    pool: { r: 40, rgb: '180,120,56' },
+    glow: { r: 24, rgb: '255,220,130', flicker: true },
+    halo: { r: 20, rgb: '255,200,100', strength: 0.7, flicker: true },
+  },
 };
 
 /** The visitor carries a little light of their own at night. */

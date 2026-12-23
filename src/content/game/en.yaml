@@ -68,6 +68,14 @@ bell:
     - The bell rings. Night falls at once.
 hint: 'Next stamp: {place}'
 
+# The seven secrets: the count, shown after the first, and what is said as they go off.
+secrets:
+  count: '{got} of 7 secrets found'
+  whale: Something big glides under the water.
+  horse: Hooves clatter along the street. A horse trots past!
+  ray: Both old lanterns are alight. A warm ray of light sweeps across the town.
+  rocket: A tiny rocket zips out across the water!
+
 arrival:
   - You arrive in Lantern Town on the afternoon of the lantern festival.
   - The town is not ready yet. Win a stamp at each of the four games to help it along.
@@ -146,7 +154,8 @@ lines:
   lantern:
     - An old paper lantern, tucked out of the way. It glows at your touch.
   boat:
-    - A cormorant boat waits by the jetty. The birds are dozing.
+    - A cormorant boat waits by the jetty. One bird wakes up and dives in.
+    - It surfaces with a golden fish, which floats up into the air as a lantern.
   star:
     - A star shines in the water. Look up, and you cannot find it in the sky.
   chime0:

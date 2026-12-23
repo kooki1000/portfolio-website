@@ -66,7 +66,7 @@ The light changes gradually, and the title shows which part of the day it is.
 - The day runs once and stays at night. It does not loop back to morning.
 - A line at the bottom of the screen says when the sun is setting and when night falls.
 - The **Time** command, or the N key, cycles between auto, day and night.
-- Ringing the temple bell turns day into night, or night into day.
+- Ringing the temple bell turns day into night, or night into day. When that is what the clock shows anyway, the town goes back to following it.
 - The clock and the choice are kept between visits.
 
 These timings are first values and easy to change, in `src/game/data/day.ts`. The look of each light is in `src/game/data/light.ts`, and where the lights are comes from the art script.
@@ -181,6 +181,8 @@ Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only 
 | Wind chimes | Ring the third tone, mǎ | A horse (马) trots past |
 | Dumpling argument | Pick a side | They argue twice as hard, and both slip you a free dumpling |
 | Blinking star | Click the star in the pond three times | A tiny rocket crosses the water |
+
+All seven are in the game. The count sits under the town’s name. What a secret sets off is also said in words, in the message box or at the bottom of the screen. What has been found is kept between visits, and **Start over** clears it. A found lantern keeps shining.
 
 ## Still open
 

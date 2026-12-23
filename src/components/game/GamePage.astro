@@ -37,6 +37,7 @@ const script = JSON.stringify({
   bell: words.bell,
   hint: words.hint,
   places: words.places,
+  secrets: words.secrets,
 }).replaceAll('<', '\\u003c');
 ---
 
@@ -63,6 +64,7 @@ const script = JSON.stringify({
           <span class="slot" data-slot={game} />
         ))}
       </div>
+      <p class="found" data-secrets data-label={words.secrets.count} role="status" hidden></p>
     </div>
     <nav class="window commands" aria-label={words.menu}>
       <button class="cmd" type="button" data-open-map hidden>
@@ -193,10 +195,14 @@ const script = JSON.stringify({
     display: none;
   }
 
-  .part {
+  .part,
+  .found {
     margin: 4px 0 0;
     font-size: 19px;
     color: var(--soft);
+  }
+  .found {
+    margin-top: 10px;
   }
 
   .news,
@@ -256,6 +262,28 @@ const script = JSON.stringify({
   }
 
   /* Smaller commands keep clear of the table in narrower windows. */
+  /* The count of secrets shares the line with the time of day, so that the window stays as short. */
+  @media (max-height: 500px) {
+    .place {
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: 14px;
+    }
+    .place h1,
+    .place .slots {
+      grid-column: 1 / -1;
+    }
+    .place .part,
+    .place .found {
+      grid-row: 2;
+      margin-top: 4px;
+    }
+    .place .found {
+      grid-column: 2;
+      justify-self: end;
+    }
+  }
+
   @media (max-width: 899px) {
     .game[data-playing] .commands {
       min-width: 0;

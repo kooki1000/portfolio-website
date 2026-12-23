@@ -37,6 +37,7 @@ test('has something to say for every person and thing', () => {
     play: 'Play',
     notNow: 'Not now',
     ring: 'Ring',
+    secrets: { count: '{got}', whale: 'w', horse: 'h', ray: 'r', rocket: 'k' },
     bell: { day: ['light'], night: ['dark'] },
     dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
   };
@@ -82,6 +83,8 @@ test('keeps a visit between pages, and ignores anything it cannot read', () => {
     best: { merge: 42 },
     clock: 50,
     time: 'night' as const,
+    secrets: ['cats'],
+    lanterns: ['lanternA'],
   };
   assert.deepEqual(readSave(writeSave(saved)), saved);
   for (const text of [

@@ -11,6 +11,8 @@ export interface Hud {
   update(zoom: number, scrollX: number, scrollY: number, hero: Point): void;
   /** Fill the slots for the games whose stamps the visitor has. */
   stamps(won: ReadonlySet<string>): void;
+  /** Say how many secrets are found, once there is one. */
+  secrets(found: number): void;
 }
 
 export function createHud(
@@ -32,6 +34,7 @@ export function createHud(
   const here = dialog.querySelector<HTMLElement>('[data-here]')!;
   const openers = [...root.querySelectorAll<HTMLButtonElement>('[data-open-map]')];
   const slots = root.querySelector<HTMLElement>('[data-slots]')!;
+  const count = root.querySelector<HTMLElement>('[data-secrets]')!;
   const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
   let town: HTMLCanvasElement | null = null;
   let hero: Point = { x: TOWN.start[0], y: TOWN.start[1] };
@@ -94,6 +97,12 @@ export function createHud(
         slot.classList.toggle('got', won.has(slot.dataset.slot!));
       }
       slots.setAttribute('aria-label', slots.dataset.label!.replace('{got}', String(won.size)));
+    },
+
+    secrets(found) {
+      const text = count.dataset.label!.replace('{got}', String(found));
+      if (count.textContent !== text) count.textContent = text;
+      count.hidden = !found;
     },
 
     update(zoom, scrollX, scrollY, at) {

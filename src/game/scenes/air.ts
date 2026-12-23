@@ -3,6 +3,7 @@
 import { AIR, LIGHTS, VISITOR } from '../data/light.ts';
 import { TOWN } from '../data/town.ts';
 import type { Point } from '../logic/collision.ts';
+import { spotAt } from '../logic/spots.ts';
 
 /** The order of dots in a 4 x 4 dither. */
 const BAYER = [
@@ -58,6 +59,9 @@ export const pool = (r: number, rgb: string) =>
 export const glow = (r: number, rgb: string) =>
   disc('glow', r, rgb, (d) => (d > 1 ? 0 : d > 0.66 ? 0.09 : d > 0.36 ? 0.2 : 0.36));
 
+/** Which of the hidden lanterns stands at (x, y). */
+export const hiddenAt = (x: number, y: number) => spotAt(TOWN.spots, x, y)!.key;
+
 export class Air {
   /** The whole town's night, with its pools of light. */
   private readonly night = canvas(TOWN.w, TOWN.h);
@@ -68,7 +72,7 @@ export class Air {
     this.light(new Set());
   }
 
-  /** Draw the night again, with the hanging lanterns of these games lit. */
+  /** Draw the night again, with the hanging lanterns of these games, and any found ones, lit. */
   light(lit: ReadonlySet<string>) {
     const strings = TOWN.strings.filter(([, , game]) => lit.has(game));
     const night = this.night.getContext('2d')!;
@@ -82,7 +86,9 @@ export class Air {
       night.globalAlpha = strength;
       night.drawImage(pool(r, rgb), x + dx - r, y + dy - r);
     };
-    for (const [kind, x, y] of TOWN.lights) add(kind, x, y);
+    for (const [kind, x, y] of TOWN.lights) {
+      add(kind === 'hidden' && lit.has(hiddenAt(x, y)) ? 'found' : kind, x, y);
+    }
     for (const [x, y] of strings) add('string', x, y);
 
     const bright = this.bright.getContext('2d')!;
