@@ -5,3 +5,4 @@ test-results/
 docs/
 package-lock.json
 src/game/data/town.json
+src/game/data/rooms.json
