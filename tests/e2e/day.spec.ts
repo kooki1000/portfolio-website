@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import rooms from '../../src/game/data/rooms.json' with { type: 'json' };
 import town from '../../src/game/data/town.json' with { type: 'json' };
 import { arrive, openSettings, walkTo } from './visit.ts';
 
@@ -46,15 +47,20 @@ test('lets the visitor hold the day or the night, and remembers it', async ({ pa
 });
 
 test('turns day into night when the temple bell is rung', async ({ page }) => {
+  const bell = rooms.rooms.temple.spots.find((s) => s.key === 'bell')!;
   await arrive(page);
   await walkTo(page, spot('temple').x, spot('temple').y);
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: 'Ring the bell' }).click();
+  await expect(page.locator('[data-game]')).toHaveAttribute('data-room', 'temple');
+  // The bell hangs in the hall, past the welcome.
+  await page.keyboard.press('Escape');
+  await walkTo(page, bell.x, bell.y);
+  await expect(page.locator('[data-prompt]')).toHaveText('Ring the bell ⏎');
+  await page.keyboard.press('Enter');
   await expect(said(page)).toContainText('Night falls at once');
   await expect(part(page)).toHaveText('Night');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: 'Ring the bell' }).click();
   await expect(said(page)).toContainText('Day returns');
   await expect(part(page)).toHaveText('Afternoon');
 });

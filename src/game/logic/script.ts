@@ -5,7 +5,7 @@ export interface Words {
   notNow: string;
   /** What is said of the secrets, and how many are found. */
   secrets: { count: string; whale: string; horse: string; ray: string; rocket: string };
-  /** Ring the temple bell, and what it brings. */
+  /** Ring the temple bell, and what it brings: by the time it is rung to. */
   ring: string;
   bell: { day: readonly string[]; night: readonly string[] };
   dumplings: {
@@ -24,7 +24,7 @@ export type GameKey = (typeof BUILT)[number];
 export const isBuilt = (key: string): key is GameKey => (BUILT as readonly string[]).includes(key);
 
 /** Something a choice does besides being answered. */
-export type Action = 'forget' | 'bell' | 'argue' | GameKey;
+export type Action = 'forget' | 'argue' | GameKey;
 
 export interface Choice {
   label: string;
@@ -39,25 +39,8 @@ export interface Script {
   choices?: Choice[];
 }
 
-/**
- * The two dumpling sellers answer as one, a game's keeper offers to play and the temple has its
- * bell, which switches between day and night.
- */
-export function scriptFor(
-  key: string,
-  words: Words,
-  stamps = new Set<string>(),
-  dark = false,
-): Script {
-  if (key === 'temple') {
-    return {
-      lines: words.lines.temple,
-      choices: [
-        { label: words.ring, lines: words.bell[dark ? 'day' : 'night'], action: 'bell' },
-        { label: words.notNow, lines: [] },
-      ],
-    };
-  }
+/** The two dumpling sellers answer as one, and a game's keeper offers to play. */
+export function scriptFor(key: string, words: Words, stamps = new Set<string>()): Script {
   // A keeper says something else once their stamp is won, under the key with "Won" after it.
   if (isBuilt(key)) {
     return {

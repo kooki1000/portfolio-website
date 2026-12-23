@@ -66,7 +66,7 @@ The light changes gradually, and the title shows which part of the day it is.
 - The day runs once and stays at night. It does not loop back to morning.
 - A line at the bottom of the screen says when the sun is setting and when night falls.
 - **Settings** holds the choice of auto, day or night. The N key cycles between them.
-- Ringing the temple bell turns day into night, or night into day. When that is what the clock shows anyway, the town goes back to following it.
+- Ringing the temple bell, inside the temple hall, turns day into night, or night into day. When that is what the clock shows anyway, the town goes back to following it.
 - The clock and the choice are kept between visits.
 
 These timings are first values and easy to change, in `src/game/data/day.ts`. The look of each light is in `src/game/data/light.ts`, and where the lights are comes from the art script.
@@ -116,6 +116,8 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Walk | Arrow keys, WASD, or click where to go |
 | Run | Shift |
 | Talk, check, play | Enter, Space, E, or click |
+| Go into a building | Enter or click at its door, or walk up into it |
+| Come out | Walk down through the doorway, click **Go outside**, or Escape |
 | Map | M |
 | Time of day | N, or Settings |
 | Go to the next stamp | Click the pointer |
@@ -124,6 +126,8 @@ The screen shows 480 × 300 art px at ×3. The town's name, the time and four st
 | Strike the spark (One-Spark Fireworks) | Move the mouse and click in the sky |
 | Float a lantern (Wish Lanterns) | Drag back and let go |
 | Close, or leave a game | Escape |
+
+Indoors, the room's name and **Go outside** take the top left, and the small map and name plates are put away. The map and Settings still work, and a visitor who leaves the game indoors comes back at that building's door. See [interiors](interiors.md).
 
 While the keeper of a game without a stamp is out of sight, a pointer at the edge of the screen names the place and points to it. Only games that can be played are pointed to.
 
@@ -168,7 +172,7 @@ Besides the four game hosts:
 | Scholar | South bank path | Hints at the pond |
 | Auntie and Uncle | Dumpling stalls | Argue steamed against fried, and ask you to pick |
 
-The temple door, inn, item shop, teahouse, signpost, well and a napping cat also answer with a line.
+The signpost, well and a napping cat also answer with a line. Who is indoors is in [interiors](interiors.md).
 
 ## Secrets
 

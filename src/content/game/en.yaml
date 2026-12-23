@@ -38,6 +38,8 @@ narrow:
 
 talk: Talk
 check: Check
+goIn: Go in
+goOut: Go outside
 play: Play
 notNow: Not now
 back: Back to town
@@ -134,14 +136,6 @@ koi:
   earned: Stamp earned!
 
 lines:
-  temple:
-    - The temple doors stand open. A bell hangs just inside.
-  inn:
-    - 'A card on the inn door reads: “Full for the festival.”'
-  shop:
-    - The item shop sells paper lanterns, three for 10 G.
-  tea:
-    - The teahouse smells of roasted tea.
   sign:
     - 'North: the temple. North-west: the hill.'
     - 'North-east: the rooftops. South-east: the pond.'
@@ -209,3 +203,151 @@ dumplings:
     - 'Uncle: “See? A visitor with taste!”'
     - 'Auntie: “Taste?! You have not even tried mine!”'
     - They argue twice as hard. Both slip you a free dumpling.
+
+# The six rooms behind the doors: their names, what is said on coming in and at each thing there.
+rooms:
+  temple:
+    name: Temple hall
+    enter:
+      day:
+        - The hall is cool and still. Above the steps hangs the Great Lantern.
+      night:
+        - Candlelight fills the empty hall. The Great Lantern hangs above the steps.
+    # The Great Lantern, with none to all four of its faces lit.
+    lantern:
+      - The Great Lantern is dark. Its four faces wait, one for each game.
+      - One of the Great Lantern’s four faces is glowing.
+      - Two of the Great Lantern’s four faces are glowing.
+      - Three faces are glowing. Just one game to go.
+      - All four faces glow, and the Great Lantern rises. The festival can begin.
+    lines:
+      offering:
+        - You drop in a coin and wish the town a fine night.
+      spares:
+        - Spare lanterns for the monk’s table, stacked by size.
+      novice:
+        - 'Novice: “I polished the Great Lantern myself! Please don’t tell the monk I used my sleeve.”'
+      broom:
+        - A broom leans by the door. The novice has gone to see the lights.
+  inn:
+    name: Inn
+    enter:
+      day:
+        - The inn smells of fresh straw mats. Every key is off its hook.
+      night:
+        - The lamps are turned low. Someone is already asleep.
+    lines:
+      keeper:
+        day:
+          - 'Innkeeper: “Every bed is taken tonight, I’m afraid. Stay for a cup of tea, at least.”'
+        night:
+          - 'Innkeeper: “Shh. Someone came a very long way and is already asleep.”'
+      book:
+        - The guest book holds names in four kinds of writing. The last line is still blank.
+      telescope:
+        - 'A note by the telescope: “Tapped the star in the pond three times. Something flew!”'
+      shoes:
+        - Straw sandals, tall boots, cloth shoes. Not everyone walked the same road here.
+      luggage:
+        day:
+          - A trunk covered in ferry tags. Its owner is out looking at lanterns.
+        night:
+          - A trunk covered in ferry tags. Its owner is fast asleep.
+  shop:
+    name: Item shop
+    enter:
+      day:
+        - Lanterns, jars and rope fill the shelves to the top.
+      night:
+        - The shelves are almost empty.
+    lines:
+      keeper:
+        day:
+          - 'Shopkeeper: “A hundred lanterns left. Sell them cheap now, or wait for dusk? What would you do?”'
+        night:
+          - 'Shopkeeper: “The moment the sun set, in they all came. Look, nearly sold out!”'
+      price:
+        - “Paper lanterns, three for 10 G.” The ink is still wet.
+      map:
+        - Three ports are marked on the map. Red thread ties each of them to this town.
+      ledger:
+        - 'The ledger notes who bought what, and why. One line reads: “likes the round ones”.'
+      crates:
+        - Crates fresh off the boats, each stamped with its port’s mark.
+      floats:
+        - Blue glass floats turn slowly in the window.
+    # The answers to the shopkeeper, who asks by day.
+    answers:
+      - label: Sell now
+        reply: 'Shopkeeper: “Sensible. Coins in hand. I’ll keep a few back for dusk.”'
+      - label: Wait for dusk
+        reply: 'Shopkeeper: “Once it’s dark, everyone wants one. You know your customers.”'
+  teahouse:
+    name: Teahouse
+    enter:
+      day:
+        - Warm mats and the smell of roasted tea.
+      night:
+        - The shop is closed, but the door was never locked.
+    lines:
+      master:
+        - 'Tea master: “Stuck on something? Drink first. A rushed answer comes out bitter.”'
+      dozing:
+        - The tea master is fast asleep. The cats pretend not to notice.
+      scroll:
+        - 'The scroll reads 箸, 橋, 端: chopsticks, bridge, edge. All are “hashi”. Only the pitch tells them apart.'
+      kettle:
+        - The iron kettle hisses. The roasted tea is nearly ready.
+      goBoard:
+        - A game of go, left halfway. Black has been thinking for a very long time.
+      cards:
+        day:
+          - A bridge score sheet, signed with four paw prints.
+        night:
+          - 'White cat: “Two hearts.”'
+          - 'Black cat: “Meow. Pass.”'
+  farmhouse:
+    name: Farmhouse
+    enter:
+      day:
+        - Something good is simmering.
+      night:
+        - The pot is still warm.
+    lines:
+      granny:
+        - 'Grandmother: “Steamed or fried, it’s my cabbage inside. I take no side.”'
+      note:
+        - 'A note by the pot: “Gone to see the lanterns. Help yourself.”'
+      cat:
+        - The cat is guarding the pot. Very seriously. With its eyes shut.
+      tray:
+        - Rows of dumplings, not yet steamed or fried. Here they are still friends.
+      blocks:
+        - Blocks stacked like a stair. A little wooden hero is halfway up.
+      persimmons:
+        - Persimmons drying on strings. They will be sweet by winter.
+      jar:
+        - The water in the jar is perfectly still.
+  workshop:
+    name: Firework workshop
+    enter:
+      day:
+        - Shells dry on their racks. Nothing in here is allowed to burn.
+      night:
+        - The workshop is empty. Something booms overhead.
+    lines:
+      apprentice:
+        - 'Apprentice: “Get one link wrong and the sky stays dark. So I check it again and again.”'
+      plan:
+        - A chalk plan of circles and arrows. One spark at the start, and everything else follows.
+      notebook:
+        - 'Test notes. “No. 1: too loud. No. 14: too green. No. 30: just right.”'
+      shells:
+        - Round shells of every size. Each one has its own place in the plan.
+      ladder:
+        day:
+          - A ladder to the roof deck. A pair of boots waits beside it.
+        night:
+          - Through the hatch, a burst of gold. Everyone is up on the roof.
+      water:
+        - Water and sand beside every post. No flames in here.

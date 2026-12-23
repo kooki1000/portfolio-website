@@ -14,6 +14,15 @@ const WIDTH = 480;
 const HEIGHT = 290;
 
 /**
+ * How far along a place the view starts, along one side: following `centre`, stopping at the place's
+ * edges, and holding a place smaller than the view in the middle.
+ */
+export const scrollAlong = (centre: number, view: number, place: number) =>
+  view > place
+    ? Math.round((place - view) / 2)
+    : Math.round(Math.min(place - view, Math.max(0, centre - view / 2)));
+
+/**
  * The first size from `size` up that is a whole number of CSS pixels wide. A canvas with a fraction of a
  * CSS pixel is snapped by the browser, which draws one row or column of the art a screen pixel narrow.
  */

@@ -58,16 +58,27 @@ export class Walker {
   private path: Point[] = [];
   /** The path behind, newest first. */
   private trail: Mark[] = [];
-  private readonly ground: Ground;
-  private readonly route: (from: Point, to: Point) => Point[];
+  private ground!: Ground;
+  private route!: (from: Point, to: Point) => Point[];
 
   constructor(ground: Ground, x: number, y: number, facing: Facing) {
-    this.ground = ground;
     this.x = x;
     this.y = y;
     this.facing = facing;
-    this.route = router(ground);
+    this.walkOn(ground);
     this.lineUp();
+  }
+
+  /** Walk on other ground from now on: another place, or the same one with something moved. */
+  walkOn(ground: Ground) {
+    this.ground = ground;
+    this.route = router(ground);
+    this.path = [];
+  }
+
+  /** Where the route being followed ends, if one is. */
+  get goal(): Point | undefined {
+    return this.path.at(-1);
   }
 
   /** Whether there is still a route to follow. */
