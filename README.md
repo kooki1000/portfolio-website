@@ -19,13 +19,14 @@ Edit `en.yaml` and `ja.yaml` in `src/content/info/` (information page) or `src/c
 
 ## Redraw the town
 
-The game's art and the town plan are written by scripts. Run them after changing anything in `tools/art/`:
+The art of both pages and the game's town plan are written by scripts. Run them after changing anything in `tools/art/`:
 
 ```sh
 pip install -r tools/art/requirements.txt
 python3 -B tools/art/build.py
 python3 -B tools/art/koi.py     # Greedy Koi's pictures
 python3 -B tools/art/rooms.py   # the building interiors, after build.py
+python3 -B tools/art/info_town.py  # the information page's town
 ```
 
 ## Checks

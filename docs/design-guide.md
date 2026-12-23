@@ -196,18 +196,33 @@ In the game:
 
 ## Information page
 
-A simple, normal website laid over the game's art. It follows the latest mock-up, layout C on the [information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): a text column on the left, the temple in view on the right, and a window and a hero that respond to scrolling.
+A simple, normal website laid over the game's art. It grew from layout C on the [information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): a text column on the left, the town in view on the right, and a window and a hero that respond to scrolling. Unlike that mock-up, the town itself scrolls with the page.
 
 ### Desktop (1440 × 900)
 
 | Part | Position and size | Behaviour |
 | --- | --- | --- |
-| Scene | Fills the screen, shifted 222 px right so the temple stays clear of the column | Stays still while the text scrolls. A few extra landmarks, such as a market stall and a red postbox, give the hero places to visit. |
+| Scene | One tall picture, 480 × 1000 art px, shifted 222 px right so the road stays clear of the column | Starts on the sky and the temple. The view follows the hero down the town. |
 | Dim layer | Over the whole scene, `rgba(16,8,40,0.45)` | |
 | Text column | 672 wide, 28 from the left edge | Scrolls |
 | Menu window | 196 wide, top right | Section links with ▶ on the current one, the EN / 日本語 toggle and a link to the game, as large as the others, in gold with a pixel game controller |
 | Section window | 420 wide, bottom right | A title, a 126 × 56 art px picture and a one-line caption, all changing with the section |
-| Hero, alone | In the scene | Walk to a different spot for each section |
+| Hero | On the road, alone, with no companions | Walks only while the page scrolls, and stands beside each section's landmark when its heading reaches the top |
+
+### The walk
+
+The hero starts at the temple door. Down the road, each section has a landmark beside it, and the hero steps across to face it.
+
+| Section | Landmark |
+| --- | --- |
+| About | A welcome board with four speech bubbles |
+| Business | A market stall with a trophy and coins |
+| Tech | A workshop with a cog, code on a screen and stacked program blocks |
+| Background | A crossroads with a signpost and a map of a route |
+| Beyond work | A ball field, a bench with a guitar and a card table |
+| Contact | The post office and its red postbox |
+
+The road ends at a gate, with forest beyond. Landmarks stay within art columns 185 to 295, which the column and menu leave clear on a small laptop. The picture is drawn by [`tools/art/info_town.py`](../tools/art/info_town.py), and the places the hero stops are in `src/lib/walk.ts`; move the two together.
 
 ### Column structure
 
@@ -243,8 +258,10 @@ Sizes are in px. Body line height is 1.6, and secondary text is `#d5dbff`.
 
 - A section becomes current when its top passes 35% of the way down the screen. A short section stays current while its heading is still on screen, so a menu link never lands on the next one. The last section becomes current at the bottom of the page.
 - The section window pops in with a 0.24 s stepped rise.
-- The hero takes one 24 px step every 85 ms, and crosses the water only at the bridge.
-- With reduced motion, the window does not animate and the hero jumps to each spot.
+- How far the hero has walked comes from the scroll position, not from a timer, so they stop when the reader stops and walk back up when the reader scrolls up. They rest at a landmark for a short stretch of scrolling either side of its section's top.
+- The hero is kept 42% of the way down the screen, above the section window, and the town moves behind them.
+- The page ends with enough room for the last section to reach the top too.
+- With reduced motion, the window does not animate, and the hero and view jump from one landmark to the next.
 
 ### Other screen sizes
 
@@ -253,13 +270,13 @@ Sizes are in px. Body line height is 1.6, and secondary text is `#d5dbff`.
 | Desktop under 1400 wide or 850 tall | The section window narrows to 294, with its picture at x2 |
 | Desktop under 780 tall | The menu rows are tighter |
 | Desktop under 740 tall | The section window drops its caption |
-| Under 1180 wide or 640 tall | The phone layout. From 600 wide it uses the desktop type sizes, in a centred column. |
+| Under 1180 wide or 640 tall | The phone layout. From 600 wide it uses the desktop type sizes, in a centred column. Where the game can be played, a gold Game link sits at the top beside the language toggle. |
 
 The scene grows in half-pixel steps until it covers the screen's height, and mirrored copies fill the sides.
 
 ### Phone (390 wide)
 
-One column with 14 px side margins: language toggle, header, a small wrapping menu (About, Business, Tech, Contact), the section panels with each picture inside its panel, then the "Play the game" button, which opens the game page. Where the game page would only show its card for small screens, the button says that the game is made for a laptop. There is no side window and no walking.
+One column with 14 px side margins: language toggle, header, a small wrapping menu (About, Business, Tech, Contact), the section panels with each picture inside its panel, then the "Play the game" button, which opens the game page. Where the game page would only show its card for small screens, the button says that the game is made for a laptop. There is no side window and no walking, and the town stays still behind the column.
 
 ### Content rules
 
@@ -286,7 +303,7 @@ These are suggestions for screens the samples do not cover. Change them freely.
 - [Game design canvas](https://claude.ai/artifact/36cvCevvLBGvDP9SpNK158): the live Lantern Town, temple hall and Blossom Road screens.
 - [Information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): the page mock-ups.
 
-The information page art is in `src/assets/art/`. The game's art is in `src/assets/game/`, drawn by the scripts in `tools/art/`. The scripts for the information page art are not in this repository yet. They are in the project's shared files:
+The information page art is in `src/assets/art/`. Its town is drawn by `tools/art/info_town.py`, and the scripts for its window pictures and hero are in the project's shared files. The game's art is in `src/assets/game/`, drawn by the scripts in `tools/art/`. The project's shared files also hold:
 
 - `design-samples/3-nostalgic-rpg/`: `temple-a-kit.zip` rebuilds Lantern Town and the hall, and `gen/a1.py` with `gen/a1_html.py` draws Blossom Road.
 - `design-samples/4-info-page/`: the information page art and walking logic.

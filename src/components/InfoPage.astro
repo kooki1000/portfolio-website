@@ -36,7 +36,13 @@ const info = entry.data;
   </nav>
 
   <main class="column">
-    <LanguageToggle lang={lang} label={info.ui.language} class="window column-language" />
+    <div class="top-row">
+      <a class="cmd window top-game" href={GAME_PATHS[lang]}>
+        <GamepadIcon />
+        {info.ui.game}
+      </a>
+      <LanguageToggle lang={lang} label={info.ui.language} class="window column-language" />
+    </div>
     <HeaderCard info={info} />
     <nav class="quick-nav window" aria-label={info.ui.sections}>
       {QUICK_NAV_IDS.map((id) => (
@@ -71,10 +77,31 @@ const info = entry.data;
     padding: 16px 14px 24px;
   }
 
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+  }
+
   .column-language {
-    align-self: flex-end;
+    margin-left: auto;
     padding: 4px 16px;
     font-size: var(--size-body);
+  }
+
+  /* The way to the game where there is no side menu: gold, with its own icon. */
+  .top-game {
+    gap: 8px;
+    padding: 4px 10px;
+    color: var(--accent);
+    font-size: var(--size-body);
+  }
+
+  /* Balances the cursor so the label stays centred. */
+  .top-game::after {
+    content: '▶';
+    content: '▶' / '';
+    visibility: hidden;
+    font-size: 0.7em;
   }
 
   .quick-nav {
@@ -105,6 +132,11 @@ const info = entry.data;
     .for-laptop {
       display: block;
     }
+
+    /* The button at the bottom says the game is made for a laptop, so that is the one to use. */
+    .top-game {
+      display: none;
+    }
   }
 
   .side-menu {
@@ -122,11 +154,12 @@ const info = entry.data;
       width: 672px;
       max-width: none;
       margin: 0 0 0 28px;
-      /* Room for the last sections to scroll up and become current. */
-      padding: 28px 0 max(300px, 100vh - 520px);
+      /* Room for every section to scroll up to the top, so that the hero can reach the last
+         landmarks at the same pace as the others. */
+      padding: 28px 0 max(300px, 100vh - 290px);
     }
 
-    .column-language,
+    .top-row,
     .quick-nav,
     .play {
       display: none;
