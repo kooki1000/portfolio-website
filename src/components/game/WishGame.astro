@@ -208,6 +208,22 @@ const filled = (text: string) =>
     }
   }
 
+  /*
+   * In the narrowest windows the menu would cover the right edge of the sky. The long selector
+   * outweighs the menu's own rules in GamePage.
+   */
+  @media (max-width: 767px) {
+    :global(.game[data-game][data-playing='wish'] > nav.commands.window) {
+      right: 8px;
+      padding: 6px 8px;
+      font-size: 17px;
+    }
+
+    :global(.game[data-game][data-playing='wish'] > nav.commands.window > .language) {
+      gap: 8px;
+    }
+  }
+
   /* A short window has no room for the how-to under the score. */
   @media (max-height: 500px) {
     .how {
