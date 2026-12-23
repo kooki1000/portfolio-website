@@ -1,7 +1,7 @@
 /* Follows the reader down the page: marks the current menu item, swaps the side window and walks
-   the characters to that section's spot. The page reads fine without it. */
+   the hero to that section's spot. The page reads fine without it. */
 import { SECTION_IDS, type SectionId } from '../lib/sections';
-import { Party } from '../lib/walk';
+import { Hero } from '../lib/walk';
 
 const STEP_MS = 85;
 
@@ -9,9 +9,9 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const sections = document.querySelectorAll<HTMLElement>('[data-section]');
 const menuLinks = document.querySelectorAll<HTMLElement>('[data-nav]');
 const windows = document.querySelectorAll<HTMLElement>('[data-window]');
-const sprites = document.querySelectorAll<HTMLElement>('[data-walker]');
+const sprite = document.querySelector<HTMLElement>('[data-walker]')!;
 
-const party = new Party();
+const hero = new Hero();
 let current: SectionId = 'about';
 let timer: number | undefined;
 
@@ -35,28 +35,25 @@ function sectionInView(): SectionId {
   return inView;
 }
 
-function drawParty() {
-  party.members.forEach((walker, i) => {
-    const { style } = sprites[i];
-    style.setProperty('--x', String(walker.x));
-    style.setProperty('--y', String(walker.y));
-    style.setProperty('--face', String(walker.face));
-    style.setProperty('--step', String(walker.step));
-    style.zIndex = String(walker.y);
-  });
+function drawHero() {
+  const { x, y, face, step } = hero.walker;
+  sprite.style.setProperty('--x', String(x));
+  sprite.style.setProperty('--y', String(y));
+  sprite.style.setProperty('--face', String(face));
+  sprite.style.setProperty('--step', String(step));
 }
 
 function walkTo(id: SectionId, instantly: boolean) {
   window.clearInterval(timer);
-  party.headTo(id);
+  hero.headTo(id);
   if (instantly) {
-    while (party.step());
-    drawParty();
+    while (hero.step());
+    drawHero();
     return;
   }
   timer = window.setInterval(() => {
-    if (!party.step()) window.clearInterval(timer);
-    drawParty();
+    if (!hero.step()) window.clearInterval(timer);
+    drawHero();
   }, STEP_MS);
 }
 

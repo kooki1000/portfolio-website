@@ -12,7 +12,7 @@ import { BUILT } from '../logic/script.ts';
 import { scrollAlong } from '../logic/view.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import { glow } from './air.ts';
-import { COMPANIONS, Person } from './town.ts';
+import { Person } from './town.ts';
 
 const SHEETS: Record<RoomKey, string> = {
   temple: templeUrl,
@@ -56,7 +56,6 @@ export class RoomScene extends Phaser.Scene {
   private room!: Room;
   private built = false;
   private hero!: Person;
-  private companions: [Person, number][] = [];
   private pictures: { layer: Layer; day: Picture; night: Picture }[] = [];
   private halos: Phaser.GameObjects.Image[] = [];
   /** How far into night the room is: 0 day, 1 night. */
@@ -112,7 +111,6 @@ export class RoomScene extends Phaser.Scene {
         .setBlendMode(Phaser.BlendModes.SCREEN);
     });
     this.hero = new Person(this, 'hero');
-    this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
     this.built = true;
     this.hooks.ready();
     if (!calm) this.cameras.main.fadeIn(220, 12, 8, 40);
@@ -148,15 +146,11 @@ export class RoomScene extends Phaser.Scene {
     return image;
   }
 
-  /** Move the characters and the view to where the walker now is, and light the room. */
+  /** Move the visitor and the view to where the walker now is, and light the room. */
   private draw(time: number, milliseconds: number) {
     const { walker, room } = this;
     const step = walker.moving ? Math.floor(walker.distance / 9) % 2 : 0;
     this.hero.place(walker.x, walker.y + 0.2, walker.facing, step);
-    this.companions.forEach(([person, behind], i) => {
-      const at = walker.follower(behind);
-      person.place(at.x, at.y, at.facing, walker.moving ? (step + i + 1) % 2 : 0);
-    });
     const { width, height } = this.scale;
     const x = scrollAlong(walker.x, width, room.w);
     const rest = scrollAlong(walker.y - 14, height, room.h);
@@ -225,6 +219,5 @@ export class RoomScene extends Phaser.Scene {
     const lamps = room.lamps.filter((lamp) => shows({ stamps: lamp[7] }, stamps));
     const tint = (at: { x: number; y: number }) => lightAt(lamps, AIR, at.x, at.y, night);
     this.hero.light(tint(walker));
-    for (const [person, behind] of this.companions) person.light(tint(walker.follower(behind)));
   }
 }

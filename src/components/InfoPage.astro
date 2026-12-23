@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { GAME_PATHS, QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
+import GamepadIcon from './GamepadIcon.astro';
 import HeaderCard from './HeaderCard.astro';
 import InfoSection from './InfoSection.astro';
 import LanguageToggle from './LanguageToggle.astro';
@@ -29,6 +30,7 @@ const info = entry.data;
     ))}
     <LanguageToggle lang={lang} label={info.ui.language} />
     <a class="cmd game-link" href={GAME_PATHS[lang]}>
+      <GamepadIcon />
       {info.ui.game}
     </a>
   </nav>
@@ -149,10 +151,11 @@ const info = entry.data;
       font-size: 20px;
     }
 
+    /* A different place to go, so it is gold and has its own icon. */
     .game-link {
+      gap: 8px;
       border-top: 2px solid var(--ring-light);
       color: var(--accent);
-      font-size: 18px;
     }
   }
 

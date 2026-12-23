@@ -90,18 +90,6 @@ test('slides round the corner of a bridge instead of stopping', () => {
   assert.ok(walker.y > town.river[1], `stopped at ${walker.x}, ${walker.y}`);
 });
 
-test('keeps the companions behind the visitor', () => {
-  const walker = arrive();
-  assert.ok(walker.follower(18).y > walker.y);
-  // The same spacing whether the screen draws 30 or 120 times a second.
-  for (const frame of [1 / 30, FRAME, 1 / 120]) {
-    const walker = arrive();
-    for (let s = 0; s < 1; s += frame) walker.update(frame, { ...NO_KEYS, up: true });
-    assert.ok(Math.abs(walker.follower(18).y - walker.y - 18) < 1, `at ${frame}`);
-    assert.ok(Math.abs(walker.follower(36).y - walker.y - 36) < 1, `at ${frame}`);
-  }
-});
-
 test('finds the person or thing under a click', () => {
   const [spot] = spots;
   assert.equal(spotAt(spots, spot.hit[0] + 1, spot.hit[1] + 1)?.key, spot.key);

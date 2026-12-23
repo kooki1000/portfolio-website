@@ -15,12 +15,6 @@ import { SkyLantern } from './sky.ts';
 
 /** A character frame in chars.png. Each look has two walk frames across and four facings down. */
 const FRAME = { width: 16, height: 25 };
-/** How far each companion walks behind the visitor. */
-export const COMPANIONS = [
-  ['mage', 18],
-  ['knight', 36],
-] as const;
-
 /** Everything that stands on the ground: [frame, x, y, depth]. */
 const STANDING: [string, number, number, number][] = [
   ...TOWN.props,
@@ -99,7 +93,6 @@ export class Person {
 export class TownScene extends Phaser.Scene {
   private failed = false;
   private hero!: Person;
-  private companions: [Person, number][] = [];
   private markers: [string, number, Phaser.GameObjects.Graphics][] = [];
   private seals = new Map<string, Phaser.GameObjects.Graphics>();
   private light!: Light;
@@ -153,7 +146,6 @@ export class TownScene extends Phaser.Scene {
       this.seals.set(key, this.seal(x, y - 32));
     }
     this.hero = new Person(this, 'hero');
-    this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
     this.gather();
     this.light = new Light(this);
     this.lantern = new SkyLantern(this, this.lit.has('merge'));
@@ -213,30 +205,28 @@ export class TownScene extends Phaser.Scene {
 
   /** The red seal that takes the lantern's place once the stamp is won. */
   private seal(x: number, y: number) {
+    // The circle is an even number of pixels across, so the lantern is too.
     return this.add
       .graphics()
       .fillStyle(0xc4303c)
       .fillCircle(0, 0, 6)
       .fillStyle(0xfff0e0)
-      .fillRect(-2, -3, 5, 7)
-      .fillRect(-1, -4, 3, 9)
+      .fillRect(-2, -3, 4, 6)
+      .fillRect(-1, -4, 2, 8)
       .fillStyle(0xc4303c)
-      .fillRect(-2, 0, 5, 1)
+      .fillRect(-2, -2, 4, 1)
+      .fillRect(-2, 1, 4, 1)
       .setPosition(x, y)
       .setDepth(OVERHEAD + 1)
       .setVisible(false);
   }
 
-  /** Move the characters and the view to where the walker now is. */
+  /** Move the visitor and the view to where the walker now is. */
   private draw(time: number, milliseconds: number) {
     const { walker } = this;
     const step = walker.moving ? Math.floor(walker.distance / 9) % 2 : 0;
-    // A shade in front of a companion standing on the same spot.
+    // A shade in front of whatever stands on the same line.
     this.hero.place(walker.x, walker.y + 0.2, walker.facing, step);
-    this.companions.forEach(([person, behind], i) => {
-      const at = walker.follower(behind);
-      person.place(at.x, at.y, at.facing, walker.moving ? (step + i + 1) % 2 : 0);
-    });
 
     // The view follows the visitor, or the festival, and stops at the town's edges.
     const { width, height } = this.scale;
