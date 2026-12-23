@@ -65,7 +65,8 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/game/data/festival.ts` | The lantern festival's show and where it puts things |
 | `src/game/data/koi-art.json` | Where each of Greedy Koi's pictures sits in its sheet. Written by `tools/art/koi.py`. |
 | `src/game/data/day.ts`, `light.ts` | The timings of the festival day, and the look of each light |
-| `src/game/data/sound.ts` | Every sound, as the tones and hiss it is made of. `src/game/ui/sound.ts` plays them. |
+| `src/game/data/sound.ts` | Every sound effect, as the tones and hiss it is made of. `src/game/ui/sound.ts` plays them. |
+| `src/game/data/music.ts` | The music's notes and instruments. `src/game/ui/music.ts` plays them. |
 | `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |
 | `src/game/data/rooms.json` | The doors, spots and solid areas of the six rooms. Written by `tools/art/rooms.py`. |
 | `src/assets/game/` | The game's pixel art, also written by the art scripts |
@@ -98,7 +99,7 @@ These help, but no ranking is guaranteed.
 
 **Information page:** static HTML and CSS. The scene is a 480 × 300 PNG scaled ×3 with `image-rendering: pixelated`, under one translucent layer. Windows are plain HTML and CSS. The walking characters are small elements using sprite sheets, moved by a timer and aimed by the scroll position. It needs no canvas, WebGL or game engine.
 
-**Game page:** a Phaser canvas that fills the window, sized so that each art pixel is a whole number of screen pixels. Dialogue boxes are drawn in HTML over the canvas, so Japanese and Chinese text stays sharp and translations live with the rest of the text. Lantern Merge stacks its lanterns with Phaser's Matter physics, stepped at a fixed rate so that a round plays the same on every screen. Night is one dark layer multiplied over the town. It is painted on a canvas the size of the view, with a pool of light at each lamp and window, and repainted only when the view or the light changes. Where a browser has no WebGL, Phaser draws the same picture on a 2D canvas, only without the lamp light on people indoors. The visit (where the visitor stands, their stamps and best scores, the secrets they have found and the time of day) is kept in the browser's local storage, so it stays on their own device. Sounds are made with the Web Audio API, not Phaser's sound system, which is switched off. Whether sound is on is kept apart from the visit, so that starting over leaves it be.
+**Game page:** a Phaser canvas that fills the window, sized so that each art pixel is a whole number of screen pixels. Dialogue boxes are drawn in HTML over the canvas, so Japanese and Chinese text stays sharp and translations live with the rest of the text. Lantern Merge stacks its lanterns with Phaser's Matter physics, stepped at a fixed rate so that a round plays the same on every screen. Night is one dark layer multiplied over the town. It is painted on a canvas the size of the view, with a pool of light at each lamp and window, and repainted only when the view or the light changes. Where a browser has no WebGL, Phaser draws the same picture on a 2D canvas, only without the lamp light on people indoors. The visit (where the visitor stands, their stamps and best scores, the secrets they have found and the time of day) is kept in the browser's local storage, so it stays on their own device. Sounds and music are made with the Web Audio API, not Phaser's sound system, which is switched off. Whether sound is on, and how high the music and effects are turned, are kept apart from the visit, so that starting over leaves them be.
 
 ## Workflow
 
