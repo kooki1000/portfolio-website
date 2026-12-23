@@ -43,6 +43,7 @@ export function createIndoors(options: {
 }) {
   const { root, walker, words, dialogue } = options;
   const panel = root.querySelector<HTMLElement>('[data-indoors]')!;
+  const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
   const name = panel.querySelector<HTMLElement>('[data-room-name]')!;
   const doors = TOWN.spots.filter(({ key }) => roomAt(ROOMS, key));
   let inside: { key: RoomKey; door: string; dark: boolean } | null = null;
@@ -56,6 +57,8 @@ export function createIndoors(options: {
     const dark = options.dark();
     inside = { key, door, dark };
     dialogue.close();
+    // No frame runs while the picture is fetched, so the prompt at the door is put away here.
+    prompt.hidden = true;
     walker.walkOn(groundIn(room, dark));
     // In through the door, facing up, and a few steps into the room.
     walker.jump(x, ARRIVE.from, 1);

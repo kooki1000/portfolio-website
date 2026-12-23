@@ -101,7 +101,7 @@ The temple bell hangs here. Ringing it turns day into night, or night into day.
 | Shopkeeper | Day | 226, 104, 20, 24 | Shopkeeper: “A hundred lanterns left. Sell them cheap now, or wait for dusk? What would you do?” | 店主「提灯が百個も残ってましてね。今のうちに安く売るか、日暮れまで待つか。お客さんならどうします？」 |
 | Shopkeeper | Night | 226, 104, 20, 24 | Shopkeeper: “The moment the sun set, in they all came. Look, nearly sold out!” | 店主「日が落ちたとたん、大にぎわいでしたよ。ごらんのとおり、ほぼ売り切れです」 |
 | Price board | Both | 42, 46, 68, 42 | “Paper lanterns, three for 10 G.” The ink is still wet. | 「提灯　三つで10G」。墨がまだ乾いていません。 |
-| Trade map | Both | 360, 30, 76, 58 | Three ports are marked on the map. Red thread ties each of them to this town. | 地図の三つの港には印があり、どれも赤い糸でこの町と結ばれています。 |
+| Trade map | Both | 328, 30, 64, 58 | Three ports are marked on the map. Red thread ties each of them to this town. | 地図の三つの港には印があり、どれも赤い糸でこの町と結ばれています。 |
 | Ledger | Both | 256, 118, 30, 18 | The ledger notes who bought what, and why. One line reads: “likes the round ones”. | 帳面には、誰が何をなぜ買ったかが書いてあります。ある行には「丸いのがお好き」。 |
 | Crates | Both | 362, 142, 74, 60 | Crates fresh off the boats, each stamped with its port’s mark. | 船から降ろしたばかりの木箱。それぞれに港の印が押してあります。 |
 | Glass floats | Both | 120, 46, 44, 38 | Blue glass floats turn slowly in the window. | 窓辺で、青いガラスの浮き玉がゆっくり回っています。 |
@@ -127,10 +127,10 @@ By day the shopkeeper’s question offers two answers:
 | Spot | When | Box | English | Japanese |
 | --- | --- | --- | --- | --- |
 | On entry | Day | | Warm mats and the smell of roasted tea. | 畳はぽかぽか。ほうじ茶の香りがします。 |
-| On entry | Night | | The shop is closed, but the door was never locked. | 店じまいのあとですが、戸は開いたままです。 |
+| On entry | Night | | The shop is closed, but the door was never locked. | 店じまいのあとですが、鍵はかかっていませんでした。 |
 | Tea master | Day | 182, 164, 20, 28 | Tea master: “Stuck on something? Drink first. A rushed answer comes out bitter.” | 茶屋の主「考えごとがあるなら、まず一服。急いで出した答えは、渋くなるものですよ」 |
 | Tea master | Night | 182, 200, 22, 30 | The tea master is fast asleep. The cats pretend not to notice. | 茶屋の主はぐっすり眠っています。猫たちは知らんぷりです。 |
-| Scroll | Both | 264, 24, 40, 72 | The scroll reads 箸, 橋, 端: chopsticks, bridge, edge. All are “hashi”. Only the pitch tells them apart. | 掛け軸には「箸・橋・端」。どれも読みは「はし」。聞き分ける手がかりは、声の高低です。 |
+| Scroll | Both | 264, 24, 40, 72 | The scroll reads 箸, 橋, 端: chopsticks, bridge, edge. All are “hashi”. Only the pitch tells them apart. | 掛け軸には「箸・橋・端」。どれも読みは「はし」。聞き分ける手がかりは、音の高低です。 |
 | Kettle | Both | 228, 148, 30, 34 | The iron kettle hisses. The roasted tea is nearly ready. | 鉄瓶がしゅんしゅん鳴っています。ほうじ茶がもうすぐ入りそうです。 |
 | Go board | Both | 78, 164, 60, 40 | A game of go, left halfway. Black has been thinking for a very long time. | 打ちかけの碁盤。黒番は、ずいぶん長いこと考えているようです。 |
 | Card table | Day | 360, 192, 30, 44 | A bridge score sheet, signed with four paw prints. | ブリッジの得点表。署名は、肉球が四つです。 |
@@ -177,10 +177,10 @@ By day the shopkeeper’s question offers two answers:
 | On entry | Night | | The workshop is empty. Something booms overhead. | 工房はもぬけの殻。頭の上で、どーんと音がしました。 |
 | Apprentice | Day | 220, 116, 20, 24 | Apprentice: “Get one link wrong and the sky stays dark. So I check it again and again.” | 弟子「順番をひとつ間違えると、空がしーんとするんです。だから何度も確かめるんですよ」 |
 | Chalk plan | Both | 150, 30, 150, 66 | A chalk plan of circles and arrows. One spark at the start, and everything else follows. | 黒板には丸と矢印の設計図。火をつけるのは最初の一つだけ。あとは順に伝わっていきます。 |
-| Notebook | Both | 256, 130, 32, 20 | Test notes. “No. 1: too loud. No. 14: too green. No. 30: just right.” | 試し打ちの記録。「一号、音が大きすぎ。十四号、緑が濃すぎ。三十号、よし！」 |
+| Notebook | Both | 256, 130, 32, 20 | Test notes. “No. 1: too loud. No. 14: too green. No. 30: just right.” | 試し打ちの記録。「一回目、音が大きすぎ。十四回目、緑が濃すぎ。三十回目、よし！」 |
 | Shell racks | Both | 40, 100, 84, 90 | Round shells of every size. Each one has its own place in the plan. | 大小の花火玉。一つ一つに、出番が決まっています。 |
 | Ladder | Day | 322, 18, 48, 96 | A ladder to the roof deck. A pair of boots waits beside it. | 屋根の上へ続くはしごです。そばに長靴がそろえてあります。 |
-| Ladder | Night | 322, 18, 48, 96 | Through the hatch, a burst of gold. Everyone is up on the roof. | はしごの上に、金色の花火がひらきました。みんな屋根の上にいるようです。 |
+| Ladder | Night | 322, 18, 48, 96 | Through the hatch, a burst of gold. Everyone is up on the roof. | はしごの先の天窓に、金色の花火がぱっとひらきました。みんな屋根の上にいるようです。 |
 | Water and sand | Both | 412, 212, 44, 30 | Water and sand beside every post. No flames in here. | どの柱のそばにも、水と砂が置いてあります。 |
 
 ## How they are built

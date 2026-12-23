@@ -274,7 +274,7 @@ def futon(r, x, y, cover, sleeper=False):
 
 def inn(night):
     r = Room(night, seed=23)
-    r.plaster_wall(posts=(24, 112, 258, 360, 450))
+    r.plaster_wall(posts=(24, 112, 258, 384, 450))
     r.planks(RX0, FLOOR, RX1 - RX0, LIP - FLOOR)
 
     # raised tatami with the guests' bedding, on the right
@@ -303,15 +303,15 @@ def inn(night):
     r.round_window(286, 56, 22)
 
     # star chart, hung where the telescope can look past it
-    r.box(376, 30, 62, 46, '#1c2458', O)
-    r.rect(375, 28, 64, 3, '#e8b050')
-    r.rect(375, 75, 64, 3, '#e8b050')
-    stars = [(384, 62), (394, 46), (408, 52), (420, 38), (428, 60), (412, 68)]
+    r.box(316, 30, 62, 46, '#1c2458', O)
+    r.rect(315, 28, 64, 3, '#e8b050')
+    r.rect(315, 75, 64, 3, '#e8b050')
+    stars = [(324, 62), (334, 46), (348, 52), (360, 38), (368, 60), (352, 68)]
     for a, b in zip(stars, stars[1:]):
         r.line([a, b], '#6c78b8')
     for x, y in stars:
         r.rect(x - 1, y - 1, 3, 3, '#ffe39a')
-    r.ell(384, 35, 9, 9, '#48a8d8', O)
+    r.ell(324, 35, 9, 9, '#48a8d8', O)
 
     # front desk with the guest book, the innkeeper behind it
     with r.stand('keeper', 130):
@@ -412,17 +412,17 @@ def shop(night):
     r.planks(RX0, FLOOR, RX1 - RX0, LIP - FLOOR, ('#94643c', '#9c6840', '#8c5c38'))
 
     # shelves of stock: full by day, nearly bare after dusk
-    r.box(176, 28, 170, 72, '#5c3424', O)
+    r.box(176, 28, 146, 72, '#5c3424', O)
     keep = {(0, 2), (1, 5), (2, 0)}
     cols = ['#f09c38', '#ffd064', '#f06038', '#f0a0b8', '#ffb040']
-    for k in range(9):
-        if not night or (0, k) in keep:
-            small_lantern(r, 182 + k * 18, 34, cols[k % 5])
     for k in range(8):
+        if not night or (0, k) in keep:
+            small_lantern(r, 181 + k * 18, 34, cols[k % 5])
+    for k in range(7):
         if not night or (1, k) in keep:
-            r.jar(183 + k * 20, 61, ['#48689c', '#38888a', '#b85040', '#8c7cb0'][k % 4])
+            r.jar(182 + k * 20, 61, ['#48689c', '#38888a', '#b85040', '#8c7cb0'][k % 4])
     for k in range(6):
-        x = 182 + k * 27
+        x = 181 + k * 23
         if not night or (2, k) in keep:
             if k % 2:
                 r.box(x, 85, 20, 9, '#c8a870', O)
@@ -431,7 +431,7 @@ def shop(night):
                 r.ell(x + 2, 82, 15, 13, '#c89c48', O)
                 r.ell(x + 6, 85, 7, 6, '#5c3424', O)
     for y in (51, 75, 95):
-        r.box(176, y, 170, 5, '#a87048', O)
+        r.box(176, y, 146, 5, '#a87048', O)
 
     # window with blue glass floats
     def floats(cv):
@@ -449,14 +449,14 @@ def shop(night):
     r.word(48, 66, '三つ10G', '#2a1c30')
 
     # a map with three ports, each tied to the town by red thread
-    r.box(360, 30, 76, 58, '#6a4030', O)
-    r.box(363, 33, 70, 52, '#d8c8a0', O)
-    r.poly([(364, 34), (392, 34), (386, 46), (374, 50), (364, 64)], '#8cac68')
-    r.poly([(432, 34), (414, 36), (420, 52), (432, 58)], '#8cac68')
-    r.poly([(400, 84), (410, 68), (432, 74), (432, 84)], '#8cac68')
-    r.ell(394, 56, 8, 8, '#f09c38', O)
-    for x, y, c in ((374, 42, '#c84838'), (424, 45, '#2c5c8c'), (419, 76, '#d86890')):
-        r.line([(398, 60), (x, y)], '#c84838')
+    r.box(328, 30, 64, 58, '#6a4030', O)
+    r.box(331, 33, 58, 52, '#d8c8a0', O)
+    r.poly([(332, 34), (355, 34), (350, 46), (340, 50), (332, 64)], '#8cac68')
+    r.poly([(388, 34), (373, 36), (378, 52), (388, 58)], '#8cac68')
+    r.poly([(362, 84), (370, 68), (388, 74), (388, 84)], '#8cac68')
+    r.ell(356, 56, 8, 8, '#f09c38', O)
+    for x, y, c in ((340, 42, '#c84838'), (381, 45, '#2c5c8c'), (377, 76, '#d86890')):
+        r.line([(360, 60), (x, y)], '#c84838')
         r.ell(x - 3, y - 3, 7, 7, c, O)
 
     # counter: abacus, ledger, scale
@@ -535,7 +535,7 @@ def shop(night):
     r.spot('keeper', 236, 172, 26, (226, 104, 20, 24), verb='Talk')
     r.spot('ledger', 276, 172, 20, (256, 118, 30, 18))
     r.spot('price', 80, 120, 26, (42, 46, 68, 42))
-    r.spot('map', 398, 122, 28, (360, 30, 76, 58))
+    r.spot('map', 360, 122, 28, (328, 30, 64, 58))
     r.spot('crates', 398, 224, 26, (362, 142, 74, 60))
     r.spot('floats', 142, 120, 24, (120, 46, 44, 38))
     return r
