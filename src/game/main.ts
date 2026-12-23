@@ -369,11 +369,12 @@ function start() {
   };
 
   /**
-   * Where the foot of the prompt goes: over the thing, unless that is under a corner window, as for
-   * things high on a room's back wall. Then it comes down to just below the window.
+   * Where the foot of the prompt goes: over the thing, unless that would cut it off at the top of the
+   * screen or put it under a corner window, as for things high on a room's back wall. Then it comes
+   * down to where all of it shows.
    */
   function clearOfCorners(at: { x: number; y: number }, half: number, height: number) {
-    let foot = at.y;
+    let foot = Math.max(at.y, height + 8);
     for (const corner of corners) {
       const { width, left, right, top, bottom } = corner.getBoundingClientRect();
       // A window that is put away has no width.
@@ -487,7 +488,7 @@ function start() {
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
     lanterns: () => secrets.lanterns,
-    level: () => day.level,
+    level: () => day.shown(calm.matches),
     festival: () => ({ show: festival.time, on: festival.on }),
     view: (visitor) => festival.view(visitor, calm.matches),
     bang: () => sound.play('firework'),
@@ -551,7 +552,7 @@ function start() {
     showPrompt();
     showHint();
     // The maps turn with the light.
-    const map = mapAt?.(day.level) ?? null;
+    const map = mapAt?.(day.shown(calm.matches)) ?? null;
     if (map && map !== mapped) hud.picture((mapped = map));
     hud.update(zoom, x, y, indoors.position());
     if (wasMoving && !walker.moving) keep();
@@ -614,7 +615,8 @@ function start() {
   // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
     (document.activeElement as HTMLElement | null)?.blur();
-    if (festival.running) return;
+    // Nor while a room is on its way in: the click would be kept, and walked to once inside.
+    if (festival.running || indoors.arriving) return;
     if (playing) {
       miniGames[playing].click?.(fromMiddle(event));
       return;

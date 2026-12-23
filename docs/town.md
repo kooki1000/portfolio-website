@@ -54,7 +54,7 @@ The same view at night:
 | --- | --- | --- |
 | ![The temple courtyard in the afternoon](images/town/time-afternoon.png) | ![The temple courtyard in the evening](images/town/time-evening.png) | ![The temple courtyard at night](images/town/time-night.png) |
 
-The light changes gradually, and the title shows which part of the day it is.
+The light changes gradually, and the title shows which part of the day it is. With motion reduced it does not fade: each part has one light, which changes as the title does. Markers, lamps, fireflies and the star also hold still.
 
 | Time | When | How it looks |
 | --- | --- | --- |

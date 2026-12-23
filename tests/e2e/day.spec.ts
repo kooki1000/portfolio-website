@@ -94,3 +94,22 @@ test('points to the next stamp until it is won, which brings evening closer', as
   // Another game's keeper may be pointed to now, but not this one.
   await expect(hint(page).filter({ visible: true, hasText: 'Temple courtyard' })).toHaveCount(0);
 });
+
+test('leaves the picture alone when motion is reduced, by day and by night', async ({ page }) => {
+  await arrive(page);
+  // The town itself, with everything over it hidden.
+  const picture = () =>
+    page.screenshot({ style: '[data-game] > :not([data-canvas]) { visibility: hidden; }' });
+  for (const time of ['day', 'night']) {
+    if (time === 'night') {
+      await page.keyboard.press('KeyN');
+      await page.keyboard.press('KeyN');
+      await expect(page.locator('[data-part]')).toHaveText('Night');
+    }
+    // Long enough for the clock to move the light on, or a lamp to waver, if it were going to.
+    await page.waitForTimeout(500);
+    const before = await picture();
+    await page.waitForTimeout(1700);
+    expect((await picture()).equals(before), time).toBe(true);
+  }
+});

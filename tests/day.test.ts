@@ -25,6 +25,24 @@ test('changes the light gradually, or at once when motion is reduced', () => {
   assert.equal(day.level, DAY.stamp / DAY.end);
 });
 
+test('draws one light for each part of the day when motion is reduced', () => {
+  const day = new Day();
+  const drawn = () => {
+    day.follow(0, true);
+    return day.shown(true);
+  };
+  day.pass(DAY.evening - 1);
+  assert.equal(drawn(), 0);
+  day.pass(1);
+  assert.equal(drawn(), 0.5);
+  day.pass(DAY.night - DAY.evening - 1);
+  assert.equal(drawn(), 0.5);
+  day.pass(1);
+  assert.equal(drawn(), 1);
+  // Without it, the light is whatever it has got to.
+  assert.equal(day.shown(false), day.level);
+});
+
 test('brings night after two stamps', () => {
   const day = new Day();
   day.pass(DAY.stamp);
