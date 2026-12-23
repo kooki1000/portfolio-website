@@ -3,8 +3,9 @@ import town from '../../src/game/data/town.json' with { type: 'json' };
 import { arrive, walkTo } from './visit.ts';
 
 const monk = town.spots.find((s) => s.key === 'merge')!;
-const score = (page: Page) => page.locator('[data-score]');
-const best = (page: Page) => page.locator('[data-best]');
+const windows = (page: Page) => page.locator('[data-game-ui="merge"]');
+const score = (page: Page) => windows(page).locator('[data-score]');
+const best = (page: Page) => windows(page).locator('[data-best]');
 const state = (page: Page) => page.evaluate(() => window.lanternTown!.merge.state());
 
 /** Walk up to the monk and take the offer. */
@@ -12,7 +13,7 @@ async function play(page: Page) {
   await walkTo(page, monk.x, monk.y);
   await page.locator('[data-prompt]').click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Lantern Merge' })).toBeVisible();
+  await expect(windows(page).getByRole('heading', { name: 'Lantern Merge' })).toBeVisible();
 }
 
 /** Drop a lantern at x, from the middle of the table, and let it settle. */
@@ -46,7 +47,7 @@ test('plays a round, earns the stamp and keeps the score', async ({ page }) => {
   // The biggest flies off, which is what the stamp is for.
   await drop(page, 40, 4);
   await drop(page, 40, 4);
-  await expect(page.getByText('Stamp earned!')).toBeVisible();
+  await expect(windows(page).getByText('Stamp earned!')).toBeVisible();
   const reached = await score(page).textContent();
   await expect(best(page)).toHaveText(reached!);
 
@@ -72,9 +73,10 @@ test('ends the round when the table spills, and can start another', async ({ pag
     }
     merge.advance(3);
   });
-  await expect(page.getByRole('alertdialog')).toContainText('The lanterns spilled over.');
-  await page.getByRole('button', { name: 'Play again' }).click();
-  await expect(page.getByRole('alertdialog')).toBeHidden();
+  const over = windows(page).getByRole('alertdialog');
+  await expect(over).toContainText('The lanterns spilled over.');
+  await over.getByRole('button', { name: 'Play again' }).click();
+  await expect(over).toBeHidden();
   await expect(score(page)).toHaveText('0');
   expect((await state(page)).sizes).toEqual([]);
 });
@@ -87,7 +89,7 @@ test('goes back to town, and can be turned down', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Not now' }).click();
   await expect(page.locator('[data-message]')).toBeHidden();
-  await expect(page.locator('[data-merge]')).toBeHidden();
+  await expect(windows(page).locator('[data-merge]')).toBeHidden();
 
   await play(page);
   // The map stays shut while a game has the screen.
@@ -96,7 +98,7 @@ test('goes back to town, and can be turned down', async ({ page }) => {
   // Leaving with lanterns on the table, and coming back to a clear one.
   await drop(page, 0);
   await page.getByRole('button', { name: 'Back to town' }).click();
-  await expect(page.locator('[data-merge]')).toBeHidden();
+  await expect(windows(page).locator('[data-merge]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Map', exact: true })).toBeVisible();
   await play(page);
   expect((await state(page)).sizes).toEqual([]);

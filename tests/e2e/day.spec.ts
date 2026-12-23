@@ -71,10 +71,15 @@ test('points to the next stamp until it is won, which brings evening closer', as
       merge.advance(seconds);
     }
   });
-  await expect(page.locator('[data-earned]')).toBeVisible();
+  await expect(page.locator('[data-game-ui="merge"] [data-earned]')).toBeVisible();
   await page.keyboard.press('Escape');
   expect((await day(page)).clock).toBeGreaterThanOrEqual(before + 45);
   await expect(part(page)).not.toHaveText('Afternoon');
   await walkTo(page, town.start[0], town.start[1]);
-  await expect(hint(page)).toBeHidden();
+  // Give the town two frames to redraw what it shows.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  // Another game's keeper may be pointed to now, but not this one.
+  await expect(hint(page).filter({ visible: true, hasText: 'Temple courtyard' })).toHaveCount(0);
 });
