@@ -219,6 +219,23 @@ def temple():
         cv.rect(212 - i * 5, y + 3, 56 + i * 10, 1, '#9a847c')
 
 
+# The inn's sign, the same bed as on the game's inn (build.py).
+BED = [
+    'kkkk..................',
+    'kWwk..................',
+    'kWwk..kkk.............',
+    'kWwk.kpppk.kkkkkkkkkkk',
+    'kWwkkpppppkGGGGGGGkWwk',
+    'kWwkksssssgggggggggWwk',
+    'kWwwwwwwwwwwwwwwwwwWwk',
+    'kWwkkkkkkkkkkkkkkkkWwk',
+    'kWwk..............kWwk',
+    'kkkk..............kkkk',
+]
+BED_COLOURS = {'k': O, 'w': '#8a5434', 'W': '#b8844c', 'p': '#ffffff', 's': '#c8c4dc',
+               'g': '#5c8c68', 'G': '#8cb48c'}
+
+
 def house(x, y, w, colours, sign):
     """A town house 80 art px tall. (x, y) is its top left."""
     shadow([(x + w - 4, y + 6), (x + w + 18, y + 22), (x + w + 18, y + 74), (x + w - 4, y + 74)], 80)
@@ -246,12 +263,7 @@ def house(x, y, w, colours, sign):
         return
     cv.box(sx, y + 40, 26, 13, '#fff0cc', O)
     if sign == 'inn':
-        # A bed seen from the side: headboard, pillow, green blanket and legs.
-        cv.rect(sx + 5, y + 42, 2, 9, WOOD_DARK)
-        cv.rect(sx + 7, y + 47, 14, 3, WOOD)
-        cv.rect(sx + 7, y + 45, 4, 2, '#ffffff')
-        cv.rect(sx + 11, y + 44, 10, 3, '#5c8c5c')
-        cv.rect(sx + 20, y + 46, 1, 5, WOOD_DARK)
+        cv.sprite(sx + 2, y + 41, BED, BED_COLOURS)
     elif sign == 'shop':
         cv.ell(sx + 9, y + 43, 9, 9, '#48a8d8', O)
         cv.rect(sx + 12, y + 41, 3, 3, O)
