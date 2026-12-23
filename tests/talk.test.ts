@@ -46,7 +46,9 @@ test('has something to say for every person and thing', () => {
     if (verb !== 'Enter') assert.ok(scriptFor(key, words).lines.length, key);
   }
   assert.equal(scriptFor('fried', words).choices?.length, 2);
-  assert.deepEqual(scriptFor('lanternA', words).lines, ['lantern']);
+  // A hidden lantern is dim alone, and says so until both have been touched.
+  assert.deepEqual(scriptFor('lanternA', words).lines, ['lanternA']);
+  assert.deepEqual(scriptFor('lanternB', words, new Set(), false, true).lines, ['lanternBWon']);
   assert.deepEqual(scriptFor('merge', words).lines, ['merge']);
   assert.deepEqual(scriptFor('merge', words, new Set(['merge'])).lines, ['mergeWon']);
   assert.equal(scriptFor('merge', words).choices?.[0].action, 'merge');

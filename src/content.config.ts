@@ -228,7 +228,11 @@ const game = defineCollection({
       well: lines,
       napcat: lines,
       cats: lines,
-      lantern: lines,
+      /* The two hidden lanterns, alone and once both are found. */
+      lanternA: lines,
+      lanternAWon: lines,
+      lanternB: lines,
+      lanternBWon: lines,
       boat: lines,
       star: lines,
       chime0: lines,

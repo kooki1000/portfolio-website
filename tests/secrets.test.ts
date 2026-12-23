@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import town from '../src/game/data/town.json' with { type: 'json' };
-import { byPond, HIDDEN, SECRETS, Secrets } from '../src/game/logic/secrets.ts';
+import { byPond, HIDDEN, PAIR, SECRETS, Secrets, shineOf } from '../src/game/logic/secrets.ts';
 
 const kinds = (pieces: { kind: string }[]) => pieces.map(({ kind }) => kind);
 
@@ -26,6 +26,15 @@ test('finds each of the seven in its own way', () => {
   assert.deepEqual(kinds(secrets.use('lanternB')), []);
   assert.deepEqual(kinds(secrets.wait(5, true, true)), ['whale']);
   assert.deepEqual([...secrets.found].sort(), [...SECRETS].sort());
+});
+
+test('keeps a hidden lantern dim until both have been touched', () => {
+  assert.equal(shineOf('lanternA', new Set()), 'hidden');
+  assert.equal(shineOf('lanternA', new Set(['lanternA'])), 'touched');
+  assert.equal(shineOf('lanternB', new Set(['lanternA'])), 'hidden');
+  // Then the two light up together.
+  const both = new Set([...HIDDEN, PAIR]);
+  for (const key of HIDDEN) assert.equal(shineOf(key, both), 'found');
 });
 
 test('brings the whale past someone who keeps still by the pond, once each time', () => {

@@ -1168,8 +1168,8 @@ def build_town():
     hidden_lantern('lanternB', 1078, 650)
     for x, y, r, c in [(1064, 676, 17, ORANGE), (1104, 646, 15, PINE), (1100, 694, 16, RED), (1040, 640, 13, PINE)]:
         tree(x, y, r, c, solid=(x != 1062))
-    # the first lantern waits behind the big tree on the hill
-    hidden_lantern('lanternA', 66, 122)
+    # the first lantern peeks out from behind the big tree on the hill
+    hidden_lantern('lanternA', 61, 122)
 
 
 def fallen_leaves():

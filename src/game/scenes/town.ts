@@ -3,7 +3,7 @@ import atlasUrl from '../../assets/game/atlas.png?url';
 import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
 import { TOWN } from '../data/town.ts';
-import type { SetPiece } from '../logic/secrets.ts';
+import { HIDDEN, PAIR, type SetPiece } from '../logic/secrets.ts';
 import { scrollAlong } from '../logic/view.ts';
 import type { Keys, Walker } from '../logic/walker.ts';
 import type { Point } from '../logic/collision.ts';
@@ -102,8 +102,8 @@ export class TownScene extends Phaser.Scene {
   private chimes: Phaser.GameObjects.Image[] = [];
   private sellers: [Person, number, number, number][] = [];
   /**
-   * The games whose lanterns are up, and the hidden lanterns found. A stamp won out of sight waits
-   * until the town is back.
+   * The games whose lanterns are up, and the hidden lanterns touched, with PAIR once both are. A stamp
+   * won out of sight waits until the town is back.
    */
   private readonly lit = new Set<string>();
 
@@ -184,6 +184,7 @@ export class TownScene extends Phaser.Scene {
   private gather() {
     for (const game of GAMES) if (this.hooks.stamped(game)) this.lit.add(game);
     for (const key of this.hooks.lanterns()) this.lit.add(key);
+    if (HIDDEN.every((key) => this.lit.has(key))) this.lit.add(PAIR);
   }
 
   /** A little lit lantern that bobs over a game keeper's head. */

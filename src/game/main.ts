@@ -256,10 +256,12 @@ function start() {
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
     if (indoors.use(spot)) return;
-    const script = scriptFor(spot.key, words, stamps, festival.seen);
     const touched = secrets.lanterns.size;
     const pieces = secrets.use(spot.key);
     if (secrets.lanterns.size > touched) sound.play('twinkle');
+    // After the touch, so that the second lantern is bright as soon as it is found.
+    const paired = secrets.found.has('lanterns');
+    const script = scriptFor(spot.key, words, stamps, festival.seen, paired);
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
       kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [words.secrets[kind]] : [],

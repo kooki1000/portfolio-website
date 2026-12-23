@@ -102,7 +102,7 @@ secrets:
   count: '{got} of 7 secrets found'
   whale: Something big glides under the water.
   horse: Hooves clatter along the street. A horse trots past!
-  ray: Both old lanterns are alight. A warm ray of light sweeps across the town.
+  ray: 'Tech and business light up together: building things, and putting them to work. A warm ray of light sweeps across the town.'
   rocket: A tiny rocket zips out across the water!
 
 arrival:
@@ -175,8 +175,15 @@ lines:
     - Four cats sit around a tiny table, thirteen cards each.
     - 'White cat: “One no trump.”'
     - 'Black cat: “Meow. Double.”'
-  lantern:
-    - An old paper lantern, tucked out of the way. It glows at your touch.
+  # The two hidden lanterns: tech on the hill and business in the grove.
+  lanternA:
+    - An old paper lantern marked “Tech”. It glows faintly at your touch, as if waiting for its pair.
+  lanternAWon:
+    - The lantern marked “Tech” shines brightly beside its pair.
+  lanternB:
+    - An old paper lantern marked “Business”. It glows faintly at your touch, as if waiting for its pair.
+  lanternBWon:
+    - The lantern marked “Business” shines brightly beside its pair.
   boat:
     - A cormorant boat waits by the jetty. One bird wakes up and dives in.
     - It surfaces with a golden fish, which floats up into the air as a lantern.
