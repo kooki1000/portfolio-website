@@ -1,25 +1,65 @@
-/* Plays the town's sounds with the Web Audio API. A browser lets a page make a sound only once the
-   visitor has clicked or pressed a key, and one without the API simply stays silent. */
+/* Plays the town's sounds and its music with the Web Audio API. A browser lets a page make a sound
+   only once the visitor has clicked or pressed a key, and one without the API simply stays silent. */
 import { SOUNDS, type SoundName, type Voice } from '../data/sound.ts';
-import { random } from '../logic/random.ts';
+import { gainAt, type Levels, type Volume } from '../logic/volume.ts';
+import { createMusic } from './music.ts';
+import { hiss } from './noise.ts';
 
 /** The same sound is not started again this soon, in seconds, so that a chain does not pile up. */
 const APART = 0.04;
-const MASTER = 0.8;
 
 export interface Sound {
   readonly on: boolean;
-  /** Switch sound on or off. Off cuts short whatever is being heard. */
+  /** Whether the music is going. */
+  readonly playing: boolean;
+  /** How high the music and the effects are each turned. */
+  readonly levels: Readonly<Levels>;
+  /** Switch all sound on or off. Off cuts short whatever is being heard. */
   set(on: boolean): void;
+  /** Turn the music or the effects up or down. At 0 it is silent. */
+  setLevel(kind: Volume, level: number): void;
   /** Play a sound, with every pitch multiplied by `pitch`. */
   play(name: SoundName, pitch?: number): void;
+  /** Start or stop the music, where what `hushed` goes by has changed. */
+  tune(): void;
 }
 
-export function createSound(on: boolean): Sound {
+export function createSound(options: {
+  on: boolean;
+  levels: Levels;
+  /** How dark it is, from 0 (afternoon) to 1 (night), which the music follows. */
+  light(): number;
+  /** Whether the town is out of sight for now, so that its music should wait. */
+  hushed(): boolean;
+}): Sound {
+  let { on } = options;
+  const levels = { ...options.levels };
   let audio: AudioContext | null = null;
   let out: GainNode | null = null;
-  let hiss: AudioBuffer | null = null;
+  let band: GainNode | null = null;
+  let music: ReturnType<typeof createMusic> | null = null;
   const last = new Map<SoundName, number>();
+
+  /** The music goes while it can be heard: not switched off, not turned down, not on a hidden tab. */
+  function tune() {
+    if (!audio) return;
+    const wanted =
+      on && levels.music > 0 && !document.hidden && !options.hushed() && audio.state === 'running';
+    try {
+      if (wanted) {
+        if (!band) {
+          band = audio.createGain();
+          band.gain.value = gainAt(levels.music);
+          band.connect(audio.destination);
+          music = createMusic(audio, band, options.light);
+        }
+        music!.start();
+      } else music?.stop();
+    } catch (error) {
+      console.warn('Music could not be played', error);
+    }
+  }
+  document.addEventListener('visibilitychange', tune);
 
   /** Whether the visitor has just clicked or pressed a key. Older browsers do not say. */
   const pressed = () => navigator.userActivation?.isActive ?? true;
@@ -27,25 +67,20 @@ export function createSound(on: boolean): Sound {
   function wake() {
     if (!on || !pressed()) return;
     try {
-      audio ??= new AudioContext();
+      if (!audio) {
+        audio = new AudioContext();
+        // Waking takes a moment, and the music waits for it.
+        audio.addEventListener('statechange', tune);
+      }
       if (audio.state !== 'running') void audio.resume().catch(() => {});
     } catch {
       // No sound in this browser: the town still works.
     }
+    tune();
   }
   // Ahead of the page's own listeners, so that the first press is already heard.
   for (const type of ['pointerdown', 'pointerup', 'keydown']) {
     addEventListener(type, wake, { capture: true });
-  }
-
-  /** One second of hiss, the same on every visit. */
-  function noise(context: AudioContext) {
-    if (hiss) return hiss;
-    hiss = context.createBuffer(1, context.sampleRate, context.sampleRate);
-    const data = hiss.getChannelData(0);
-    const draw = random(7);
-    for (let i = 0; i < data.length; i++) data[i] = draw() * 2 - 1;
-    return hiss;
   }
 
   function voice(context: AudioContext, to: AudioNode, part: Voice, pitch: number) {
@@ -62,7 +97,7 @@ export function createSound(on: boolean): Sound {
     let frequency: AudioParam;
     if (part.wave === 'noise') {
       const buffer = context.createBufferSource();
-      buffer.buffer = noise(context);
+      buffer.buffer = hiss(context);
       buffer.loop = true;
       const filter = context.createBiquadFilter();
       filter.type = 'bandpass';
@@ -89,6 +124,12 @@ export function createSound(on: boolean): Sound {
       return on;
     },
 
+    get playing() {
+      return !!music?.playing;
+    },
+
+    levels,
+
     set(next) {
       on = next;
       if (on) {
@@ -97,11 +138,22 @@ export function createSound(on: boolean): Sound {
       }
       out?.disconnect();
       out = null;
+      tune();
     },
+
+    setLevel(kind, level) {
+      levels[kind] = level;
+      const gain = kind === 'music' ? band : out;
+      // Eased, so that dragging the slider does not crackle.
+      if (gain && audio) gain.gain.setTargetAtTime(gainAt(level), audio.currentTime, 0.02);
+      wake();
+    },
+
+    tune,
 
     play(name, pitch = 1) {
       // A context that is not running would hold every sound and let them all out at once.
-      if (!on || !audio || (audio.state !== 'running' && !pressed())) return;
+      if (!on || !levels.effects || !audio || (audio.state !== 'running' && !pressed())) return;
       const now = audio.currentTime;
       const before = last.get(name);
       if (before !== undefined && now - before < APART) return;
@@ -109,7 +161,7 @@ export function createSound(on: boolean): Sound {
       try {
         if (!out) {
           out = audio.createGain();
-          out.gain.value = MASTER;
+          out.gain.value = gainAt(levels.effects);
           out.connect(audio.destination);
         }
         for (const part of SOUNDS[name]) voice(audio, out, part, pitch);

@@ -15,6 +15,7 @@ import type { RoomWords } from './logic/rooms.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
+import type { Levels } from './logic/volume.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
 import { RoomScene } from './scenes/room.ts';
 import { TownScene } from './scenes/town.ts';
@@ -27,7 +28,14 @@ import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
 import { createSettings } from './ui/settings.ts';
 import { createSound } from './ui/sound.ts';
-import { forgetVisit, keepSound, keepVisit, loadSound, loadVisit } from './ui/storage.ts';
+import {
+  forgetVisit,
+  keepSound,
+  keepVisit,
+  loadLevels,
+  loadSound,
+  loadVisit,
+} from './ui/storage.ts';
 
 declare global {
   interface Window {
@@ -39,6 +47,8 @@ declare global {
       walkTo(x: number, y: number): void;
       /** Run the walking on by this long at once, so that tests need not wait. */
       advance(seconds: number): void;
+      /** Whether the music is going, and how high it and the effects are turned. */
+      sound(): { music: boolean; levels: Levels };
       /** Where a point of the town, or of the room, is on the screen, in CSS pixels. */
       onScreen(x: number, y: number): { x: number; y: number };
       day: {
@@ -160,7 +170,12 @@ function start() {
   };
   addEventListener('pagehide', keep);
 
-  const sound = createSound(loadSound());
+  const sound = createSound({
+    on: loadSound(),
+    levels: loadLevels(),
+    light: () => day.shown(calm.matches),
+    hushed: () => narrow.matches || root.dataset.state !== 'ready',
+  });
 
   const dialogue = createDialogue(root, {
     instant: () => calm.matches,
@@ -526,6 +541,7 @@ function start() {
         });
       }
       root.dataset.state = 'ready';
+      sound.tune();
     },
     fail,
     frame,
@@ -612,6 +628,7 @@ function start() {
   // An open map would leave the card for narrow windows unclickable behind it.
   narrow.addEventListener('change', () => {
     if (narrow.matches) root.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+    sound.tune();
   });
 
   for (const button of root.querySelectorAll('[data-leave]')) {
@@ -736,6 +753,7 @@ function start() {
       for (let t = 0; t < seconds; t += 1 / 60) walker.update(1 / 60, NO_KEYS);
     },
     onScreen: toScreen,
+    sound: () => ({ music: sound.playing, levels: { ...sound.levels } }),
     day: {
       state: () => ({ clock: day.clock, mode: day.mode, level: day.level, part: day.part }),
       pass: (seconds) => day.pass(seconds),
