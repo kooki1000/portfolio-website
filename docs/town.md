@@ -4,7 +4,7 @@ Lantern Town is where the game page takes place: a small festival town that visi
 
 The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
 
-Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [mini-games](#mini-games), [people](#people), [secrets](#secrets), [open questions](#still-open).
+Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
 
 ## The plan
 
@@ -12,12 +12,12 @@ Contents: [the plan](#the-plan), [layout](#layout), [day and night](#day-and-nig
 - **One town, no mode menu.** Visitors walk wherever they like from the start.
 - **A light story.** You arrive on the afternoon of the lantern festival, and the goal is to get the town ready.
 - **Stamps.** Each finished game gives one, lights part of the town and brings evening closer. A small hint points to the next stop, and nothing is locked.
-- **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The full festival only happens once the stamps are collected, and the town stays open afterwards.
+- **The day passes.** Night falls by itself after a minute or two, so everyone sees it. The [full festival](#the-lantern-festival) only happens once the stamps are collected, and the town stays open afterwards.
 - **Day or night.** The visitor can switch between them.
 - **No name in the game.** The owner’s name never appears inside the game, in either language. It belongs on the information page.
 - **In Japanese.** The town is 「提灯のまち」, written with those brackets, and a lantern is always 提灯, never ランタン.
 
-Not in the mock-up yet: the goal being stated, parts of town lighting up for each stamp, the next-stop hint and the full festival.
+Not in the mock-up: the goal being stated, parts of town lighting up for each stamp, the next-stop hint and the full festival. All are in the game.
 
 ## Layout
 
@@ -156,6 +156,29 @@ Greedy Koi is built. Each cast brings a koi into the bucket, or the turtle, whic
 
 ![The preview card for Lantern Merge](images/town/screen-game.png)
 
+## The lantern festival
+
+The festival begins when the visitor has all four stamps and is back in the town. It is night for it, whatever the time was set to.
+
+A show of about twenty seconds goes round the town, with one line for each stop, so that each game’s gift comes back:
+
+| Stop | What is seen |
+| --- | --- |
+| Where the visitor stands | Garlands of lanterns over the main street come alight from west to east |
+| Hilltop | Wish lanterns rise, each with its tag |
+| Temple courtyard | Lanterns rise about the big one from Lantern Merge |
+| Rooftops | Fireworks |
+| Pond | Lanterns adrift and koi leaping |
+| Main street | Lanterns and fireworks everywhere, with one short flash |
+
+While it runs the town holds still, and the toolbar is put away except for **About me**. **Skip** or Escape ends it. It closes with a card that shows the four stamps and the secrets found, and offers **Stay for the festival** or **About me**.
+
+Afterwards the town stays dressed: the garlands, lanterns on the river and pond, lanterns going up, a firework now and then after dark, koi leaping and people out with lanterns. The elder, child, guard and scholar have something new to say first. **Watch the festival**, under the town’s name, plays the show again. **Start over** clears it all.
+
+With motion reduced, the view cuts from stop to stop and shows still pictures, with no flash.
+
+The timings, stops and places are in `src/game/data/festival.ts`.
+
 ## People
 
 Besides the four game hosts:
@@ -188,7 +211,6 @@ All seven are in the game. The count sits under the town’s name. What a secret
 
 ## Still open
 
-- What the full festival looks like.
 - Whether cormorant fishing replaces Greedy Koi.
 - What visitors should remember about the owner.
 

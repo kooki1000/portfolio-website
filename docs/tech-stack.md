@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, use its map, play its four mini-games and watch the day turn to night. Nothing is hosted yet.
+Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, use its map, play its four mini-games, watch the day turn to night and end with the lantern festival. Nothing is hosted yet.
 
 ## Site structure
 
@@ -61,6 +61,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/game/data/merge.ts` | Lantern Merge's goals and odds |
 | `src/game/data/spark.ts` | One-Spark Fireworks' goals and odds |
 | `src/game/data/wish.ts` | Wish Lanterns' goal and wind |
+| `src/game/data/festival.ts` | The lantern festival's show and where it puts things |
 | `src/game/data/koi-art.json` | Where each of Greedy Koi's pictures sits in its sheet. Written by `tools/art/koi.py`. |
 | `src/game/data/day.ts`, `light.ts` | The timings of the festival day, and the look of each light |
 | `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |
