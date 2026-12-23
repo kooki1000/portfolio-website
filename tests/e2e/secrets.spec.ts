@@ -45,6 +45,8 @@ test('counts the seven secrets as they are found, and keeps them', async ({ page
   await expect(count(page)).toHaveText('4 of 7 secrets found');
 
   await check(page, 'steamed');
+  // Uncle speaks of the Big Guest first.
+  await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Steamed' }).click();
   await expect(count(page)).toHaveText('5 of 7 secrets found');
   await page.keyboard.press('Escape');
