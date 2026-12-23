@@ -208,7 +208,9 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
 
     show(ring, !over);
     ring.setAttribute('aria-disabled', String(!choosing || (!!taught && taught !== 'bell')));
-    show(next, result?.kind === 'filled' && !fed);
+    // Once every course has been filled, any of them can be played again, one after the other.
+    const onward = !fed || state.course < STALL.courses.length - 1;
+    show(next, result?.kind === 'filled' && onward);
     show(again, result?.kind === 'yawn' || (result?.kind === 'filled' && fed));
     write('festival', actions.festive() ? words.replay : words.start);
     show(festival, result?.kind === 'filled' && fed);
