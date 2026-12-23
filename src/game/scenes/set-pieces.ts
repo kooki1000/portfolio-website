@@ -316,7 +316,8 @@ export class SetPieces {
       draw(t: number, calm: boolean) {
         movers.shake(calm ? 0 : (Math.floor(t / 0.07) % 2) * 2 - 1);
         marks.clear();
-        if (Math.floor(t * 4) % 2) return;
+        // The marks blink, unless motion is reduced.
+        if (!calm && Math.floor(t * 4) % 2) return;
         marks.fillStyle(0xff6c58);
         for (const [, x, y] of heads) {
           marks.fillRect(x - 1, y - 40, 3, 7).fillRect(x - 1, y - 31, 3, 3);
