@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, openSettings, walkTo } from './visit.ts';
+import { arrive, openSettings, redrawn, walkTo } from './visit.ts';
 
 const count = (page: Page) => page.locator('[data-secrets]');
 const said = (page: Page) => page.locator('[data-said]');
@@ -74,4 +74,34 @@ test('counts the seven secrets as they are found, and keeps them', async ({ page
   await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
   await expect(count(page)).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test('holds the whale still where motion is reduced', async ({ page }) => {
+  // Arriving as these tests do asks for less motion.
+  await arrive(page);
+  const bank = town.spots.find((s) => s.key === 'star')!;
+  await walkTo(page, bank.x, bank.y);
+  await redrawn(page);
+  // The middle of the pond, with everything over the picture hidden.
+  const [x, y] = town.pond;
+  const corner = (dx: number, dy: number) =>
+    page.evaluate(([px, py]) => window.lanternTown!.onScreen(px, py), [x + dx, y + dy]);
+  const from = await corner(-50, -20);
+  const to = await corner(30, 20);
+  const water = () =>
+    page.screenshot({
+      clip: { x: from.x, y: from.y, width: to.x - from.x, height: to.y - from.y },
+      style: '[data-game] > :not([data-canvas]) { visibility: hidden !important; }',
+    });
+  const empty = await water();
+
+  await expect(page.locator('[data-news]')).toHaveText('Something big glides under the water.', {
+    timeout: 15_000,
+  });
+  // Past its fading in, and well before it fades out.
+  await page.waitForTimeout(1500);
+  const there = await water();
+  await page.waitForTimeout(1500);
+  expect((await water()).equals(there)).toBe(true);
+  expect(there.equals(empty)).toBe(false);
 });

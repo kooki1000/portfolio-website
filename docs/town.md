@@ -225,6 +225,8 @@ Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only 
 | Dumpling argument | Pick a side | They argue twice as hard, and both slip you a free dumpling |
 | Blinking star | Click the star in the pond three times | A tiny rocket crosses the water |
 
+With motion reduced, the whale’s shadow lies still in the middle of the pond and only comes and goes, because it comes to a visitor who is standing still. The bird, the horse and the rocket, which the visitor sets off, still move.
+
 All seven are in the game. The count sits under the town’s name. What a secret sets off is also said in words, in the message box or at the bottom of the screen. What has been found is kept between visits, and **Start over** clears it. A found lantern keeps shining.
 
 ## Still open
