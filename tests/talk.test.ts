@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import town from '../src/game/data/town.json' with { type: 'json' };
 import { readSave, writeSave } from '../src/game/logic/save.ts';
-import { BUILT, scriptFor, type Words } from '../src/game/logic/script.ts';
+import { scriptFor, STAMPED, type Words } from '../src/game/logic/script.ts';
 import { nearest, type Spot } from '../src/game/logic/spots.ts';
 import { Talk } from '../src/game/logic/talk.ts';
 
@@ -71,7 +71,7 @@ test('has something to say for every person and thing', () => {
 test('gives every keeper of a game something to say once its stamp is won', () => {
   for (const lang of ['en', 'ja']) {
     const yaml = readFileSync(new URL(`../src/content/game/${lang}.yaml`, import.meta.url), 'utf8');
-    for (const key of BUILT) {
+    for (const key of STAMPED) {
       assert.match(yaml, new RegExp(`^  ${key}Won:\\n    - `, 'm'), `${lang}.yaml lacks ${key}Won`);
     }
   }

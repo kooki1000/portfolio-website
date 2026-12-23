@@ -25,8 +25,14 @@ export interface Words {
   };
 }
 
-/** The mini-games that can be played so far. Each has its entry in games/index.ts. */
-export const BUILT = ['merge', 'spark', 'koi', 'wish'] as const;
+/** The four games around town, which each give a stamp. */
+export const STAMPED = ['merge', 'spark', 'koi', 'wish'] as const;
+
+/**
+ * The mini-games that can be played. Each has its entry in games/index.ts. The dumpling stall gives no
+ * stamp: it has its own lanterns.
+ */
+export const BUILT = [...STAMPED, 'stall'] as const;
 export type GameKey = (typeof BUILT)[number];
 
 export const isBuilt = (key: string): key is GameKey => (BUILT as readonly string[]).includes(key);

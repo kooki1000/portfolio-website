@@ -30,6 +30,7 @@ games:
   spark: One-Spark Fireworks
   koi: Greedy Koi
   wish: Wish Lanterns
+  stall: Dumpling Stall
 
 # The five scenes shown before a first visit, one caption each.
 opening:
@@ -137,6 +138,40 @@ arrival:
   - Walk with the arrow keys or WASD, or click where to go. Press Enter to talk or check.
 
 # What each person and thing says. Use quotes and a name for speakers.
+stall:
+  how: The cook makes dumplings, the steamer cooks them and the helper throws them to your guest. Find the slow step and help it.
+  course: Course {n} of {total}
+  bells: Rings left
+  rings: 'Rings left: {n}'
+  lanterns: Lanterns
+  tummy: 'Tummy: {eaten} of {target}'
+  cards:
+    secondSteamer: Second steamer
+    bigSteamer: Big steamer
+    tray: Serving tray
+    closer: Steamer closer
+    secondCook: Second cook
+  spare: Spare helper
+  send:
+    cook: Send the spare helper to the cook
+    steamer: Send the spare helper to the steamer
+    helper: Send the spare helper to the helper
+  news:
+    pickOne: Pick a change, then ring the bell.
+    pickTwo: Pick two changes, then ring the bell.
+    pickSpare: Ring the bell. When a step gets stuck, click the spare helper, then that step.
+    place: Now click the glowing spot.
+    full1: Only one change. Click it again to take it back.
+    full2: Only two changes. Click one again to take it back.
+    watch: Watch where the dumplings pile up.
+    trouble: Trouble! Send the spare helper.
+    missed: Still hungry. Change something and ring again.
+    yawn: Your guest yawns. Let’s start this course again.
+    filled: 'Course filled! Lanterns earned: {n}.'
+    fed: Your guest is full, and the festival can begin.
+  next: Next course
+  again: Play again
+  festival: Start the festival
 merge:
   how: Click to drop a lantern. Two alike join into a bigger one. Grow one big enough to fly and you get a stamp.
   score: Score

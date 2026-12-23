@@ -1,7 +1,7 @@
 /* The rules for the insides of buildings: the way in and out, what is there and what is said. */
 import type { Room, RoomKey, RoomSpot } from '../data/rooms.ts';
 import { hits, type Ground, type Point } from './collision.ts';
-import { BUILT, type Script } from './script.ts';
+import { STAMPED, type Script } from './script.ts';
 import type { Keys } from './walker.ts';
 
 /** Feet this far down have gone through the doorway. */
@@ -99,7 +99,7 @@ export function roomScript(
 
 /** How many faces of the Great Lantern are lit: one for each game's stamp. */
 export const litFaces = (stamps: ReadonlySet<string>) =>
-  BUILT.filter((game) => stamps.has(game)).length;
+  STAMPED.filter((game) => stamps.has(game)).length;
 
 /**
  * Whether a picture or a light is there, with these stamps. Some come with a number of stamps, and a
@@ -111,7 +111,7 @@ export function shows(
 ): boolean {
   if (wanted !== undefined) return litFaces(stamps) === wanted;
   // With all four the lantern is painted lit and floats up, so no faces are laid over it.
-  if (face !== undefined) return litFaces(stamps) < BUILT.length && stamps.has(BUILT[face]);
+  if (face !== undefined) return litFaces(stamps) < STAMPED.length && stamps.has(STAMPED[face]);
   return true;
 }
 

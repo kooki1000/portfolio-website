@@ -10,6 +10,7 @@ import MergeGame from './MergeGame.astro';
 import Opening from './Opening.astro';
 import SettingsMenu from './SettingsMenu.astro';
 import SparkGame from './SparkGame.astro';
+import StallGame from './StallGame.astro';
 import TownMap from './TownMap.astro';
 import TownTalk from './TownTalk.astro';
 import WishGame from './WishGame.astro';
@@ -124,6 +125,7 @@ const script = JSON.stringify({
     <SparkGame words={words} />
     <KoiGame words={words} />
     <WishGame words={words} />
+    <StallGame words={words} />
     <script is:inline type="application/json" data-words set:html={script} />
     {/* Settings holds the language once the town is drawn. Until then, and if it never is, these do. */}
     <div class="window status" data-loading>

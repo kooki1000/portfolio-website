@@ -1,0 +1,330 @@
+---
+/* Around the dumpling stall: the course and lanterns, the cards, the bell, and a clear button over
+   each place in the picture. */
+import type { CollectionEntry } from 'astro:content';
+import cardsUrl from '../../assets/game/stall-cards.png?url';
+import { STALL } from '../../game/data/stall.ts';
+
+interface Props {
+  words: CollectionEntry<'game'>['data'];
+}
+
+const { words } = Astro.props;
+const stall = words.stall;
+/* The cards, in the order of their pictures in stall-cards.png. */
+const cards = ['secondSteamer', 'bigSteamer', 'tray', 'closer', 'secondCook'] as const;
+const steps = ['cook', 'steamer', 'helper'] as const;
+// The words that change as the visitor plays.
+const lines = JSON.stringify({
+  course: stall.course,
+  rings: stall.rings,
+  tummy: stall.tummy,
+  ...stall.news,
+}).replaceAll('<', '\\u003c');
+---
+
+<div class="stall" data-game-ui="stall" style={`--cards: url("${cardsUrl}")`} hidden>
+  <section class="window score" aria-labelledby="stall-title">
+    <h2 id="stall-title">{words.games.stall}</h2>
+    <p class="course" data-stall-course></p>
+    <dl>
+      <div>
+        <dt>{stall.bells}</dt>
+        <dd class="bells" data-stall-rings role="img">
+          {Array.from({ length: STALL.rings }, () => (
+            <i />
+          ))}
+        </dd>
+      </div>
+      <div>
+        <dt>{stall.lanterns}</dt>
+        <dd data-stall-lanterns>0 / 9</dd>
+      </div>
+    </dl>
+    <p class="how">{stall.how}</p>
+  </section>
+  {/* Clear buttons over the picture. The picture shows where they are, and they are named for
+      those who cannot see it. */}
+  <div class="places">
+    {cards.map((card) => (
+      <button class="place" type="button" data-place={card} aria-label={stall.cards[card]} hidden />
+    ))}
+    {steps.map((step) => (
+      <button class="place" type="button" data-place={step} aria-label={stall.send[step]} hidden />
+    ))}
+    <button
+      class="place spare"
+      type="button"
+      data-place="spare"
+      aria-label={stall.spare}
+      aria-pressed="false"
+      hidden
+    />
+  </div>
+  <div class="window line">
+    <p data-stall-news role="status"></p>
+    <div class="row">
+      {cards.map((card, i) => (
+        <button class="card" type="button" data-card={card} aria-pressed="false" hidden>
+          <span class="icon" style={`background-position-x: ${-48 * i}px`} aria-hidden="true" />
+          {stall.cards[card]}
+        </button>
+      ))}
+      <button class="cmd" type="button" data-stall-ring>
+        {words.ring}
+      </button>
+      <button class="cmd" type="button" data-stall-next hidden>
+        {stall.next}
+      </button>
+      <button class="cmd" type="button" data-stall-festival data-leave hidden>
+        {stall.festival}
+      </button>
+      <button class="cmd" type="button" data-stall-again hidden>
+        {stall.again}
+      </button>
+    </div>
+  </div>
+  <script is:inline type="application/json" data-stall-words set:html={lines} />
+</div>
+
+<style>
+  .stall {
+    display: contents;
+  }
+
+  /* Only the places laid over the picture can be clicked. */
+  :global(.game[data-playing='stall'] .canvas) {
+    cursor: default;
+  }
+
+  .score,
+  .line {
+    position: absolute;
+  }
+
+  .score {
+    top: 24px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: clamp(160px, var(--picture-left, 290px) - 34px, 250px);
+    padding: 12px 16px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  p,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  .course {
+    color: var(--accent);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  dd {
+    color: var(--accent);
+  }
+
+  /* A bell for each ring left. */
+  .bells {
+    display: flex;
+    gap: 5px;
+  }
+
+  .bells i {
+    width: 14px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 7px 7px 2px 2px;
+    box-shadow: 0 3px 0 -1px var(--cream);
+  }
+
+  .bells i.used {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--ring-light);
+  }
+
+  .how {
+    font-size: 17px;
+    color: var(--soft);
+  }
+
+  .place {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .place:focus-visible {
+    outline: 3px solid var(--cream);
+    outline-offset: 2px;
+  }
+
+  .spare:hover,
+  .spare[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+
+  .line {
+    bottom: 24px;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    min-width: min(560px, 100% - 48px);
+    max-width: calc(100% - 48px);
+    padding: 8px 20px 10px;
+    font-size: 20px;
+    line-height: 1.35;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 2px 14px 2px 6px;
+    font: inherit;
+    font-size: 19px;
+    color: #fff;
+    text-shadow: inherit;
+    background: rgba(20, 28, 86, 0.7);
+    border: 2px solid var(--ring-light);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+  }
+
+  .card[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .card.placed {
+    background: rgba(255, 227, 154, 0.22);
+  }
+
+  .card[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .icon {
+    width: 48px;
+    height: 48px;
+    background-image: var(--cards);
+    background-size: 240px 48px;
+    image-rendering: pixelated;
+  }
+
+  .cmd {
+    min-height: 56px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 26px;
+    color: #fff;
+    text-shadow: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .cmd::before {
+    content: '▶ ';
+    color: var(--accent);
+  }
+
+  .cmd:hover {
+    color: var(--accent);
+  }
+
+  .cmd[aria-disabled='true'] {
+    color: var(--ring-light);
+    cursor: default;
+  }
+
+  /* Narrower windows keep the cards on one line by drawing them smaller. */
+  @media (max-width: 1099px) {
+    .score {
+      left: 12px;
+      padding: 10px 10px;
+      font-size: 16px;
+    }
+
+    .how {
+      font-size: 14px;
+    }
+
+    .line {
+      font-size: 17px;
+    }
+
+    .card {
+      font-size: 15px;
+      gap: 4px;
+      padding-right: 8px;
+    }
+
+    .cmd {
+      font-size: 21px;
+    }
+  }
+
+  @media (max-height: 640px) {
+    .how {
+      display: none;
+    }
+
+    .line {
+      bottom: 8px;
+      gap: 2px;
+      padding-block: 4px;
+    }
+
+    .card,
+    .cmd {
+      min-height: 44px;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>
