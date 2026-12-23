@@ -15,7 +15,7 @@ function errorsOf(page: Page) {
  * it with less than one art pixel to spare.
  */
 function drawing(page: Page) {
-  return page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+  return page.locator('[data-canvas] canvas').evaluate((canvas: HTMLCanvasElement) => {
     const box = canvas.getBoundingClientRect();
     return {
       across: (box.width * devicePixelRatio) / canvas.width,

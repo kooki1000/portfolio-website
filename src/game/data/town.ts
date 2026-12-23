@@ -1,9 +1,9 @@
+import type { Ground } from '../logic/collision.ts';
+import type { Spot } from '../logic/spots.ts';
 import json from './town.json';
 
 /** The town plan written by tools/art/build.py. Positions are in art pixels. */
-export interface Town {
-  w: number;
-  h: number;
+export interface Town extends Ground {
   /** Where the visitor arrives: [x, y] of the feet. */
   start: [number, number];
   boat: [number, number];
@@ -17,6 +17,12 @@ export interface Town {
   folk: [string, number, number, number, string][];
   /** The looks in chars.png, in column order. */
   people: string[];
+  /** People and things the visitor can use. */
+  spots: (Spot & { verb: string })[];
+  /** Name plates: [key of the name, x, y]. */
+  plates: [string, number, number][];
+  /** Where the map drops the visitor: [mini-game, key of the place's name, x, y]. */
+  places: [string, string, number, number][];
 }
 
 export const TOWN = json as unknown as Town;

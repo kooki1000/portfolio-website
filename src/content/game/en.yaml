@@ -6,7 +6,26 @@ place: Lantern Town
 menu: Menu
 about: About me
 language: Language
-view: Lantern Town seen from above
+view: Lantern Town seen from above. Walk with the arrow keys or WASD, or click where to go.
+map: Map
+mapTitle: Town map
+mapHint: Pick a place to go straight there.
+openMap: Open the town map
+youAreHere: You are here
+close: Close
+places:
+  temple: Temple
+  courtyard: Temple courtyard
+  hilltop: Hilltop
+  rooftops: Rooftops
+  pond: Pond
+  inn: Inn
+  shop: Item shop
+games:
+  merge: Lantern Merge
+  spark: One-Spark Fireworks
+  koi: Greedy Koi
+  wish: Wish Lanterns
 loading: Loading the town…
 failed: The town could not load. Reload the page to try again.
 needsScript: Lantern Town needs JavaScript.

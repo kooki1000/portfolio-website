@@ -2,19 +2,75 @@ import Phaser from 'phaser';
 import atlasUrl from '../../assets/game/atlas.png?url';
 import charsUrl from '../../assets/game/chars.png?url';
 import groundUrl from '../../assets/game/ground.png?url';
-import { TOWN } from '../data/town';
+import { TOWN } from '../data/town.ts';
+import type { Keys, Walker } from '../logic/walker.ts';
 
 /** A character frame in chars.png. Each look has two walk frames across and four facings down. */
 const FRAME = { width: 16, height: 25 };
-const UP = 1;
+/** How far each companion walks behind the visitor. */
+const COMPANIONS = [
+  ['mage', 18],
+  ['knight', 36],
+] as const;
+
+/** Everything that stands on the ground: [frame, x, y, depth]. */
+const STANDING: [string, number, number, number][] = [
+  ...TOWN.props,
+  ...TOWN.chimes.map(([x, y, depth], i): [string, number, number, number] => [
+    `chime${i}`,
+    x,
+    y,
+    depth,
+  ]),
+  ['boat', TOWN.boat[0], TOWN.boat[1], TOWN.boat[1] + 1],
+];
+
+export interface TownHooks {
+  keys(): Keys;
+  /** The town is drawn. `picture` is the whole of it, for the maps. */
+  ready(picture: HTMLCanvasElement): void;
+  fail(): void;
+  /** A frame has moved on. (x, y) is the top left of the view. */
+  frame(x: number, y: number): void;
+}
+
+/** A character, drawn over a small shadow. */
+class Person {
+  private readonly shadow: Phaser.GameObjects.Graphics;
+  private readonly image: Phaser.GameObjects.Image;
+
+  constructor(
+    scene: Phaser.Scene,
+    private readonly look: string,
+  ) {
+    this.shadow = scene.add
+      .graphics()
+      .fillStyle(0x1e1038, 0.34)
+      .fillRect(-6, -1, 13, 3)
+      .fillRect(-4, -2, 9, 5);
+    this.image = scene.add.image(0, 0, 'chars', `${look}-0-0`).setOrigin(0);
+  }
+
+  /** Stand with the feet at (x, y). */
+  place(x: number, y: number, facing: number, step = 0) {
+    const [px, py] = [Math.round(x), Math.round(y)];
+    this.shadow.setPosition(px, py).setDepth(y);
+    this.image
+      .setPosition(px - 8, py - 24)
+      .setFrame(`${this.look}-${facing}-${step}`)
+      .setDepth(y);
+  }
+}
 
 /** The town, seen from above. */
 export class TownScene extends Phaser.Scene {
   private failed = false;
+  private hero!: Person;
+  private companions: [Person, number][] = [];
 
   constructor(
-    private readonly onReady: () => void,
-    private readonly onFail: () => void,
+    private readonly walker: Walker,
+    private readonly hooks: TownHooks,
   ) {
     super('town');
   }
@@ -28,29 +84,68 @@ export class TownScene extends Phaser.Scene {
 
   create() {
     if (this.failed) {
-      this.onFail();
+      this.hooks.fail();
       return;
     }
     this.addFrames();
     this.add.image(0, 0, 'ground').setOrigin(0).setDepth(-1);
-    for (const [name, x, y, depth] of TOWN.props) this.object(name, x, y, depth);
-    TOWN.chimes.forEach(([x, y, depth], i) => this.object(`chime${i}`, x, y, depth));
-    const [boatX, boatY] = TOWN.boat;
-    this.object('boat', boatX, boatY, boatY + 1);
-    for (const [look, x, y, facing] of TOWN.folk) this.person(look, x, y, facing);
+    for (const [name, x, y, depth] of STANDING) {
+      const [, , , , anchorX, anchorY] = TOWN.sprites[name];
+      this.add
+        .image(x - anchorX, y - anchorY, 'atlas', name)
+        .setOrigin(0)
+        .setDepth(depth);
+    }
+    for (const [look, x, y, facing] of TOWN.folk) new Person(this, look).place(x, y, facing);
+    this.hero = new Person(this, 'hero');
+    this.companions = COMPANIONS.map(([look, behind]) => [new Person(this, look), behind]);
+    this.draw();
+    this.hooks.ready(this.picture());
+  }
 
-    // The visitor's character, with two companions in a line behind.
-    const [x, y] = TOWN.start;
-    this.person('hero', x, y, UP);
-    this.person('mage', x, y + 18, UP);
-    this.person('knight', x, y + 36, UP);
+  update(_time: number, delta: number) {
+    if (this.failed) return;
+    // A long gap, such as after switching tabs, must not carry the visitor through a wall.
+    this.walker.update(Math.min(delta / 1000, 0.05), this.hooks.keys());
+    this.draw();
+  }
 
-    const camera = this.cameras.main;
-    camera.setBounds(0, 0, TOWN.w, TOWN.h);
-    const centre = () => camera.centerOn(x, y - 14);
-    centre();
-    this.scale.on(Phaser.Scale.Events.RESIZE, centre);
-    this.onReady();
+  /** Move the characters and the view to where the walker now is. */
+  private draw() {
+    const { walker } = this;
+    const step = walker.moving ? Math.floor(walker.distance / 9) % 2 : 0;
+    // A shade in front of a companion standing on the same spot.
+    this.hero.place(walker.x, walker.y + 0.2, walker.facing, step);
+    this.companions.forEach(([person, behind], i) => {
+      const at = walker.follower(behind);
+      person.place(at.x, at.y, at.facing, walker.moving ? (step + i + 1) % 2 : 0);
+    });
+
+    // The view follows the visitor and stops at the town's edges.
+    const { width, height } = this.scale;
+    const along = (centre: number, view: number, town: number) =>
+      view > town
+        ? Math.round((town - view) / 2)
+        : Math.round(Phaser.Math.Clamp(centre - view / 2, 0, town - view));
+    const x = along(walker.x, width, TOWN.w);
+    const y = along(walker.y - 14, height, TOWN.h);
+    this.cameras.main.setScroll(x, y);
+    this.hooks.frame(x, y);
+  }
+
+  /** The whole town, without its people, drawn once for the maps. */
+  private picture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = TOWN.w;
+    canvas.height = TOWN.h;
+    const context = canvas.getContext('2d')!;
+    const sheet = (key: string) => this.textures.get(key).getSourceImage() as HTMLImageElement;
+    context.drawImage(sheet('ground'), 0, 0);
+    for (const [name, x, y] of [...STANDING].sort((a, b) => a[3] - b[3])) {
+      const [sx, sy, w, h, anchorX, anchorY] = TOWN.sprites[name];
+      context.drawImage(sheet('atlas'), sx, sy, w, h, x - anchorX, y - anchorY, w, h);
+    }
+    return canvas;
   }
 
   /** Name the parts of the two sheets, using the sizes in town.json. */
@@ -63,31 +158,11 @@ export class TownScene extends Phaser.Scene {
     const { width, height } = FRAME;
     TOWN.people.forEach((look, i) => {
       for (let facing = 0; facing < 4; facing++) {
-        chars.add(`${look}-${facing}`, 0, i * width * 2, facing * height, width, height);
+        for (let step = 0; step < 2; step++) {
+          const x = (i * 2 + step) * width;
+          chars.add(`${look}-${facing}-${step}`, 0, x, facing * height, width, height);
+        }
       }
     });
-  }
-
-  /** A standing object, placed by the point that sits on the ground. */
-  private object(name: string, x: number, y: number, depth: number) {
-    const [, , , , anchorX, anchorY] = TOWN.sprites[name];
-    this.add
-      .image(x - anchorX, y - anchorY, 'atlas', name)
-      .setOrigin(0)
-      .setDepth(depth);
-  }
-
-  /** A character standing with its feet at (x, y), over a small shadow. */
-  private person(look: string, x: number, y: number, facing: number) {
-    this.add
-      .graphics()
-      .fillStyle(0x1e1038, 0.34)
-      .fillRect(x - 6, y - 1, 13, 3)
-      .fillRect(x - 4, y - 2, 9, 5)
-      .setDepth(y);
-    this.add
-      .image(x - 8, y - 24, 'chars', `${look}-${facing}`)
-      .setOrigin(0)
-      .setDepth(y);
   }
 }

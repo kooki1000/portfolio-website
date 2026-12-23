@@ -6,7 +6,26 @@ place: 提灯の町
 menu: メニュー
 about: プロフィール
 language: 言語
-view: 上から見た提灯の町
+view: 上から見た提灯の町。矢印キーか WASD、または行きたい場所のクリックで歩きます。
+map: 地図
+mapTitle: 町の地図
+mapHint: 場所を選ぶと、そこへすぐ移動します。
+openMap: 町の地図を開く
+youAreHere: 現在地
+close: 閉じる
+places:
+  temple: お寺
+  courtyard: お寺の境内
+  hilltop: 丘の上
+  rooftops: 屋根の上
+  pond: 池
+  inn: 宿屋
+  shop: 道具屋
+games:
+  merge: 提灯合わせ
+  spark: ひと火花の花火
+  koi: 欲ばり鯉
+  wish: 願い灯籠
 loading: 町を読み込んでいます…
 failed: 町を読み込めませんでした。ページを再読み込みしてください。
 needsScript: 提灯の町を表示するには JavaScript が必要です。
