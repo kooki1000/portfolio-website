@@ -102,3 +102,13 @@ test('shows a card instead of the town on a phone', async ({ page }) => {
   await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
   await expect(card).toBeHidden();
 });
+
+test('puts the map away when the window turns narrow', async ({ page }) => {
+  await arrive(page);
+  await page.keyboard.press('KeyM');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('link', { name: 'About me' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});

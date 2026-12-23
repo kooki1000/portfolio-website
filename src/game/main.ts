@@ -190,6 +190,10 @@ function start() {
   };
   window.addEventListener('resize', resize);
   watchDensity(resize);
+  // An open map would leave the card for narrow windows unclickable behind it.
+  narrow.addEventListener('change', () => {
+    if (narrow.matches) root.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+  });
 
   // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
