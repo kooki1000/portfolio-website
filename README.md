@@ -55,3 +55,4 @@ Remove each override once an `svgo` release depends on a fixed version.
 - [Tech stack and structure](docs/tech-stack.md)
 - [Design guide](docs/design-guide.md)
 - [Lantern Town, the game's setting](docs/town.md)
+- [Lantern Town's building interiors](docs/interiors.md)

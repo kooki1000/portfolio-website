@@ -70,7 +70,7 @@ These timings are first values and easy to change.
 
 ## Places
 
-All shown at night.
+All shown at night. Six of the buildings can be entered: their rooms are in [interiors](interiors.md).
 
 ### Hilltop
 
@@ -167,7 +167,6 @@ Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only 
 
 - What the full festival looks like.
 - Whether cormorant fishing replaces Greedy Koi.
-- What the inside of the temple hall holds, if it is built.
 - What visitors should remember about the owner.
 
 Until changed, the build uses these choices: Lantern Merge is made first, all four stamps bring the full festival, and day and night switch by ringing the temple bell or pressing N.

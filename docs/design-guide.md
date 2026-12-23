@@ -275,7 +275,7 @@ These are suggestions for screens the samples do not cover. Change them freely.
 | Scenario | Keep | Change |
 | --- | --- | --- |
 | Outdoor exploring | Window zones, outlines, layered background | Season palette, time of day, landmarks |
-| Indoor or story moment | Windows and type | Dim violet room, one cool focal light, back button top left |
+| Indoor or story moment | Windows and type | Dim violet room, one cool focal light, back button top left. The town’s rooms are in [interiors](interiors.md). |
 | Conversation | The scene stays bright | Only the message box appears |
 | Choice | Message box | Add a small window above it, on the right |
 | Highlight, such as one project | Dim layer and centre pop-up | Picture at the top, one line of text, up to three actions |
