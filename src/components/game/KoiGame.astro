@@ -299,6 +299,10 @@ const lines = JSON.stringify({
       gap: 6px;
       white-space: nowrap;
     }
+
+    .how {
+      font-size: 15px;
+    }
   }
 
   /*
@@ -310,6 +314,25 @@ const lines = JSON.stringify({
       right: 8px;
       padding: 6px 8px;
       font-size: 17px;
+    }
+  }
+
+  /*
+   * Here the how-to reaches down past the top of the bottom window, which makes room by moving
+   * to the right of the score.
+   */
+  @media (min-height: 561px) and (max-height: 700px) and (max-width: 1099px) {
+    .line {
+      left: max(282px, 50% - 270px);
+      width: min(540px, 100% - 294px);
+      transform: none;
+    }
+  }
+
+  @media (min-height: 561px) and (max-height: 700px) and (max-width: 899px) {
+    .line {
+      left: calc(min(250px, 50% - 182px) + 22px);
+      width: min(540px, 100% - min(250px, 50% - 182px) - 34px);
     }
   }
 
