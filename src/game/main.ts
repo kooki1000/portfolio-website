@@ -487,7 +487,7 @@ function start() {
     calm: () => calm.matches,
     stamped: (key) => stamps.has(key),
     lanterns: () => secrets.lanterns,
-    level: () => day.level,
+    level: () => day.shown(calm.matches),
     festival: () => ({ show: festival.time, on: festival.on }),
     view: (visitor) => festival.view(visitor, calm.matches),
     bang: () => sound.play('firework'),
@@ -551,7 +551,7 @@ function start() {
     showPrompt();
     showHint();
     // The maps turn with the light.
-    const map = mapAt?.(day.level) ?? null;
+    const map = mapAt?.(day.shown(calm.matches)) ?? null;
     if (map && map !== mapped) hud.picture((mapped = map));
     hud.update(zoom, x, y, indoors.position());
     if (wasMoving && !walker.moving) keep();

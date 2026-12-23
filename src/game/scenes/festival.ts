@@ -349,7 +349,8 @@ export class Festivities {
         due = startOf('koi') + (i - 16) * 0.12 - 0.6;
       }
       const bob = calm ? 0 : Math.round(Math.sin(t * 2 + i * 1.7) * 0.8);
-      const there = !hidden && (show === null || show > due);
+      // With motion reduced they are all there from the start, like the garlands.
+      const there = !hidden && (calm || show === null || show > due);
       image.setPosition(Math.round(x), Math.round(y) + bob).setVisible(there);
       this.show(halo, Math.round(x), Math.round(y) + 1, there ? 0.6 * dark : 0);
     });

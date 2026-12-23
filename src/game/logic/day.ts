@@ -7,6 +7,9 @@ export type Part = 'afternoon' | 'evening' | 'night';
 
 export const MODES: readonly Mode[] = ['auto', 'day', 'night'];
 
+/** The light that stands for each part of the day where it is not to fade. */
+const HELD: Record<Part, number> = { afternoon: 0, evening: 0.5, night: 1 };
+
 export const nextMode = (mode: Mode) => MODES[(MODES.indexOf(mode) + 1) % MODES.length];
 
 /** The part of the day at so many seconds into it. */
@@ -45,6 +48,14 @@ export class Day {
   follow(seconds: number, atOnce = false) {
     const step = atOnce ? 1 : seconds / DAY.fade;
     this.level += Math.max(-step, Math.min(step, this.goal - this.level));
+  }
+
+  /**
+   * The light to draw. With motion reduced it keeps to one for each part of the day, and changes as
+   * the part does, so that it is never seen to fade.
+   */
+  shown(still: boolean) {
+    return still ? HELD[this.part] : this.level;
   }
 
   /** On to the next of auto, day and night. */
