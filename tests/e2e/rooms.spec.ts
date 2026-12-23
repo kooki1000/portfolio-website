@@ -308,3 +308,24 @@ test('keeps the prompt out from under the windows in the corners', async ({ page
     }
   }
 });
+
+test('takes no click in a room that is not up yet', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/room-temple[^/]*\.png/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await arrive(page);
+  const door = spot('temple');
+  await walkTo(page, door.x, door.y);
+  await page.keyboard.press('Enter');
+  await expect(game(page)).toHaveAttribute('data-room', 'temple');
+  await expect(prompt(page)).toBeHidden();
+  const at = await hero(page);
+  await page.mouse.click(300, 500);
+  release();
+  await expect(message(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await hero(page)).toEqual(at);
+});

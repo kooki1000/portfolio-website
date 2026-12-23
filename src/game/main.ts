@@ -614,7 +614,8 @@ function start() {
   // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
     (document.activeElement as HTMLElement | null)?.blur();
-    if (festival.running) return;
+    // Nor while a room is on its way in: the click would be kept, and walked to once inside.
+    if (festival.running || indoors.arriving) return;
     if (playing) {
       miniGames[playing].click?.(fromMiddle(event));
       return;
