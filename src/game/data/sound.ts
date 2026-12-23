@@ -1,5 +1,5 @@
 /* The town's sounds: short tones and puffs of hiss that the browser makes as they are heard. There
-   are no audio files and no music. */
+   are no audio files. The music is in music.ts. */
 
 export interface Voice {
   /** The shape of a tone, or 'noise' for hiss. */
