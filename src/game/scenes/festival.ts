@@ -1,6 +1,7 @@
-/* What the lantern festival puts into the town: garlands over the street, lanterns on the water and
-   in the sky, fireworks, leaping koi and people out to see it. Everything is placed from the time, so
-   that a visitor who wants less motion can be given still pictures of the same things. */
+/* What the lantern festival puts into the town: lanterns on the water and in the sky, fireworks,
+   leaping koi and people out to see it. The garlands over the street are up from the start, and the
+   festival lights them. Everything is placed from the time, so that a visitor who wants less motion
+   can be given still pictures of the same things. */
 import Phaser from 'phaser';
 import {
   BRIDGE_LANTERNS,
@@ -28,6 +29,10 @@ export interface Night {
   calm: boolean;
   /** The part of the town in view. */
   view: { x: number; y: number; width: number; height: number };
+  /** How far the townsfolk have got with hanging the garlands, from 0 to 1. */
+  hung: number;
+  /** How far the garlands swing to either side, in art pixels. */
+  swing: number;
 }
 
 /** A lantern that rises into the sky. */
@@ -61,7 +66,18 @@ const BURSTS = OVERHEAD + 1.5;
 const COLOURS = [0xffd064, 0xff9c6c, 0x90e8ff, 0xf8a6c2, 0xa8e890] as const;
 
 /** A lantern on a garland: o outline, b paper, c glow, t tassel. */
-const HANGING = ['..o..', '.ooo.', 'obcbo', 'obcbo', 'obcbo', '.ooo.', '..t..'];
+const HANGING = [
+  '...o...',
+  '..ooo..',
+  '.obcbo.',
+  'obbcbbo',
+  'obcccbo',
+  'obbcbbo',
+  '.obcbo.',
+  '..ooo..',
+  '...t...',
+  '...t...',
+];
 /** A lantern adrift: a paper box on a little raft. */
 const FLOAT = ['.ooooo.', 'opppppo', 'opcccpo', 'opcwcpo', 'opcccpo', '.ooooo.', 'kkkkkkk'];
 /** A lantern bound for the sky. */
@@ -107,14 +123,21 @@ const LOOKS: Record<Guest['base'], { hair: string; shirt: string; pants: string 
   uncle: { hair: '#3a3a48', shirt: '#48689c', pants: '#34344c' },
 };
 
+/** The stretch of the main street whose lanterns are seen going up, from west to east. */
+const HANGING_FROM = 320;
+const HANGING_TO = 752;
+
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 export class Festivities {
   private built = false;
+  /** Whether the festival's things are out. */
+  private dressed = false;
   /** Seconds of festival gone by. It stands still for a visitor who wants less motion. */
   private clock = 0;
   private readonly hung: {
     x: number;
+    y: number;
     image: Phaser.GameObjects.Image;
     halo: Phaser.GameObjects.Image;
   }[] = [];
@@ -142,21 +165,32 @@ export class Festivities {
 
   /** The second of the show up to which its fireworks have been heard. */
   private heard = 0;
+  /** Where the garlands are in their swinging. */
+  private swung = 0;
+  private ropes!: Phaser.GameObjects.Graphics;
 
   constructor(
     private readonly scene: Phaser.Scene,
     /** A firework of the show has just opened. */
     private readonly bang: () => void,
-  ) {}
+  ) {
+    this.paint();
+    this.outfits();
+    this.hangGarlands();
+  }
 
-  /** Nothing is made until the festival first comes, which keeps the town quick to open. */
+  /** But for the garlands, nothing is made until the festival first comes. */
   update(seconds: number, night: Night) {
     this.listen(night.show);
-    if (!night.on) return;
-    if (!this.built) this.build();
-    if (!night.calm) this.clock += seconds;
     const dark = Math.max(0, night.level * 2 - 1);
     this.garlands(night, dark);
+    if (!night.on) {
+      if (this.dressed) this.undress();
+      return;
+    }
+    if (!this.built) this.build();
+    this.dressed = true;
+    if (!night.calm) this.clock += seconds;
     this.water(night, dark);
     this.sky(night, dark);
     this.fireworks(night, dark);
@@ -174,8 +208,6 @@ export class Festivities {
 
   private build() {
     this.built = true;
-    this.paint();
-    this.hangGarlands();
     for (let i = 0; i < 22; i++) {
       this.floats.push({
         image: this.scene.add.image(0, 0, 'fest-float').setDepth(FLOATING),
@@ -197,6 +229,28 @@ export class Festivities {
       .setDepth(OVERHEAD + 3)
       .setVisible(false);
     this.dress();
+  }
+
+  /** Put the festival's things away again, as after the opening's glimpse of it. */
+  private undress() {
+    this.dressed = false;
+    this.bursts.clear();
+    this.ripples.clear();
+    for (const object of [
+      this.flash,
+      ...this.fish,
+      ...this.burstLights,
+      ...[...this.floats, ...this.flights].flatMap(({ image, halo }) => [image, halo]),
+      ...this.guests.flatMap(({ shadow, image, lantern, flame, halo }) => [
+        shadow,
+        image,
+        lantern,
+        flame,
+        halo,
+      ]),
+    ]) {
+      object.setVisible(false);
+    }
   }
 
   /* The pictures. */
@@ -277,16 +331,15 @@ export class Festivities {
 
   private hangGarlands() {
     const poles = this.scene.add.graphics().setDepth(POLE.y);
-    const ropes = this.scene.add.graphics().setDepth(ROPES);
+    const ropes = (this.ropes = this.scene.add.graphics());
     const top = POLE.y - POLE.height;
     const hang = (x: number, y: number, i: number) => {
       const image = this.scene.add
-        .image(x, y, 'fest-dim')
+        .image(x, y, i % 2 ? 'fest-gold' : 'fest-red')
         .setOrigin(0.5, 0)
-        .setDepth(ROPES + 0.01)
         .setData('paper', i % 2 ? 'fest-gold' : 'fest-red');
       const halo = this.halo(16, '255,160,80').setPosition(x, y + 3);
-      this.hung.push({ x, image, halo });
+      this.hung.push({ x, y, image, halo });
     };
     for (const [from, to] of GARLANDS) {
       for (const x of [from, to]) {
@@ -312,14 +365,36 @@ export class Festivities {
     BRIDGE_LANTERNS.forEach(([x, y], i) => hang(x, y - 4, i >> 1));
   }
 
-  /** The garlands come alight from west to east, once the view has reached the main street. */
-  private garlands({ show, calm }: Night, dark: number) {
-    for (const { x, image, halo } of this.hung) {
+  /**
+   * The garlands go up lantern by lantern in the opening, and hang unlit, under the night like the
+   * rest of the town, until the festival. Then they come alight from west to east, once the view has
+   * reached the main street.
+   */
+  private garlands({ show, calm, on, hung, swing }: Night, dark: number) {
+    this.ropes.setDepth(on ? ROPES : POLE.y);
+    for (const { x, y, image, halo } of this.hung) {
       const across = Phaser.Math.Clamp((x - 320) / 520, 0, 1);
-      const lit = calm || show === null || show > FESTIVAL.glide + across * 1.2;
-      image.setTexture(lit ? (image.getData('paper') as string) : 'fest-dim');
-      halo.setVisible(lit && dark > 0.01).setAlpha(0.6 * dark);
+      const lit = on && (calm || show === null || show > FESTIVAL.glide + across * 1.2);
+      // Coloured paper by day; dull while the show has yet to light them.
+      image
+        .setTexture(!on || lit ? (image.getData('paper') as string) : 'fest-dim')
+        .setDepth(on ? ROPES + 0.01 : Math.max(POLE.y, y + 8) + 0.01);
+      // When this one goes up, as a share of the hanging. Those outside the stretch are up already.
+      const turn =
+        x >= HANGING_FROM && x <= HANGING_TO
+          ? (x - HANGING_FROM) / (HANGING_TO - HANGING_FROM + 1)
+          : -1;
+      const up = turn < hung;
+      // The newest drops the last few pixels into place.
+      const drop = turn < 0 || hung >= 1 ? 0 : Math.round(Math.max(0, 1 - (hung - turn) * 12) * 7);
+      const sway = swing ? Math.round(Math.sin(this.swung + x / 17) * swing) : 0;
+      image.setPosition(x + sway, y - drop).setVisible(up);
+      halo
+        .setVisible(up && lit && dark > 0.01)
+        .setAlpha(0.6 * dark)
+        .setPosition(x + sway, y + 3);
     }
+    if (swing) this.swung += 0.22;
   }
 
   /* The lanterns on the water. */
@@ -593,8 +668,8 @@ export class Festivities {
 
   /* The people. */
 
-  /** Dress the festival-goers from the townsfolk's pictures, in colours of their own. */
-  private dress() {
+  /** The festival-goers' pictures: the townsfolk's, in colours of their own. */
+  private outfits() {
     const chars = this.scene.textures.get('chars').getSourceImage() as HTMLImageElement;
     GUESTS.forEach((guest, i) => {
       const key = `fest-guest${i}`;
@@ -619,6 +694,12 @@ export class Festivities {
         }
         texture.refresh();
       }
+    });
+  }
+
+  private dress() {
+    GUESTS.forEach((guest, i) => {
+      const key = `fest-guest${i}`;
       this.guests.push({
         guest,
         shadow: this.scene.add
@@ -650,14 +731,18 @@ export class Festivities {
         step = calm ? 0 : Math.floor(gone / 9) % 2;
       }
       const [px, py] = [Math.round(x), guest.y];
-      shadow.setPosition(px, py).setDepth(py);
+      shadow.setPosition(px, py).setDepth(py).setVisible(true);
       image
+        .setVisible(true)
         .setPosition(px - 8, py - 24)
         .setFrame(`${facing}-${step}`)
         .setDepth(py);
       const side = facing === 2 ? -8 : 8;
       // Someone seen from behind holds their lantern in front of them, out of sight.
-      lantern.setPosition(px + side, py - 7).setDepth(py + (facing === 1 ? -0.1 : 0.1));
+      lantern
+        .setVisible(true)
+        .setPosition(px + side, py - 7)
+        .setDepth(py + (facing === 1 ? -0.1 : 0.1));
       flame
         .setPosition(px + side, py - 7)
         .setAlpha(dark)

@@ -31,6 +31,14 @@ games:
   koi: Greedy Koi
   wish: Wish Lanterns
 
+# The five scenes shown before a first visit, one caption each.
+opening:
+  ready: The town is getting ready for the Lantern Festival.
+  shake: Then the ground begins to shake.
+  arrive: A very big guest has arrived. They’re hungry.
+  stall: The dumpling stall can’t keep up. Find what’s slow and fix it.
+  feed: Feed them, and let the festival begin.
+
 # The Big Guest, by how full they are, and what townsfolk say of them while they are hungry.
 guest:
   hungry:
