@@ -431,6 +431,22 @@ def temple():
     spot('temple', 'Enter', 576, 182, 16, (548, 130, 56, 46))
 
 
+# The inn's sign: a bed from the side, headboard and pillow to the left, standing on its legs. It
+# keeps to wood, white and a soft green, so that it can't be read as a flag.
+BED = [
+    'kkkk..................',
+    'kWwk..................',
+    'kWwk..kkk.............',
+    'kWwk.kpppk.kkkkkkkkkkk',
+    'kWwkkpppppkGGGGGGGkWwk',
+    'kWwkksssssgggggggggWwk',
+    'kWwwwwwwwwwwwwwwwwwWwk',
+    'kWwkkkkkkkkkkkkkkkkWwk',
+    'kWwk..............kWwk',
+    'kkkk..............kkkk',
+]
+
+
 def house(name, x, y, colours, sign, door=True):
     """(x, y) is the top left of the roof."""
     lit, mid, dim, dark = colours
@@ -450,10 +466,8 @@ def house(name, x, y, colours, sign, door=True):
         if sign:
             cv.box(34, 44, 26, 13, '#fff0cc', O)
         if sign == 'inn':
-            cv.rect(39, 50, 16, 4, '#c84838')
-            cv.rect(39, 47, 6, 3, '#4a5cc0')
-            cv.rect(38, 46, 1, 9, O)
-            cv.rect(55, 49, 1, 6, O)
+            cv.sprite(36, 45, BED, {'k': O, 'w': '#8a5434', 'W': '#b8844c', 'p': '#ffffff', 's': '#c8c4dc',
+                                    'g': '#5c8c68', 'G': '#8cb48c'})
         elif sign == 'shop':
             cv.ell(43, 47, 9, 9, '#48a8d8', O)
             cv.rect(46, 45, 3, 3, O)
