@@ -52,7 +52,7 @@ The temple bell hangs here. Ringing it turns day into night, or night into day.
 | Great Lantern | 0 of 4 stamps | 214, 48, 52, 64 | The Great Lantern is dark. Its four faces wait, one for each game. | 大提灯はまだ暗いままです。四つの面は、スタンプをもらうたびに一つずつ灯るようです。 |
 | Great Lantern | 1 of 4 stamps | 214, 48, 52, 64 | One of the Great Lantern’s four faces is glowing. | 大提灯の四つの面のうち、一つが灯っています。 |
 | Great Lantern | 2 of 4 stamps | 214, 48, 52, 64 | Two of the Great Lantern’s four faces are glowing. | 大提灯の四つの面のうち、二つが灯っています。 |
-| Great Lantern | 3 of 4 stamps | 214, 48, 52, 64 | Three faces are glowing. Just one game to go. | 三つの面が灯りました。残る遊びは、あと一つです。 |
+| Great Lantern | 3 of 4 stamps | 214, 48, 52, 64 | Three faces are glowing. Just one game to go. | 三つの面が灯りました。残る遊びは一つだけです。 |
 | Great Lantern | 4 of 4 stamps | 214, 48, 52, 64 | All four faces glow, and the Great Lantern floats. | 四つの面がすべて灯り、大提灯がふわりと浮かんでいます。 |
 | Temple bell | Day, rings to night | 388, 120, 56, 64 | The bell rings. Night falls at once. | ゴーン。町はたちまち夜になりました。 |
 | Temple bell | Night, rings to day | 388, 120, 56, 64 | The bell rings. Day returns to the town. | ゴーン。町に昼がもどってきました。 |
