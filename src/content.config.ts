@@ -54,4 +54,20 @@ const info = defineCollection({
   }),
 });
 
-export const collections = { info };
+/* The wording of the game page: one YAML file per language in src/content/game/. */
+const game = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/game' }),
+  schema: z.strictObject({
+    meta: z.strictObject({ title: text, description: text }),
+    place: text,
+    menu: text,
+    about: text,
+    language: text,
+    view: text,
+    loading: text,
+    failed: text,
+    needsScript: text,
+  }),
+});
+
+export const collections = { info, game };

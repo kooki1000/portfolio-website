@@ -7,12 +7,14 @@ interface Props {
   lang: Lang;
   title: string;
   description: string;
+  /* This page's address in each language. The information page is the default. */
+  paths?: Record<Lang, string>;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, paths = LANG_PATHS } = Astro.props;
 // Both are absolute addresses, so they are written only once the domain is set.
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : null);
-const canonical = absolute(LANG_PATHS[lang]);
+const canonical = absolute(paths[lang]);
 ---
 
 <!doctype html>
@@ -28,9 +30,9 @@ const canonical = absolute(LANG_PATHS[lang]);
       <>
         <link rel="canonical" href={canonical} />
         {LANGS.map((other) => (
-          <link rel="alternate" hreflang={other} href={absolute(LANG_PATHS[other])} />
+          <link rel="alternate" hreflang={other} href={absolute(paths[other])} />
         ))}
-        <link rel="alternate" hreflang="x-default" href={absolute(LANG_PATHS.en)} />
+        <link rel="alternate" hreflang="x-default" href={absolute(paths.en)} />
       </>
     )}
   </head>

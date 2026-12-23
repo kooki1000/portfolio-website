@@ -1,0 +1,12 @@
+# ゲームページの日本語の文章。
+meta:
+  title: 提灯の町
+  description: 歩いて回れる、ドット絵の小さな祭りの町。
+place: 提灯の町
+menu: メニュー
+about: プロフィール
+language: 言語
+view: 上から見た提灯の町
+loading: 町を読み込んでいます…
+failed: 町を読み込めませんでした。ページを再読み込みしてください。
+needsScript: 提灯の町を表示するには JavaScript が必要です。

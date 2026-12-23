@@ -1357,8 +1357,10 @@ build_town()
 fallen_leaves()
 folk = townsfolk()
 spot('boat', 'Check', 956, 514, 24, (955, 468, 92, 44))
+chimes = []  # [x, y, depth] of the four wind chimes, which swing when rung
 for i in range(4):
     cx = 184 - 36 + i * 24
+    chimes.append([cx, 367, 401])
     spot(f'chime{i}', 'Check', cx, 408, 11, (cx - 11, 364, 22, 34))
 spot('star', 'Check', 952, 620, 30, (884, 604, 24, 24))
 ground.im.convert('RGB').save(ART / 'ground.png')
@@ -1368,7 +1370,7 @@ game_pictures()
 stamps()
 data = dict(w=W, h=H, start=START, boat=BOAT, river=RIVER, pond=POND, blocked=blocked, spots=spots, sprites=where,
             props=props, lamps=lamps, panes=panes, strings=strings, folk=folk, people=PEOPLE,
-            plates=PLATES, places=PLACES)
+            plates=PLATES, places=PLACES, chimes=chimes)
 DATA.parent.mkdir(parents=True, exist_ok=True)
 DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 print('sprites', len(sprites), 'placed', len(props), 'blocked', len(blocked), 'spots', len(spots))

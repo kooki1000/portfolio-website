@@ -1,0 +1,12 @@
+# English wording for the game page.
+meta:
+  title: Lantern Town
+  description: A small pixel-art festival town to walk around.
+place: Lantern Town
+menu: Menu
+about: About me
+language: Language
+view: Lantern Town seen from above
+loading: Loading the town…
+failed: The town could not load. Reload the page to try again.
+needsScript: Lantern Town needs JavaScript.

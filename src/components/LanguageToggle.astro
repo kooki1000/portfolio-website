@@ -5,16 +5,18 @@ import { LANGS, LANG_LABELS, LANG_PATHS, type Lang } from '../lib/sections';
 interface Props extends HTMLAttributes<'div'> {
   lang: Lang;
   label: string;
+  /* The same page in each language. The information page is the default. */
+  paths?: Record<Lang, string>;
 }
 
-const { lang, label, class: className, ...rest } = Astro.props;
+const { lang, label, paths = LANG_PATHS, class: className, ...rest } = Astro.props;
 ---
 
 <div class:list={['language', className]} role="group" aria-label={label} {...rest}>
   {LANGS.map((other) => (
     <a
       class="cmd"
-      href={LANG_PATHS[other]}
+      href={paths[other]}
       lang={other}
       hreflang={other}
       aria-current={other === lang ? 'true' : undefined}

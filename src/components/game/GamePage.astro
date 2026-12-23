@@ -1,0 +1,99 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GAME_PATHS, LANG_PATHS, type Lang } from '../../lib/sections';
+import LanguageToggle from '../LanguageToggle.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const entry = await getEntry('game', lang);
+if (!entry) throw new Error(`Missing src/content/game/${lang}.yaml`);
+const words = entry.data;
+---
+
+<BaseLayout
+  lang={lang}
+  title={words.meta.title}
+  description={words.meta.description}
+  paths={GAME_PATHS}
+>
+  <main class="game" data-game data-state="loading">
+    <div class="canvas" data-canvas role="img" aria-label={words.view}></div>
+    <h1 class="window place">{words.place}</h1>
+    <nav class="window commands" aria-label={words.menu}>
+      <a class="cmd" href={LANG_PATHS[lang]}>
+        {words.about}
+      </a>
+      <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
+    </nav>
+    <p class="window status" data-loading role="status">
+      {words.loading}
+    </p>
+    <p class="window status" data-failed role="alert" hidden>
+      {words.failed}
+    </p>
+    <noscript>
+      <p class="window status">{words.needsScript}</p>
+    </noscript>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../../game/main';
+</script>
+
+<style>
+  .game {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #241a3c;
+  }
+
+  .canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .place,
+  .commands,
+  .status {
+    position: absolute;
+  }
+
+  .place {
+    top: 24px;
+    left: 24px;
+    margin: 0;
+    padding: 10px 22px;
+    font-size: 30px;
+    line-height: 1.1;
+  }
+
+  .commands {
+    top: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    padding: 6px 16px;
+    font-size: 24px;
+  }
+
+  .status {
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    max-width: min(560px, calc(100% - 48px));
+    padding: 18px 30px;
+    font-size: 24px;
+    transform: translate(-50%, -50%);
+  }
+
+  .status[hidden] {
+    display: none;
+  }
+</style>

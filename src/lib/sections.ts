@@ -19,4 +19,6 @@ export type Lang = (typeof LANGS)[number];
 
 export const LANG_PATHS: Record<Lang, string> = { en: '/', ja: '/ja/' };
 
+export const GAME_PATHS: Record<Lang, string> = { en: '/game/', ja: '/ja/game/' };
+
 export const LANG_LABELS: Record<Lang, string> = { en: 'EN', ja: '日本語' };
