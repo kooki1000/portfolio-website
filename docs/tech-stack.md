@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, use its map, play the first of its four mini-games and watch the day turn to night. Nothing is hosted yet.
+Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, use its map, play the mini-games built so far and watch the day turn to night. Nothing is hosted yet.
 
 ## Site structure
 
@@ -59,6 +59,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/game/games/` | One file for each mini-game that connects it to the town: its windows, its pointer and its stamp |
 | `src/game/ui/` | Keyboard input, dialogue, saving, name plates, the maps and what is drawn around a mini-game |
 | `src/game/data/merge.ts` | Lantern Merge's goals and odds |
+| `src/game/data/wish.ts` | Wish Lanterns' goal and wind |
 | `src/game/data/day.ts`, `light.ts` | The timings of the festival day, and the look of each light |
 | `src/game/data/town.json` | Where everything stands in the town. Written by the art scripts, so don't edit it by hand. |
 | `src/assets/game/` | The game's pixel art, also written by the art scripts |
