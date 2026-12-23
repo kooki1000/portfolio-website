@@ -56,6 +56,54 @@ const info = defineCollection({
 
 /* The wording of the game page: one YAML file per language in src/content/game/. */
 const lines = z.array(text).min(1);
+/* Said one way by day and another by night. */
+const byTime = z.strictObject({ day: lines, night: lines });
+
+/* A room behind a door: its name, what is said on coming in and at each thing there. */
+const room = <Things extends z.ZodRawShape, More extends z.ZodRawShape>(
+  things: Things,
+  more: More,
+) => z.strictObject({ name: text, enter: byTime, lines: z.strictObject(things), ...more });
+
+const rooms = z.strictObject({
+  temple: room(
+    { offering: lines, spares: lines, novice: lines, broom: lines },
+    /* The Great Lantern, with none to all four of its faces lit. */
+    { lantern: z.array(text).length(5) },
+  ),
+  inn: room({ keeper: byTime, book: lines, telescope: lines, shoes: lines, luggage: byTime }, {}),
+  shop: room(
+    { keeper: byTime, price: lines, map: lines, ledger: lines, crates: lines, floats: lines },
+    { answers: z.array(z.strictObject({ label: text, reply: text })).length(2) },
+  ),
+  teahouse: room(
+    { master: lines, dozing: lines, scroll: lines, kettle: lines, goBoard: lines, cards: byTime },
+    {},
+  ),
+  farmhouse: room(
+    {
+      granny: lines,
+      note: lines,
+      cat: lines,
+      tray: lines,
+      blocks: lines,
+      persimmons: lines,
+      jar: lines,
+    },
+    {},
+  ),
+  workshop: room(
+    {
+      apprentice: lines,
+      plan: lines,
+      notebook: lines,
+      shells: lines,
+      ladder: byTime,
+      water: lines,
+    },
+    {},
+  ),
+});
 
 const game = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/game' }),
@@ -85,6 +133,8 @@ const game = defineCollection({
     narrow: z.strictObject({ title: text, body: text }),
     talk: text,
     check: text,
+    goIn: text,
+    goOut: text,
     next: text,
     choose: text,
     stamps: text,
@@ -151,10 +201,6 @@ const game = defineCollection({
     arrival: lines,
     /* Every person and thing needs its lines, so a missing one fails the build. */
     lines: z.strictObject({
-      temple: lines,
-      inn: lines,
-      shop: lines,
-      tea: lines,
       sign: lines,
       well: lines,
       napcat: lines,
@@ -179,6 +225,7 @@ const game = defineCollection({
       wish: lines,
       wishWon: lines,
     }),
+    rooms,
     dumplings: z.strictObject({
       ask: text,
       steamed: text,

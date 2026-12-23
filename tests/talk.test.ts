@@ -41,7 +41,10 @@ test('has something to say for every person and thing', () => {
     bell: { day: ['light'], night: ['dark'] },
     dumplings: { ask: '?', steamed: 'a', fried: 'b', afterSteamed: ['a'], afterFried: ['b'] },
   };
-  for (const { key } of town.spots) assert.ok(scriptFor(key, words).lines.length, key);
+  // A door says nothing of its own: it leads inside.
+  for (const { key, verb } of town.spots) {
+    if (verb !== 'Enter') assert.ok(scriptFor(key, words).lines.length, key);
+  }
   assert.equal(scriptFor('fried', words).choices?.length, 2);
   assert.deepEqual(scriptFor('lanternA', words).lines, ['lantern']);
   assert.deepEqual(scriptFor('merge', words).lines, ['merge']);
@@ -54,9 +57,6 @@ test('has something to say for every person and thing', () => {
   assert.deepEqual(scriptFor('wish', words, new Set(['wish'])).lines, ['wishWon']);
   assert.deepEqual(scriptFor('koi', words, new Set(['koi'])).lines, ['koiWon']);
   assert.equal(scriptFor('koi', words).choices?.[0].action, 'koi');
-  // The temple bell turns day into night and back.
-  assert.deepEqual(scriptFor('temple', words).choices?.[0].lines, ['dark']);
-  assert.deepEqual(scriptFor('temple', words, new Set(), true).choices?.[0].lines, ['light']);
 });
 
 test('gives every keeper of a game something to say once its stamp is won', () => {

@@ -428,7 +428,7 @@ def temple():
     lights.extend([['temple', 518, 142], ['temple', 633, 142], ['doorway', 576, 155]])
     windows.extend([[514, 136, 9, 13], [629, 136, 9, 13], [567, 146, 18, 20]])
     block(ox + 6, oy + 40, 180, 96)
-    spot('temple', 'Check', 576, 182, 16, (548, 130, 56, 46))
+    spot('temple', 'Enter', 576, 182, 16, (548, 130, 56, 46))
 
 
 def house(name, x, y, colours, sign, door=True):
@@ -1064,9 +1064,15 @@ def build_town():
     house('shop', 722, 208, ('#6088c8', '#48689c', '#365080', '#28386c'), 'shop')
     house('tea', 30, 350, ('#6cac68', '#4c8c50', '#38704a', '#285840'), 'tea')
     farmhouse(330, 594)
-    spot('inn', 'Check', 384, 300, 14, (370, 270, 30, 28))
-    spot('shop', 'Check', 768, 300, 14, (754, 270, 30, 28))
-    spot('tea', 'Check', 76, 442, 16, (64, 408, 30, 28))
+    spot('inn', 'Enter', 384, 300, 14, (370, 270, 30, 28))
+    spot('shop', 'Enter', 768, 300, 14, (754, 270, 30, 28))
+    spot('tea', 'Enter', 76, 442, 16, (64, 408, 30, 28))
+    # the doors that have no card or sign: a light shows that they open
+    spot('farmhouse', 'Enter', 375, 682, 14, (360, 646, 30, 30))
+    lights.append(['door', 375, 672])
+    for key, x in (('workshopWest', 958), ('workshopEast', 1022)):
+        spot(key, 'Enter', x, 248, 14, (x - 14, 206, 28, 32))
+        lights.append(['door', x, 236])
 
     for x, y in [(452, 196), (700, 196), (452, 296), (700, 296), (536, 312), (616, 312), (300, 314),
                  (860, 314), (120, 314), (548, 448), (604, 448), (548, 552), (604, 552), (1000, 540),

@@ -9,10 +9,11 @@ Change the rooms here (and in room_kit.py), never in the output files.
 import json
 import random
 
+import numpy as np
 from PIL import Image, ImageDraw
 
-from room_kit import (ART, C, DOOR, FLOOR, H, HANGING, LIP, O, ROOT, RX0, RX1, SHAFTS, TOP, W, Canvas,
-                      Room, lit_layers, shafts)
+from room_kit import (ART, C, DAY_AIR, DAY_LAMPS, DOOR, FLOOR, H, HANGING, LIP, NIGHT_AIR, O, ROOT, RX0,
+                      RX1, SHAFTS, TOP, W, Canvas, Room, lit_layers, shafts)
 
 DATA = ROOT / 'src' / 'game' / 'data' / 'rooms.json'
 
@@ -31,59 +32,78 @@ LANTERN_LOW, LANTERN_HIGH = 78, 62
 
 
 # ====================================================================== 1. temple hall
-def great_lantern(r, x, y, lit):
-    """The town's great lantern, (x, y) its centre. Face i glows once game i's stamp is won."""
+def lantern_face(x, i):
+    """The left and right edges of face i."""
+    return x - 25 + round(i * 51 / 4), x - 25 + round((i + 1) * 51 / 4)
+
+
+def lantern_paper(x, y, size, lit, ribs):
+    """The great lantern's paper by itself, the faces numbered in `lit` glowing, and its outline as a mask."""
+    round_body = (x - 25, y - 28, x + 25, y + 29)
+    layer = Canvas(*size)
+    for i in range(4):
+        x0, x1 = lantern_face(x, i)
+        on = i in lit
+        layer.rect(x0, y - 28, x1 - x0, 58, PANELS_LIT[i] if on else ['#b8a8b0', '#a898a4'][i % 2])
+        if on:
+            layer.rect(x0 + 3, y - 16, x1 - x0 - 6, 34, '#fff4c0')
+            layer.rect(x0 + 2, y - 28, x1 - x0 - 4, 5, PANELS[i])
+        layer.rect(x0, y - 28, 1, 58, O)
+    for yy in range(y - 20, y + 28, 9):
+        layer.rect(x - 25, yy, 51, 1, '#c84838' if ribs else '#80687c')
+    # each face carries the mark of its game
+    ink = '#80283c'
+    mx = x - 19  # merge: two lanterns touching
+    layer.ell(mx - 4, y - 2, 5, 6, ink)
+    layer.ell(mx, y - 4, 6, 8, ink)
+    mx = x - 6  # fireworks: a burst
+    for dx, dy in ((0, -5), (0, 5), (-5, 0), (5, 0), (-3, -3), (3, 3), (3, -3), (-3, 3), (0, 0)):
+        layer.rect(mx + dx, y + dy, 2, 2, ink)
+    mx = x + 7  # koi
+    layer.ell(mx - 4, y - 3, 8, 6, ink)
+    layer.poly([(mx + 3, y), (mx + 6, y - 3), (mx + 6, y + 3)], ink)
+    mx = x + 19  # wish tag
+    layer.rect(mx - 2, y - 5, 5, 11, ink)
+    layer.rect(mx, y - 8, 1, 3, ink)
+    mask = Image.new('L', layer.im.size, 0)
+    ImageDraw.Draw(mask).ellipse(round_body, fill=255)
+    ImageDraw.Draw(layer.im).ellipse(round_body, outline=C(O))
+    return layer.im, mask
+
+
+def lit_face(x, y, i):
+    """Face i alone, glowing: the game lays it over the hanging lantern once game i's stamp is won."""
+    paper, mask = lantern_paper(x, y, (W, H), (i,), True)
+    x0, x1 = lantern_face(x, i)
+    mine = Image.new('L', mask.size, 0)
+    mine.paste(mask.crop((x0, 0, x1, H)), (x0, 0))
+    face = Image.new('RGBA', mask.size)
+    face.paste(paper, (0, 0), mine)
+    return face
+
+
+def great_lantern(r, x, y, stamps):
+    """
+    The town's great lantern, (x, y) its centre. Face i glows once game i's stamp is won. With all
+    four it is painted lit; with fewer it is painted unlit, and the game adds the faces that glow.
+    """
     r.box(x - 16, y - 32, 33, 7, '#6a4030', O)
     r.box(x - 16, y + 27, 33, 7, '#6a4030', O)
     r.rect(x - 14, y - 31, 29, 2, '#e8b050')
     r.rect(x - 14, y + 30, 29, 2, '#e8b050')
-    round_body = (x - 25, y - 28, x + 25, y + 29)
 
-    def face(i):
-        return x - 25 + round(i * 51 / 4), x - 25 + round((i + 1) * 51 / 4)
-
-    def body(cv, glowing):
-        layer = Canvas(cv.w, cv.h)
-        for i in range(4):
-            x0, x1 = face(i)
-            on = i < lit
-            layer.rect(x0, y - 28, x1 - x0, 58, PANELS_LIT[i] if on else ['#b8a8b0', '#a898a4'][i % 2])
-            if on:
-                layer.rect(x0 + 3, y - 16, x1 - x0 - 6, 34, '#fff4c0')
-                layer.rect(x0 + 2, y - 28, x1 - x0 - 4, 5, PANELS[i])
-            layer.rect(x0, y - 28, 1, 58, O)
-        for yy in range(y - 20, y + 28, 9):
-            layer.rect(x - 25, yy, 51, 1, '#c84838' if lit else '#80687c')
-        # each face carries the mark of its game
-        ink = '#80283c'
-        mx = x - 19  # merge: two lanterns touching
-        layer.ell(mx - 4, y - 2, 5, 6, ink)
-        layer.ell(mx, y - 4, 6, 8, ink)
-        mx = x - 6  # fireworks: a burst
-        for dx, dy in ((0, -5), (0, 5), (-5, 0), (5, 0), (-3, -3), (3, 3), (3, -3), (-3, 3), (0, 0)):
-            layer.rect(mx + dx, y + dy, 2, 2, ink)
-        mx = x + 7  # koi
-        layer.ell(mx - 4, y - 3, 8, 6, ink)
-        layer.poly([(mx + 3, y), (mx + 6, y - 3), (mx + 6, y + 3)], ink)
-        mx = x + 19  # wish tag
-        layer.rect(mx - 2, y - 5, 5, 11, ink)
-        layer.rect(mx, y - 8, 1, 3, ink)
-        mask = Image.new('L', layer.im.size, 0)
-        ImageDraw.Draw(mask).ellipse(round_body, fill=255)
-        ImageDraw.Draw(layer.im).ellipse(round_body, outline=C(O))
-        kept = cv.im.copy()
-        cv.im.paste(layer.im, (0, 0), mask)
-        if glowing:  # unlit faces keep the room's light
-            for i in range(lit, 4):
-                x0 = face(i)[0]
-                cv.im.paste(kept.crop((x0, y - 29, face(i)[1], y + 30)), (x0, y - 29))
+    def body(cv, lit):
+        paper, mask = lantern_paper(x, y, cv.im.size, lit, stamps > 0)
+        cv.im.paste(paper, (0, 0), mask)
         cv.d = ImageDraw.Draw(cv.im)
 
-    body(r, False)
-    if lit:
-        r.bright.append(lambda cv: body(cv, True))
-        r.lamp_light(x, y + 30, 40 + 28 * lit, 36 + 22 * lit, (44 + 24 * lit, 30 + 16 * lit, 20 + 8 * lit))
-        r.glow(x, y, 30 + 9 * lit, (255, 190, 100), 0.2 + 0.17 * lit)
+    body(r, ())
+    if stamps == 4:
+        r.bright.append(lambda cv: body(cv, range(4)))
+    if stamps:
+        r.lamp_light(x, y + 30, 40 + 28 * stamps, 36 + 22 * stamps,
+                     (44 + 24 * stamps, 30 + 16 * stamps, 20 + 8 * stamps))
+        r.glow(x, y, 30 + 9 * stamps, (255, 190, 100), 0.2 + 0.17 * stamps)
 
 
 def temple(night, lit=0):
@@ -1033,6 +1053,13 @@ def pack(pictures, width=W * 2):
     return sheet, where
 
 
+def changed(before, after):
+    """The pixels of `after` that differ from `before`, on nothing."""
+    pixels = np.array(after)
+    pixels[(pixels == np.array(before)).all(axis=2)] = 0
+    return Image.fromarray(pixels, 'RGBA')
+
+
 def build(name, draw, doors):
     day, night = draw(False), draw(True)
     layers = {}  # name -> what the game needs to know, with 'day' and 'night' pictures
@@ -1047,18 +1074,38 @@ def build(name, draw, doors):
             take(key, when, image, depth)
         take('shafts', when, shafts(room), SHAFTS, screen=True)
 
+    # Glows and pools of light that come with stamps: [..., stamps].
+    halos, pools = {}, []
     if name == 'temple':
-        # The hall once for every number of stamps: its floor and the Great Lantern change.
-        for key in ('ground', 'lantern'):
-            del layers[key]
-        for lit in range(5):
+        # The hall once for every number of stamps: the Great Lantern changes, and its light on the
+        # floor. The floor is kept once, with only what each number of stamps changes.
+        del layers['lantern']
+        for stamps in range(5):
             for when in ('day', 'night'):
-                drawn = lit_layers(temple(when == 'night', lit))
-                image, depth = drawn['ground']
-                take(f'ground{lit}', when, image, depth, stamps=lit)
+                hall = temple(when == 'night', stamps)
+                drawn = lit_layers(hall)
+                if stamps:
+                    bare_floor = lit_layers(day if when == 'day' else night)['ground'][0]
+                    # Just above the floor it changes, by day and by night alike.
+                    take(f'floor{stamps}', when, changed(bare_floor, drawn['ground'][0]), -0.999,
+                         stamps=stamps)
                 image, depth = drawn['lantern']
-                extra = {'rise': LANTERN_LOW - LANTERN_HIGH} if lit == 4 else {}
-                take(f'lantern{lit}', when, image, depth, stamps=lit, **extra)
+                extra = {'rise': LANTERN_LOW - LANTERN_HIGH} if stamps == 4 else {}
+                take(f'lantern{stamps}', when, image, depth, stamps=stamps, **extra)
+                if not stamps:
+                    continue
+                # what the lantern adds to the hall as it was with none
+                bare = day if when == 'day' else night
+                for x, y, r, rgb, strength in set(hall.glows) - set(bare.glows):
+                    key = (x, y, r, ','.join(map(str, rgb)), stamps)
+                    halos.setdefault(key, [0, 0])[when == 'night'] = round(strength, 2)
+                if when == 'night':
+                    pools += [[x, y, rx, ry, *rgb, stamps]
+                              for x, y, rx, ry, rgb in set(hall.lamps) - set(bare.lamps)]
+        for i in range(4):
+            face = lit_face(240, LANTERN_LOW, i)
+            for when in ('day', 'night'):
+                take(f'face{i}', when, face, 135.5, face=i)
 
     pictures = [layer[when][0] for layer in layers.values() for when in ('day', 'night') if when in layer]
     sheet, where = pack(pictures)
@@ -1087,11 +1134,14 @@ def build(name, draw, doors):
 
     return dict(w=W, h=H, doors=ways, spots=spots, layers=list(layers.values()),
                 blocked=[[*box, when] for box, when in either(day.blocked, night.blocked)],
-                glows=[[*key, *strength] for key, strength in glows.items()],
-                lamps=[[x, y, rx, ry, *rgb] for x, y, rx, ry, rgb in night.lamps])
+                glows=[[*key, *strength] for key, strength in glows.items()]
+                + [[*key[:4], *strength, key[4]] for key, strength in halos.items()],
+                lamps=[[x, y, rx, ry, *rgb] for x, y, rx, ry, rgb in night.lamps] + pools)
 
 
 if __name__ == '__main__':
     rooms = {name: build(name, draw, doors) for name, (draw, doors) in ROOMS.items()}
-    DATA.write_text(json.dumps(rooms, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    # The game gives the visitor and companions the same light as the things around them.
+    data = dict(air=dict(day=DAY_AIR, night=NIGHT_AIR, dayLamps=DAY_LAMPS), rooms=rooms)
+    DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print('rooms', len(rooms))
