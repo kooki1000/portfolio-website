@@ -37,10 +37,13 @@ python3 -B tools/art/rooms.py   # the building interiors, after build.py
 | `npm run lint:fix`      | Fixes what the linter can                                               |
 | `npm run build`         | Builds the static site into `dist/`                                     |
 | `npm run preview`       | Serves the built site                                                   |
-| `npm run e2e`           | Browser tests of the game page                                          |
+| `npm run e2e`           | Browser tests of the game page, in Chromium                             |
+| `npm run e2e:browsers`  | The same tests in Firefox and WebKit, Safari's engine                   |
 | `npm run build:preview` | A copy of the game page to share privately, in `dist-preview/`          |
 
-The first time on a new machine, run `npx playwright install chromium` before `npm run e2e`.
+The first time on a new machine, run `npx playwright install chromium firefox webkit` before the
+browser tests. On Linux without a screen, put `xvfb-run -a` in front of `npm run e2e:browsers`, or
+Firefox has no WebGL to draw with.
 
 ## Package overrides
 

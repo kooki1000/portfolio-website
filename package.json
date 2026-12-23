@@ -18,7 +18,8 @@
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "node --test \"tests/**/*.test.ts\"",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off --project=laptop --project=retina",
+    "e2e:browsers": "playwright test --trace off --project=firefox --project=webkit"
   },
   "dependencies": {
     "@fontsource/dotgothic16": "^5.3.2",
