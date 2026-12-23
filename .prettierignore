@@ -1,5 +1,6 @@
 dist/
 dist-preview/
+dist-stall/
 test-results/
 .astro/
 docs/

@@ -6,12 +6,12 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', '.astro/', 'dist-preview/', 'test-results/']),
+  globalIgnores(['dist/', '.astro/', 'dist-preview/', 'dist-stall/', 'test-results/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,
   {
-    files: ['src/**/*.{ts,astro}'],
+    files: ['src/**/*.{ts,astro}', 'tools/**/*.ts'],
     languageOptions: { globals: globals.browser },
   },
   {
