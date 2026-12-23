@@ -31,9 +31,14 @@ const pins = TOWN.places.map(([game, place, x, y]) => ({
   </div>
   <div class="foot">
     <p>{words.mapHint}</p>
-    <button class="cmd" type="button" data-close>
-      {words.close}
-    </button>
+    <div class="actions">
+      <button class="cmd quiet" type="button" data-start-over>
+        {words.startOver}
+      </button>
+      <button class="cmd" type="button" data-close>
+        {words.close}
+      </button>
+    </div>
   </div>
 </dialog>
 
@@ -108,6 +113,11 @@ const pins = TOWN.places.map(([game, place, x, y]) => ({
     font-size: 24px;
   }
 
+  .actions {
+    display: flex;
+    gap: 32px;
+  }
+
   .foot button {
     padding: 0;
     font: inherit;
@@ -116,5 +126,9 @@ const pins = TOWN.places.map(([game, place, x, y]) => ({
     background: none;
     border: 0;
     cursor: pointer;
+  }
+
+  .foot .quiet {
+    color: var(--soft);
   }
 </style>

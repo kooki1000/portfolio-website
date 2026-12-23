@@ -41,6 +41,9 @@ check: 調べる
 next: 次へ
 choose: 答えを選ぶ
 stamps: スタンプ {got}/4
+startOver: 最初からやり直す
+startAsk: 最初からやり直しますか？　集めたスタンプと最高記録は消えます。
+keepGoing: このまま続ける
 
 arrival:
   - 提灯祭りの日の昼下がり。あなたは「提灯のまち」にやってきました。

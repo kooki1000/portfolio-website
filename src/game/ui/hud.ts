@@ -13,7 +13,7 @@ export interface Hud {
 
 export function createHud(
   root: HTMLElement,
-  options: { onJump(game: string): void; onOpen(): void },
+  options: { onJump(game: string): void; onOpen(): void; onStartOver(): void },
 ): Hud {
   const plates = [...root.querySelectorAll<HTMLElement>('[data-plate]')];
   const plateLayer = root.querySelector<HTMLElement>('[data-plates]')!;
@@ -56,8 +56,17 @@ export function createHud(
     });
   }
   dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
-  // Leave nothing focused, so the next Enter or Space is not taken by the Map button.
-  dialog.addEventListener('close', () => (document.activeElement as HTMLElement | null)?.blur());
+  dialog.querySelector('[data-start-over]')!.addEventListener('click', () => {
+    dialog.close();
+    options.onStartOver();
+  });
+  // Leave nothing focused, so the next Enter or Space is not taken by the Map button. A question
+  // asked on the way out keeps the focus on its answers.
+  dialog.addEventListener('close', () => {
+    if (openers.includes(document.activeElement as HTMLButtonElement)) {
+      (document.activeElement as HTMLElement).blur();
+    }
+  });
 
   let dot = '';
 

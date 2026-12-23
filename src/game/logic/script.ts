@@ -11,10 +11,20 @@ export interface Words {
   };
 }
 
+/** Something a choice does besides being answered. */
+export type Action = 'forget';
+
+export interface Choice {
+  label: string;
+  /** What is said in answer. May be nothing. */
+  lines: readonly string[];
+  action?: Action;
+}
+
 export interface Script {
   lines: readonly string[];
-  /** Answers to pick from after the last line, and what is said to each. */
-  choices?: { label: string; lines: readonly string[] }[];
+  /** Answers to pick from after the last line. */
+  choices?: Choice[];
 }
 
 /** The two dumpling sellers answer as one. */

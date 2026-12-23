@@ -88,6 +88,9 @@ const game = defineCollection({
     next: text,
     choose: text,
     stamps: text,
+    startOver: text,
+    startAsk: text,
+    keepGoing: text,
     arrival: lines,
     /* Every person and thing needs its lines, so a missing one fails the build. */
     lines: z.strictObject({

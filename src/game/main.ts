@@ -11,7 +11,7 @@ import { TownScene } from './scenes/town.ts';
 import { createDialogue } from './ui/dialogue.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
-import { keepVisit, loadVisit } from './ui/storage.ts';
+import { forgetVisit, keepVisit, loadVisit } from './ui/storage.ts';
 
 declare global {
   interface Window {
@@ -60,6 +60,9 @@ function start() {
   const first = view();
   const words = JSON.parse(root.querySelector('[data-words]')!.textContent!) as Words & {
     arrival: string[];
+    startOver: string;
+    startAsk: string;
+    keepGoing: string;
   };
   if (document.documentElement.lang === 'ja') {
     // A Japanese line must not break inside the town's name. Word joiners hold it together.
@@ -88,7 +91,16 @@ function start() {
   };
   addEventListener('pagehide', keep);
 
-  const dialogue = createDialogue(root, () => calm.matches);
+  const dialogue = createDialogue(root, {
+    instant: () => calm.matches,
+    act(action) {
+      if (action === 'forget') {
+        welcomed = false;
+        forgetVisit();
+        location.reload();
+      }
+    },
+  });
   const prompt = root.querySelector<HTMLButtonElement>('[data-prompt]')!;
 
   const toScreen = (x: number, y: number) => ({
@@ -123,6 +135,16 @@ function start() {
   }
 
   const hud = createHud(root, {
+    onStartOver() {
+      dialogue.say({
+        lines: [words.startAsk],
+        // Keeping comes first, so that a stray Enter loses nothing.
+        choices: [
+          { label: words.keepGoing, lines: [] },
+          { label: words.startOver, lines: [], action: 'forget' },
+        ],
+      });
+    },
     onOpen() {
       keys.clear();
       heading = null;

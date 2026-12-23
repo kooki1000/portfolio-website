@@ -19,6 +19,9 @@ const count = words.stamps.replace('{got}', '0');
 // The words the game's script needs, so that translations stay with the page.
 const script = JSON.stringify({
   arrival: words.arrival,
+  startOver: words.startOver,
+  startAsk: words.startAsk,
+  keepGoing: words.keepGoing,
   lines: words.lines,
   dumplings: words.dumplings,
 }).replaceAll('<', '\\u003c');

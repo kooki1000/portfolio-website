@@ -146,3 +146,19 @@ test('keeps the Japanese name of the town on one line', async ({ page }) => {
   });
   expect(lines).toBe(1);
 });
+
+test('starts over only when asked twice', async ({ page }) => {
+  await arrive(page);
+  await walkTo(page, spot('sign').x, spot('sign').y);
+  await page.keyboard.press('KeyM');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(said(page)).toContainText('Start over?');
+  await expect(page.getByRole('button', { name: 'Keep going' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(message(page)).toBeHidden();
+
+  await page.keyboard.press('KeyM');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.locator('[data-choice]').getByRole('button', { name: 'Start over' }).click();
+  await expect(said(page)).toContainText('You arrive in Lantern Town');
+});

@@ -41,6 +41,9 @@ check: Check
 next: Next
 choose: Choose an answer
 stamps: '{got} of 4 stamps'
+startOver: Start over
+startAsk: Start over? Your stamps and best scores will be cleared.
+keepGoing: Keep going
 
 arrival:
   - You arrive in Lantern Town on the afternoon of the lantern festival.

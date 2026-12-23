@@ -11,6 +11,14 @@ export function loadVisit(): Saved | null {
   }
 }
 
+export function forgetVisit() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Nothing was kept, so there is nothing to forget.
+  }
+}
+
 export function keepVisit(visit: Saved) {
   try {
     localStorage.setItem(KEY, writeSave(visit));
