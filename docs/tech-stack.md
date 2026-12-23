@@ -56,6 +56,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/components/game/` | The game page: the windows and dialogue drawn in HTML |
 | `src/game/logic/` | The game's rules in plain TypeScript, with no Phaser, so they can be tested |
 | `src/game/scenes/` | What Phaser draws: the town, and one scene for each mini-game |
+| `src/game/games/` | One file for each mini-game that connects it to the town: its windows, its pointer and its stamp |
 | `src/game/ui/` | Keyboard input, dialogue, saving, name plates, the maps and what is drawn around a mini-game |
 | `src/game/data/merge.ts` | Lantern Merge's goals and odds |
 | `src/game/data/day.ts`, `light.ts` | The timings of the festival day, and the look of each light |

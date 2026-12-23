@@ -3,26 +3,26 @@ import Phaser from 'phaser';
 import stampsUrl from '../assets/game/stamps.png?url';
 import { DAY } from './data/day.ts';
 import { TOWN } from './data/town.ts';
+import { createGames, type GameTests } from './games/index.ts';
+import type { GameHost } from './games/types.ts';
 import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
-import { BUILT, scriptFor, type Words } from './logic/script.ts';
+import { isBuilt, scriptFor, type GameKey, type Words } from './logic/script.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { viewFor } from './logic/view.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
-import { MergeScene } from './scenes/merge.ts';
 import { TownScene } from './scenes/town.ts';
 import { createDayPanel, type DayWords } from './ui/day-panel.ts';
 import { createDialogue } from './ui/dialogue.ts';
 import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
-import { createMergePanel } from './ui/merge-panel.ts';
 import { forgetVisit, keepVisit, loadVisit } from './ui/storage.ts';
 
 declare global {
   interface Window {
-    /** For the browser tests. */
-    lanternTown?: {
+    /** For the browser tests. Each mini-game adds its own, under its key. */
+    lanternTown?: GameTests & {
       hero(): { x: number; y: number; walking: boolean };
       walkTo(x: number, y: number): void;
       /** Run the walking on by this long at once, so that tests need not wait. */
@@ -33,13 +33,6 @@ declare global {
         state(): { clock: number; mode: Mode; level: number; part: Part };
         /** Move the festival day on. */
         pass(seconds: number): void;
-      };
-      /** Lantern Merge, for places measured from the middle of the screen. */
-      merge: {
-        drop(x: number): void;
-        advance(seconds: number): void;
-        give(size: number): void;
-        state(): ReturnType<MergeScene['state']>;
       };
     };
   }
@@ -102,8 +95,8 @@ function start() {
   let scroll = { x: 0, y: 0 };
   /** What the visitor is walking up to. */
   let heading: Spot | null = null;
-  /** Whether a mini-game has the screen. */
-  let playing = false;
+  /** The mini-game that has the screen, if one has. */
+  let playing: GameKey | null = null;
 
   // A returning visitor carries on where they were.
   const visit = loadVisit();
@@ -126,13 +119,12 @@ function start() {
   const dialogue = createDialogue(root, {
     instant: () => calm.matches,
     act(action) {
-      if (action === 'merge') play();
-      else if (action === 'bell') changeTime(() => day.ring());
+      if (action === 'bell') changeTime(() => day.ring());
       else if (action === 'forget') {
         welcomed = false;
         forgetVisit();
         location.reload();
-      }
+      } else play(action);
     },
   });
   const prompt = root.querySelector<HTMLButtonElement>('[data-prompt]')!;
@@ -156,7 +148,7 @@ function start() {
   /** Whether the town can be seen, with no game or map over it. */
   const seen = () => !playing && !document.querySelector('dialog[open]');
   /** Whether something is in the way of walking and talking. */
-  const away = () => playing || narrow.matches || !!document.querySelector('dialog[open]');
+  const away = () => !!playing || narrow.matches || !!document.querySelector('dialog[open]');
   const inReach = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y) < spot.r;
 
   function use(spot: Spot) {
@@ -168,7 +160,7 @@ function start() {
 
   /** The nearest keeper of a game that can be played and has not given its stamp. */
   function nextStop() {
-    const open = TOWN.spots.filter(({ key }) => BUILT.includes(key) && !stamps.has(key));
+    const open = TOWN.spots.filter(({ key }) => isBuilt(key) && !stamps.has(key));
     const far = (spot: Spot) => Math.hypot(walker.x - spot.x, walker.y - spot.y);
     return open.sort((a, b) => far(a) - far(b))[0];
   }
@@ -221,7 +213,7 @@ function start() {
     // Above the little lantern, where there is one.
     const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
     // Keepers of games that are not built yet only talk.
-    const verb = BUILT.includes(spot.key)
+    const verb = isBuilt(spot.key)
       ? words.play
       : spot.verb === 'Check'
         ? prompt.dataset.check!
@@ -243,47 +235,46 @@ function start() {
     return true;
   }
 
-  const panel = createMergePanel(root);
-  const merge = new MergeScene({
+  const host: GameHost = {
     away: () => narrow.matches,
     calm: () => calm.matches,
-    changed(score, next) {
-      if (score > (best.merge ?? 0)) {
-        best.merge = score;
+    stamped: (key) => stamps.has(key),
+    award,
+    score(key, score) {
+      if (score > (best[key] ?? 0)) {
+        best[key] = score;
         keep();
       }
-      panel.change(score, best.merge ?? 0, next);
+      return best[key] ?? 0;
     },
-    flew() {
-      if (award('merge')) panel.stamp();
-    },
-    over: (score) => panel.over(score, best.merge ?? 0),
-  });
+  };
+  const miniGames = createGames(root, host);
 
-  function play() {
-    playing = true;
+  function play(key: GameKey) {
+    playing = key;
     heading = null;
     keys.clear();
     // In case a walk was under way.
     walker.stop();
     prompt.hidden = true;
-    root.dataset.playing = 'merge';
-    panel.show(stamps.has('merge'));
-    game.scene.start('merge');
+    root.dataset.playing = key;
+    miniGames[key].open();
+    game.scene.start(key);
   }
 
   function leave() {
     if (!playing) return;
-    playing = false;
+    const key = playing;
+    playing = null;
     delete root.dataset.playing;
-    panel.hide();
-    game.scene.stop('merge');
+    miniGames[key].close();
+    game.scene.stop(key);
     (document.activeElement as HTMLElement | null)?.blur();
     keep();
   }
 
   const hud = createHud(root, {
-    blocked: () => playing,
+    blocked: () => !!playing,
     onStartOver() {
       dialogue.say({
         lines: [words.startAsk],
@@ -366,7 +357,7 @@ function start() {
           wasMoving = walker.moving;
         },
       }),
-      merge,
+      ...Object.values(miniGames).map(({ scene }) => scene),
     ],
   });
 
@@ -389,25 +380,32 @@ function start() {
   for (const button of root.querySelectorAll('[data-leave]')) {
     button.addEventListener('click', leave);
   }
-  root.querySelector('[data-again]')!.addEventListener('click', () => {
-    panel.again();
-    merge.reset();
-  });
-
-  /** A place across the screen, measured in art pixels from its middle. */
+  /** A place on the screen, measured in art pixels from its middle, as the games measure. */
   const fromMiddle = (event: MouseEvent) => {
     const box = game.canvas.getBoundingClientRect();
-    return (event.clientX - box.left) / zoom + Math.floor(-game.scale.width / 2);
+    return {
+      x: (event.clientX - box.left) / zoom + Math.floor(-game.scale.width / 2),
+      y: (event.clientY - box.top) / zoom + Math.floor(-game.scale.height / 2),
+    };
   };
   stage.addEventListener('pointermove', (event) => {
-    if (playing) merge.aim(fromMiddle(event));
+    if (playing) miniGames[playing].move?.(fromMiddle(event));
+  });
+  stage.addEventListener('pointerdown', (event) => {
+    if (!playing || !miniGames[playing].down || event.button !== 0) return;
+    // So that letting go is noticed wherever the pointer has got to.
+    stage.setPointerCapture(event.pointerId);
+    miniGames[playing].down!(fromMiddle(event));
+  });
+  stage.addEventListener('pointerup', (event) => {
+    if (playing && event.button === 0) miniGames[playing].up?.(fromMiddle(event));
   });
 
   // Click to walk. Clicking a person or a thing walks up to it and uses it.
   stage.addEventListener('click', (event) => {
     (document.activeElement as HTMLElement | null)?.blur();
     if (playing) {
-      merge.drop(fromMiddle(event));
+      miniGames[playing].click?.(fromMiddle(event));
       return;
     }
     // While there is more to read, a click reads on.
@@ -486,12 +484,9 @@ function start() {
       state: () => ({ clock: day.clock, mode: day.mode, level: day.level, part: day.part }),
       pass: (seconds) => day.pass(seconds),
     },
-    merge: {
-      drop: (x) => merge.drop(x),
-      advance: (seconds) => merge.advance(seconds),
-      give: (size) => merge.give(size),
-      state: () => merge.state(),
-    },
+    ...(Object.fromEntries(
+      Object.entries(miniGames).map(([key, { tests }]) => [key, tests]),
+    ) as unknown as GameTests),
   };
 }
 

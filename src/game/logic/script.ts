@@ -15,11 +15,14 @@ export interface Words {
   };
 }
 
-/** Something a choice does besides being answered. */
-export type Action = 'forget' | 'merge' | 'bell';
+/** The mini-games that can be played so far. Each has its entry in games/index.ts. */
+export const BUILT = ['merge'] as const;
+export type GameKey = (typeof BUILT)[number];
 
-/** The mini-games that can be played so far. */
-export const BUILT: readonly string[] = ['merge'];
+export const isBuilt = (key: string): key is GameKey => (BUILT as readonly string[]).includes(key);
+
+/** Something a choice does besides being answered. */
+export type Action = 'forget' | 'bell' | GameKey;
 
 export interface Choice {
   label: string;
@@ -53,11 +56,12 @@ export function scriptFor(
       ],
     };
   }
-  if (key === 'merge') {
+  // A keeper says something else once their stamp is won, under the key with "Won" after it.
+  if (isBuilt(key)) {
     return {
-      lines: words.lines[stamps.has(key) ? 'mergeWon' : key],
+      lines: words.lines[stamps.has(key) ? `${key}Won` : key],
       choices: [
-        { label: words.play, lines: [], action: 'merge' },
+        { label: words.play, lines: [], action: key },
         { label: words.notNow, lines: [] },
       ],
     };
