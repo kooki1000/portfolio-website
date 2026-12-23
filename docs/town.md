@@ -4,7 +4,7 @@ Lantern Town is where the game page takes place: a small festival town that visi
 
 The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
 
-Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#the-big-guest), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [secrets](#secrets), [open questions](#still-open).
+Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#the-big-guest), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [leaving town](#leaving-town), [secrets](#secrets), [open questions](#still-open).
 
 ## The plan
 
@@ -253,6 +253,10 @@ Besides the four game hosts:
 
 The signpost, well and a napping cat also answer with a line. Who is indoors is in [interiors](interiors.md).
 
+## Leaving town
+
+The roads run out short of the forest. A visitor who walks on into it, or clicks past it, is told why they cannot leave: “You step forward, but your shadow stays put. It likes the lanterns here too much to leave.”
+
 ## Secrets
 
 Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only after the first.
@@ -260,7 +264,7 @@ Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only 
 | Secret | How to find it | What happens |
 | --- | --- | --- |
 | Cormorant boat | Check it from the jetty | A bird dives and surfaces with a golden fish that floats up as a lantern |
-| Two hidden lanterns | One behind the golden tree on the hilltop, one in the south-east grove | With both found, a warm ray of light sweeps across town |
+| Two hidden lanterns | One peeking out from behind the golden tree on the hilltop (tech), one in the south-east grove (business) | Each glows only dimly alone. With both found, they light up together with a line about building things and putting them to work, and a warm ray of light sweeps across town |
 | Cats on the bridge | Look at them | They are playing a hand of bridge |
 | Lonely whale | Stand still by the pond for five seconds | A whale's shadow glides under the water |
 | Wind chimes | Ring the third tone, mǎ | A horse (马) trots past |
@@ -269,7 +273,7 @@ Seven secrets hide in town. A count such as "1 of 7 secrets found" appears only 
 
 With motion reduced, the whale’s shadow lies still in the middle of the pond and only comes and goes, because it comes to a visitor who is standing still. The bird, the horse and the rocket, which the visitor sets off, still move.
 
-All seven are in the game. The count sits under the town’s name. What a secret sets off is also said in words, in the message box or at the bottom of the screen. What has been found is kept between visits, and **Start over** clears it. A found lantern keeps shining.
+All seven are in the game. The count sits under the town’s name. What a secret sets off is also said in words, in the message box or at the bottom of the screen. What has been found is kept between visits, and **Start over** clears it. A touched lantern keeps its light.
 
 ## Still open
 

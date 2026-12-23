@@ -15,6 +15,7 @@ import { hits } from './logic/collision.ts';
 import { Day, partAt, type Mode, type Part } from './logic/day.ts';
 import { Festival, partAtSecond, showFor, startOf } from './logic/festival.ts';
 import { moodOf } from './logic/guest.ts';
+import { Leaving } from './logic/leaving.ts';
 import { Opening } from './logic/opening.ts';
 import { gameAt, isBuilt, scriptFor, STAMPED, type GameKey, type Words } from './logic/script.ts';
 import type { RoomWords } from './logic/rooms.ts';
@@ -113,6 +114,8 @@ function start() {
       startOver: string;
       startAsk: string;
       keepGoing: string;
+      /** What is said to a visitor who tries to leave town. */
+      leaving: string;
       /** What is said when the clock reaches evening and night. */
       news: Record<Exclude<Part, 'afternoon'>, string>;
       /** The pointer toward the next stamp, with {place} for where. */
@@ -143,6 +146,7 @@ function start() {
   let scroll = { x: 0, y: 0 };
   /** What the visitor is walking up to. */
   let heading: Spot | null = null;
+  const leaving = new Leaving(TOWN.edge);
   /** What the prompt is offering. */
   let offered: Spot | undefined;
   /** The mini-game that has the screen, if one has. */
@@ -322,10 +326,12 @@ function start() {
     const [x, y, w, h] = spot.hit;
     walker.lookAt(x + w / 2, y + h / 2);
     if (indoors.use(spot)) return;
-    const script = scriptFor(spot.key, words, stamps, festival.seen, mood());
     const touched = secrets.lanterns.size;
     const pieces = secrets.use(spot.key);
     if (secrets.lanterns.size > touched) sound.play('twinkle');
+    // After the touch, so that the second lantern is bright as soon as it is found.
+    const paired = secrets.found.has('lanterns');
+    const script = scriptFor(spot.key, words, stamps, festival.seen, mood(), paired);
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
       kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [words.secrets[kind]] : [],
@@ -362,6 +368,7 @@ function start() {
   /** Walk up to someone or something, and use it on arriving. */
   function approach(spot: Spot) {
     heading = spot;
+    leaving.click(null);
     walker.walkTo(spot.x, spot.y);
   }
 
@@ -647,6 +654,11 @@ function start() {
       if (opening.advance(milliseconds / 1000)) welcome();
       else openingPanel.say(opening.scene);
     }
+    if (!indoors.room && !away() && !dialogue.open) {
+      if (leaving.tries(walker, keys.current(), walker.walking)) {
+        dialogue.say({ lines: [words.leaving] });
+      }
+    }
     passTime(milliseconds / 1000);
     holdFestival(milliseconds / 1000);
     dialogue.update(milliseconds);
@@ -762,6 +774,7 @@ function start() {
     if (spot) approach(spot);
     else {
       heading = null;
+      leaving.click(indoors.room ? null : { x, y });
       walker.walkTo(x, y);
     }
   });

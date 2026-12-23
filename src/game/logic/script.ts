@@ -63,6 +63,7 @@ export function scriptFor(
   stamps = new Set<string>(),
   festive = false,
   mood: Mood = 'hungry',
+  paired = false,
 ): Script {
   // A keeper says something else once their stamp is won, under the key with "Won" after it.
   if (isBuilt(key)) {
@@ -98,8 +99,8 @@ export function scriptFor(
       ],
     };
   }
-  // The two hidden lanterns look alike.
-  const lines = words.lines[key.startsWith('lantern') ? 'lantern' : key];
+  // A hidden lantern says something else once both have been touched, under its key with "Won".
+  const lines = words.lines[paired && key.startsWith('lantern') ? `${key}Won` : key];
   if (!lines) throw new Error(`Nothing to say for ${key}`);
   const news = festive ? words.afterwards?.[key] : waiting?.[key];
   return { lines: news ? [news, ...lines] : lines };

@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { LIGHTS, type Look } from '../data/light.ts';
 import { TOWN } from '../data/town.ts';
+import { PAIR } from '../logic/secrets.ts';
 import type { Point } from '../logic/collision.ts';
 import { Air, glow, hiddenAt, pool } from './air.ts';
 
@@ -15,7 +16,7 @@ const FIREFLIES = 70;
 export interface Sky {
   /** 0 is afternoon, 0.5 evening and 1 night. */
   level: number;
-  /** The mini-games whose hanging lanterns are lit, and the hidden lanterns found. */
+  /** The mini-games whose hanging lanterns are lit, and the hidden lanterns touched. */
   lit: ReadonlySet<string>;
   visitor: Point;
   /** Whether to hold things still that only move for show. */
@@ -71,9 +72,10 @@ export class Light {
         game,
       ]),
     ];
-    // A hidden lantern shines once it is found, lit by its own key.
+    // A hidden lantern shines dimly once touched, lit by its own key, and fully once both have been.
     for (const [kind, x, y] of TOWN.lights) {
-      if (kind === 'hidden') sources.push(['found', x, y, hiddenAt(x, y)]);
+      if (kind !== 'hidden') continue;
+      sources.push(['touched', x, y, hiddenAt(x, y)], ['found', x, y, PAIR]);
     }
     // All the glows first, then all the halos, so that each kind is drawn in one go.
     for (const night of [false, true]) {

@@ -49,7 +49,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 | `src/content/info/en.yaml`, `ja.yaml` | All the wording of the information page. A missing or misspelled key fails the build. |
 | `src/components/` | One file per part of the page. `InfoPage.astro` puts them together. |
 | `src/styles/theme.css` | Colours, windows and type sizes from the design guide |
-| `src/lib/walk.ts` | Where the characters stand for each section and how they get there |
+| `src/lib/walk.ts` | The hero’s walk down the town: how far they are at each scroll position, and where the view is |
 | `src/scripts/info-page.ts` | Follows the scroll position |
 | `src/assets/art/` | Pixel art |
 | `src/content/game/en.yaml`, `ja.yaml` | All the wording of the game page |
