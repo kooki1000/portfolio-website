@@ -1353,26 +1353,44 @@ def stamps():
         local = random.Random(i + 5)
         for _ in range(22):
             cv.px(x + local.randrange(3, 29), local.randrange(3, 29), (0, 0, 0, 0))
+    # The middle of a seal falls between pixels 15 and 16, so each picture is an even number of
+    # pixels wide and tall, with as much above it as below.
     # lantern
-    cv.ell(10, 10, 12, 13, pale)
+    cv.ell(10, 10, 12, 12, pale)
     cv.rect(13, 8, 6, 2, pale)
-    cv.rect(13, 23, 6, 2, pale)
-    cv.rect(11, 16, 10, 1, red)
+    cv.rect(13, 22, 6, 2, pale)
+    cv.rect(11, 13, 10, 1, red)
+    cv.rect(11, 18, 10, 1, red)
     # firework
-    for k in range(8):
-        a = k / 8 * math.tau
-        cv.line([(int(48 + math.cos(a) * 3), int(16 + math.sin(a) * 3)),
-                 (int(48 + math.cos(a) * 8), int(16 + math.sin(a) * 8))], pale)
     cv.rect(47, 15, 2, 2, pale)
+    cv.rect(47, 8, 2, 5, pale)
+    cv.rect(47, 19, 2, 5, pale)
+    cv.rect(40, 15, 5, 2, pale)
+    cv.rect(51, 15, 5, 2, pale)
+    for d in range(3, 7):
+        for px in (47 - d, 48 + d):
+            for py in (15 - d, 16 + d):
+                cv.px(px, py, pale)
     # koi
-    cv.ell(76, 12, 13, 8, pale)
-    cv.poly([(77, 16), (72, 11), (72, 21)], pale)
-    cv.px(85, 14, red)
-    # wish tag
-    cv.rect(112, 7, 1, 4, pale)
-    cv.rect(108, 11, 9, 13, pale)
-    cv.rect(112, 14, 1, 7, red)
-    cv.rect(110, 17, 5, 1, red)
+    cv.sprite(72, 11, [
+        '#...............',
+        '##....######....',
+        '###.##########..',
+        '###############.',
+        '################',
+        '################',
+        '###############.',
+        '###.##########..',
+        '##....######....',
+        '#...............',
+    ], {'#': pale})
+    cv.rect(84, 14, 1, 2, red)
+    # wish tag on its string, with a hole and two lines of writing
+    cv.rect(111, 6, 2, 3, pale)
+    cv.poly([(109, 9), (114, 9), (117, 12), (117, 22), (106, 22), (106, 12)], pale)
+    cv.rect(111, 11, 2, 2, red)
+    cv.rect(109, 16, 6, 1, red)
+    cv.rect(109, 19, 6, 1, red)
     cv.save(ART / 'stamps.png')
 
 

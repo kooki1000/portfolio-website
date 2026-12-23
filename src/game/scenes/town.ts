@@ -205,15 +205,17 @@ export class TownScene extends Phaser.Scene {
 
   /** The red seal that takes the lantern's place once the stamp is won. */
   private seal(x: number, y: number) {
+    // The circle is an even number of pixels across, so the lantern is too.
     return this.add
       .graphics()
       .fillStyle(0xc4303c)
       .fillCircle(0, 0, 6)
       .fillStyle(0xfff0e0)
-      .fillRect(-2, -3, 5, 7)
-      .fillRect(-1, -4, 3, 9)
+      .fillRect(-2, -3, 4, 6)
+      .fillRect(-1, -4, 2, 8)
       .fillStyle(0xc4303c)
-      .fillRect(-2, 0, 5, 1)
+      .fillRect(-2, -2, 4, 1)
+      .fillRect(-2, 1, 4, 1)
       .setPosition(x, y)
       .setDepth(OVERHEAD + 1)
       .setVisible(false);
