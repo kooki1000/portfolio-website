@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import town from '../../src/game/data/town.json' with { type: 'json' };
-import { arrive, hero, openSettings } from './visit.ts';
+import { arrive, hero, openSettings, skipOpening } from './visit.ts';
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 const slider = (page: Page, name: 'Music' | 'Effects') => menu(page).getByRole('slider', { name });
@@ -118,6 +118,7 @@ test('takes the arrow keys on a slider without walking', async ({ page }) => {
 
 test('has its sliders in Japanese on the Japanese page', async ({ page }) => {
   await page.goto('/ja/game/');
+  await skipOpening(page);
   await page.getByRole('button', { name: '設定' }).click();
   const dialog = page.getByRole('dialog', { name: '設定' });
   await expect(dialog.getByRole('slider', { name: 'BGM' })).toBeVisible();
