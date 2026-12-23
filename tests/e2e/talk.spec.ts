@@ -39,8 +39,9 @@ test('welcomes a visitor again who left during the welcome', async ({ page }) =>
   await expect(said(page)).toContainText('The Big Guest is waiting');
   await openSettings(page);
   await page.getByRole('link', { name: '日本語' }).click();
-  await skipOpening(page);
   await expect(said(page)).toContainText('待っています');
+  // The opening has been seen, so only the welcome comes again.
+  await expect(page.locator('[data-opening]')).toBeHidden();
 });
 
 test('has something to say at every person and thing', async ({ page }) => {

@@ -47,6 +47,20 @@ test('can be skipped, and does not come back to a returning visitor', async ({ p
   await expect(page.locator('[data-opening]')).toBeHidden();
 });
 
+test('does not come back to a visitor who leaves during the welcome', async ({ page }) => {
+  await page.goto('/game/');
+  await ready(page);
+  await expect(count(page)).toBeVisible();
+  // Watched to the end, or skipped: either way it has been seen.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-said]')).toContainText('The Big Guest');
+  await page.reload();
+  await ready(page);
+  await redrawn(page);
+  await expect(page.locator('[data-opening]')).toBeHidden();
+  await expect(page.locator('[data-said]')).toContainText('The Big Guest');
+});
+
 test('is in Japanese too, and offers the other language', async ({ page }) => {
   await page.goto('/ja/game/');
   await ready(page);

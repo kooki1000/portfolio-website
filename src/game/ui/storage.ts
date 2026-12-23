@@ -3,6 +3,8 @@ import { readSave, writeSave, type Saved } from '../logic/save.ts';
 import { readLevel, type Levels, type Volume } from '../logic/volume.ts';
 
 const KEY = 'lantern-town';
+/** Kept apart from the visit, which begins only once the welcome is over. */
+const OPENED = 'lantern-town-opened';
 /** Sound is a setting of the device, not part of the visit, so starting over leaves it be. */
 const SOUND = 'lantern-town-sound';
 const LEVELS: Record<Volume, string> = {
@@ -18,9 +20,27 @@ export function loadVisit(): Saved | null {
   }
 }
 
+/** Whether the opening has been watched or skipped. */
+export function loadOpened(): boolean {
+  try {
+    return localStorage.getItem(OPENED) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+export function keepOpened() {
+  try {
+    localStorage.setItem(OPENED, 'yes');
+  } catch {
+    // It will be shown again next time.
+  }
+}
+
 export function forgetVisit() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(OPENED);
   } catch {
     // Nothing was kept, so there is nothing to forget.
   }

@@ -31,7 +31,7 @@ A first visit begins with five short scenes, about half a minute in all. They pl
 | 4 | Dumplings pile up at the stalls | The dumpling stall can’t keep up. Find what’s slow and fix it. |
 | 5 | A glimpse of the festival at night | Feed them, and let the festival begin. |
 
-Each scene moves on by itself, or at once with a click, Enter, Space or the right arrow. **Skip** or Escape ends the opening. The language can be changed and **About me** reached throughout. It ends with the welcome lines, which say where to go.
+Each scene moves on by itself, or at once with a click, Enter, Space or the right arrow. **Skip** or Escape ends the opening. The language can be changed and **About me** reached throughout. It ends with the welcome lines, which say where to go. Once it has ended it is not shown again until **Start over**, though a visitor who leaves during the welcome lines is told them again.
 
 A returning visitor does not see it again, though **Start over** brings it back. The day's clock starts when it ends. With motion reduced, each scene is a still picture, with no shake, pan, fall or fade.
 

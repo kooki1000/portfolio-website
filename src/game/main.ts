@@ -40,9 +40,11 @@ import { createSound } from './ui/sound.ts';
 import {
   forgetVisit,
   keepLevel,
+  keepOpened,
   keepSound,
   keepVisit,
   loadLevels,
+  loadOpened,
   loadSound,
   loadVisit,
 } from './ui/storage.ts';
@@ -173,7 +175,7 @@ function start() {
   /** How the Big Guest feels. */
   const mood = () => moodOf(coursesFilled(courses()), festival.seen);
   // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
-  // language during it sees it again.
+  // language during it is welcomed again. The opening is not shown again once it has ended.
   let welcomed = !!visit;
   const keep = () => {
     if (!welcomed) return;
@@ -238,7 +240,12 @@ function start() {
 
   /** The opening is over, watched or skipped: the visitor is told what to do. */
   function welcome() {
+    keepOpened();
     openingPanel.end();
+    greet();
+  }
+
+  function greet() {
     dialogue.say({ lines: words.arrival }, () => {
       welcomed = true;
       keep();
@@ -614,6 +621,7 @@ function start() {
       hud.secrets(secrets.found.size);
       festivalPanel.replayable(festival.seen);
       if (visit) keep();
+      else if (loadOpened()) greet();
       else {
         opening.start();
         openingPanel.begin();
