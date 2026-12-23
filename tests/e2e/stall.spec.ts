@@ -121,10 +121,13 @@ test('lets every course be played again once all nine lanterns are won', async (
   const box = (await windows(page).locator('.line').boundingBox())!;
   expect(box.x >= 0 && box.x + box.width <= width).toBe(true);
   await expect(again).toBeVisible();
-  await next.click();
+  // The festival has been seen, so Enter goes on to the next course.
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(course).toHaveText('Course 2 of 3');
   await fill('bigSteamer', 'tray');
-  await next.click();
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(course).toHaveText('Course 3 of 3');
 });
 

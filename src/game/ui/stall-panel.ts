@@ -370,8 +370,11 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
       actions.point(null, false);
       refresh();
       if (what.kind === 'filled') {
+        // Enter goes to the show the first time. After that it moves on to the next course, if there
+        // is one.
         const fed = state!.lanterns.every((n) => n > 0);
-        (fed ? festival : next).focus({ preventScroll: true });
+        const show = fed && (!actions.festive() || next.hidden);
+        (show ? festival : next).focus({ preventScroll: true });
       } else if (what.kind === 'yawn') {
         again.focus({ preventScroll: true });
       } else {

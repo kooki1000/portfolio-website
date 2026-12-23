@@ -47,6 +47,8 @@ test('begins once the Big Guest is fed and the visitor is back in town', async (
   expect((await show(page)).time).toBeNull();
 
   await expect(page.locator('[data-stall-festival]')).toHaveText('Start the festival');
+  // The first time, an Enter goes to the show.
+  await expect(page.locator('[data-stall-festival]')).toBeFocused();
   await page.locator('[data-stall-festival]').click();
   await running(page);
   await expect(caption(page)).toHaveText('Your guest is full! The lantern festival begins.');
@@ -78,8 +80,8 @@ test('can be watched again by filling the stall once it has been had', async ({ 
   // It does not begin by itself a second time.
   expect((await show(page)).time).toBeNull();
 
-  // An Enter here goes to it.
-  await expect(page.locator('[data-stall-festival]')).toBeFocused();
+  // Seen already, so an Enter moves on to the next course rather than starting it again.
+  await expect(page.locator('[data-stall-next]')).toBeFocused();
   await page.getByRole('button', { name: 'Watch the festival again' }).click();
   await running(page);
   await expect(page.locator('[data-game-ui="stall"]')).toBeHidden();
