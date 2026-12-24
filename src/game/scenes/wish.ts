@@ -7,6 +7,7 @@ import skyUrl from '../../assets/game/wish-sky.png?url';
 import tagUrl from '../../assets/game/wish-tag.png?url';
 import type { SoundName } from '../data/sound.ts';
 import { WISH } from '../data/wish.ts';
+import { climb } from '../logic/pitch.ts';
 import { launch, preview, STEP, windAt, WishRules, type Point, type Tag } from '../logic/wish.ts';
 
 /* The middle of the screen is (0, 0), and the middle of the sky. */
@@ -175,7 +176,7 @@ export class WishScene extends Phaser.Scene {
       }
       if (caught.length) {
         // Each further tag on one flight rings a step higher.
-        this.hooks.sound('tag', 2 ** ((flying.caught - 1) / 6));
+        this.hooks.sound('tag', climb('D6', Math.min(flying.caught - 1, 7)));
         this.report();
         if (rules.stamped && !this.won) {
           this.won = true;

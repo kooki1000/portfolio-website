@@ -24,6 +24,43 @@ export interface Sound {
   tune(): void;
 }
 
+/** One tone or puff of hiss, started on the context's own clock. */
+export function voice(context: BaseAudioContext, to: AudioNode, part: Voice, pitch = 1) {
+  const start = context.currentTime + (part.at ?? 0);
+  const end = start + part.length;
+  const gain = context.createGain();
+  // Up over a few milliseconds, so that it does not click, and then away.
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(part.volume, start + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.001, end);
+  gain.connect(to);
+
+  let source: AudioScheduledSourceNode;
+  let frequency: AudioParam;
+  if (part.wave === 'noise') {
+    const buffer = context.createBufferSource();
+    buffer.buffer = hiss(context);
+    buffer.loop = true;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    buffer.connect(filter).connect(gain);
+    source = buffer;
+    frequency = filter.frequency;
+  } else {
+    const tone = context.createOscillator();
+    tone.type = part.wave;
+    tone.connect(gain);
+    source = tone;
+    frequency = tone.frequency;
+  }
+  part.pitch.forEach(([at, hz], i) => {
+    if (i) frequency.linearRampToValueAtTime(hz * pitch, start + at);
+    else frequency.setValueAtTime(hz * pitch, start + at);
+  });
+  source.start(start);
+  source.stop(end);
+}
+
 export function createSound(options: {
   on: boolean;
   levels: Levels;
@@ -81,42 +118,6 @@ export function createSound(options: {
   // Ahead of the page's own listeners, so that the first press is already heard.
   for (const type of ['pointerdown', 'pointerup', 'keydown']) {
     addEventListener(type, wake, { capture: true });
-  }
-
-  function voice(context: AudioContext, to: AudioNode, part: Voice, pitch: number) {
-    const start = context.currentTime + (part.at ?? 0);
-    const end = start + part.length;
-    const gain = context.createGain();
-    // Up over a few milliseconds, so that it does not click, and then away.
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(part.volume, start + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.001, end);
-    gain.connect(to);
-
-    let source: AudioScheduledSourceNode;
-    let frequency: AudioParam;
-    if (part.wave === 'noise') {
-      const buffer = context.createBufferSource();
-      buffer.buffer = hiss(context);
-      buffer.loop = true;
-      const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      buffer.connect(filter).connect(gain);
-      source = buffer;
-      frequency = filter.frequency;
-    } else {
-      const tone = context.createOscillator();
-      tone.type = part.wave;
-      tone.connect(gain);
-      source = tone;
-      frequency = tone.frequency;
-    }
-    part.pitch.forEach(([at, hz], i) => {
-      if (i) frequency.linearRampToValueAtTime(hz * pitch, start + at);
-      else frequency.setValueAtTime(hz * pitch, start + at);
-    });
-    source.start(start);
-    source.stop(end);
   }
 
   return {

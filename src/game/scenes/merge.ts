@@ -5,6 +5,7 @@ import { MERGE } from '../data/merge.ts';
 import type { SoundName } from '../data/sound.ts';
 import { TOWN } from '../data/town.ts';
 import { MergeRules } from '../logic/merge.ts';
+import { climb } from '../logic/pitch.ts';
 
 /** The physics moves on by this much at a time, so a round plays the same on every screen. */
 const STEP = 1000 / 60;
@@ -229,7 +230,7 @@ export class MergeScene extends Phaser.Scene {
       } else {
         this.spawn(made.size, at.x, at.y, speed);
         // A bigger lantern rings higher.
-        this.hooks.sound('join', 2 ** (made.size / 8));
+        this.hooks.sound('join', climb('A4', made.size - 1));
       }
       this.hooks.changed(this.rules.score, this.rules.next);
     }
