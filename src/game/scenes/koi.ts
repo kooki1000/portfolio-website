@@ -7,6 +7,7 @@ import art from '../data/koi-art.json';
 import { KOI } from '../data/koi.ts';
 import type { SoundName } from '../data/sound.ts';
 import { KoiRules } from '../logic/koi.ts';
+import { climb } from '../logic/pitch.ts';
 
 export interface KoiState {
   banked: number;
@@ -25,7 +26,7 @@ export interface KoiHooks {
   away(): boolean;
   /** Whether to leave out what only moves for show. */
   calm(): boolean;
-  sound(name: SoundName): void;
+  sound(name: SoundName, pitch?: number): void;
   /** Koi have been banked, which counts toward the score and the stamp at once. */
   kept(banked: number): void;
   /** A cast or a bank is being shown, and the next one has to wait. */
@@ -340,14 +341,13 @@ export class KoiScene extends Phaser.Scene {
     this.rushing = false;
     this.publish(news);
     this.hooks.busy(false);
-    if (this.rules.over) {
-      this.hooks.sound('done');
-      this.hooks.over(this.rules.banked);
-    }
+    if (this.rules.over) this.hooks.over(this.rules.banked);
   }
 
   private publish(news: KoiNews | null) {
     const { banked, bucket, left, mood } = this.rules;
+    // Heard as well as seen, a step higher each time.
+    if (news && mood > this.shown.mood) this.hooks.sound('huff', climb('A3', mood - 1));
     this.shown = { banked, bucket, left, mood };
     this.hooks.changed(this.shown, news);
     this.bucket.setFrame(`bucket${Math.min(bucket, 6)}`);

@@ -8,6 +8,9 @@ import {
   type Bar,
   type InstrumentName,
 } from '../data/music.ts';
+import { hzOf } from './pitch.ts';
+
+export { hzOf };
 
 export type Band = 'day' | 'night';
 
@@ -24,15 +27,6 @@ export interface Note {
 export const STEP = 60 / TEMPO / 2;
 /** Steps in the whole loop. */
 export const LOOP = BARS.length * STEPS_IN_BAR;
-
-const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-
-/** The pitch of a note written as 'A4' or 'F#3', with A4 at 440 Hz. */
-export function hzOf(name: string): number {
-  const [, letter, sharp, octave] = name.match(/^([A-G])(#?)(\d)$/)!;
-  const fromA4 = SEMITONES[letter] + (sharp ? 1 : 0) - SEMITONES.A + (Number(octave) - 4) * 12;
-  return 440 * 2 ** (fromA4 / 12);
-}
 
 /** A bar's tune as its notes, each with its place in the bar. A rest has no pitch. */
 export function readTune(tune: string): { at: number; steps: number; name: string | null }[] {

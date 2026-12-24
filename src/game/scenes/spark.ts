@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { SoundName } from '../data/sound.ts';
 import { SPARK } from '../data/spark.ts';
+import { climb } from '../logic/pitch.ts';
 import { random } from '../logic/random.ts';
 import { COLOURS, SparkRules, type Burst } from '../logic/spark.ts';
 
@@ -140,14 +141,13 @@ export class SparkScene extends Phaser.Scene {
     if (rules.lit !== this.counted) {
       const short = this.counted < SPARK.goal;
       this.counted = rules.lit;
-      // A little higher with each, and round again.
-      this.hooks.sound('burst', 1 + (rules.lit % 8) / 16);
+      // A step higher with each, and round again.
+      this.hooks.sound('burst', climb('E5', rules.lit % 6));
       this.hooks.changed(rules.lit);
       if (short && rules.won) this.hooks.reached();
     }
     if (rules.phase === 'done' && !this.told) {
       this.told = true;
-      this.hooks.sound('done');
       this.hooks.over(rules.lit);
     }
   }

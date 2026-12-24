@@ -14,6 +14,7 @@ import {
   type StallEvent,
   type Step,
 } from '../logic/stall.ts';
+import { climb } from '../logic/pitch.ts';
 
 const PLACE = art.layout;
 
@@ -625,7 +626,8 @@ export class StallScene extends Phaser.Scene {
       this.caught += 1;
       this.gulped = this.clock;
       this.growled = false;
-      this.hooks.sound('pop', 1 + this.caught / 60);
+      // A step higher for every few, as the tummy fills.
+      this.hooks.sound('pop', climb('A4', Math.floor(this.caught / 5)));
       if (!this.hooks.calm()) this.puff(PLACE.mouth[0] + 24, PLACE.mouth[1] - 24, 'plus', 16);
     };
     if (this.hooks.calm()) return caught();
@@ -690,8 +692,9 @@ export class StallScene extends Phaser.Scene {
     if (result.kind === 'filled') {
       this.cheered = this.clock;
       this.hooks.sound('stamp');
+      this.hooks.sound('grand');
     } else {
-      this.hooks.sound('done');
+      this.hooks.sound(result.kind === 'yawn' ? 'yawn' : 'done');
     }
     this.changed();
     this.hooks.ended(result);

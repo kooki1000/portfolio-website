@@ -1,4 +1,5 @@
 /* Connects Lantern Merge to the town. */
+import { roundTune } from '../logic/round.ts';
 import { MergeScene } from '../scenes/merge.ts';
 import { createMergePanel } from '../ui/merge-panel.ts';
 import type { GameHost, MiniGame } from './types.ts';
@@ -12,6 +13,8 @@ export interface MergeTests {
 
 export function createMergeGame(windows: HTMLElement, host: GameHost): MiniGame {
   const panel = createMergePanel(windows);
+  /** The best before the round in play, which its closing tune goes by. */
+  let before = 0;
   const scene = new MergeScene({
     away: () => host.away(),
     calm: () => host.calm(),
@@ -20,10 +23,16 @@ export function createMergeGame(windows: HTMLElement, host: GameHost): MiniGame 
     flew() {
       if (host.award('merge')) panel.stamp();
     },
-    over: (score) => panel.over(score, host.score('merge', score)),
+    over(score) {
+      // The spill has been heard. A new best cheers after it.
+      const tune = roundTune({ score, best: before, met: false });
+      if (tune !== 'done') host.sound(tune);
+      panel.over(score, host.score('merge', score));
+    },
   });
   windows.querySelector('[data-over] [data-again]')!.addEventListener('click', () => {
     panel.again();
+    before = host.score('merge', 0);
     scene.reset();
   });
   const tests: MergeTests = {
@@ -35,7 +44,10 @@ export function createMergeGame(windows: HTMLElement, host: GameHost): MiniGame 
 
   return {
     scene,
-    open: () => panel.show(host.stamped('merge')),
+    open() {
+      before = host.score('merge', 0);
+      panel.show(host.stamped('merge'));
+    },
     close: () => panel.hide(),
     move: (at) => scene.aim(at.x),
     click: (at) => scene.drop(at.x),
