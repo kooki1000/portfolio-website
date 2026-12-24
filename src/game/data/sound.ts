@@ -140,7 +140,7 @@ export const SOUNDS = {
   // Greedy Koi's turtle grows crosser.
   huff: [
     slide('triangle', ['A3', 'D3'], 0.22, 0.3),
-    slide('triangle', ['F#3', 'D3'], 0.3, 0.26, 0.18),
+    slide('triangle', ['E3', 'D3'], 0.3, 0.26, 0.18),
   ],
   // The string of a wish lantern drawn a notch further.
   stretch: [note('D4', 0.07, 0.2)],
@@ -176,7 +176,7 @@ export const SOUNDS = {
       volume: 0.12,
     } as Voice,
   ],
-  pop: [slide('sine', ['A4', 'F#5'], 0.07, 0.21)],
+  pop: [slide('sine', ['A4', 'E5'], 0.07, 0.21)],
 
   // The stall's last ring is over, and the guest, still hungry, nods off.
   yawn: [

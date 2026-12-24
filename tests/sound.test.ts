@@ -82,3 +82,26 @@ test('a climbing sound stays on the scale', () => {
   assert.equal(climb('D5', 0), 1);
   assert.ok(Math.abs(climb('D5', 5) - 2) < 1e-9, 'five steps are an octave');
 });
+
+test('the sounds that climb keep to the key all the way up', () => {
+  // The note each one climbs from, and the furthest the games take it.
+  const climbing: [SoundName, string, number][] = [
+    ['join', 'A4', 3],
+    ['burst', 'E5', 5],
+    ['tag', 'D6', 7],
+    ['huff', 'A3', 2],
+    ['stretch', 'D4', 4],
+    ['pop', 'A4', 12],
+  ];
+  for (const [name, from, most] of climbing) {
+    for (let steps = 0; steps <= most; steps++) {
+      for (const { wave, pitch } of SOUNDS[name]) {
+        if (wave === 'noise') continue;
+        for (const [, hz] of pitch) {
+          const climbed = hz * climb(from, steps);
+          assert.ok(offKey(climbed) < 1, `${name} is off key ${steps} steps up`);
+        }
+      }
+    }
+  }
+});
