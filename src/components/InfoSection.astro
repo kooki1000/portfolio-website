@@ -168,4 +168,16 @@ const { id, section } = Astro.props;
       display: none;
     }
   }
+
+  /* On the narrowest phones an address needs the whole line. */
+  @media (max-width: 379px) {
+    section[data-section='contact'] dl {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+
+    section[data-section='contact'] dd + dt {
+      margin-top: 8px;
+    }
+  }
 </style>
