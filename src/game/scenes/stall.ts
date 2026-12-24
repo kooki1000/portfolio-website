@@ -130,6 +130,10 @@ const PATIENCE = 1.3;
 const BETWEEN_LANTERNS = 0.3;
 /** How long the guide's practice run lasts. */
 const REHEARSAL = 6;
+/** How many times a second the spare helper's arms change place at a step. */
+const STROKES = 5;
+/** How long their arm stays out after a throw. */
+const FOLLOW = 0.2;
 
 export class StallScene extends Phaser.Scene {
   private rules!: StallRules;
@@ -173,6 +177,10 @@ export class StallScene extends Phaser.Scene {
   /** When each step last moved, on the scene's clock. */
   private moved: Record<Step, number> = { cook: -9, steamer: -9, helper: -9 };
   private gulped = -9;
+  /** The spare helper's share of the next dumpling from their step, up to 1. */
+  private share = 0;
+  private tossed = -9;
+  private stroke = 0;
   private growled = false;
   private cheered = -9;
   /** The card whose spot glows. */
@@ -238,6 +246,7 @@ export class StallScene extends Phaser.Scene {
   send(step: Step) {
     if (!this.rules.send(step)) return false;
     this.held = false;
+    this.share = 0;
     this.hooks.sound('drop');
     this.changed();
     return true;
@@ -415,6 +424,8 @@ export class StallScene extends Phaser.Scene {
     this.fallen = { steamer: 0, helper: 0 };
     this.caught = 0;
     this.ending = this.result = null;
+    this.share = 0;
+    this.tossed = -9;
     this.gulped = this.clock;
     this.growled = false;
   }
@@ -445,6 +456,7 @@ export class StallScene extends Phaser.Scene {
     } else if (!this.ending) {
       this.hum(seconds);
     }
+    this.toil();
     this.fly(seconds);
     this.drift(seconds);
     this.light(seconds);
@@ -462,6 +474,41 @@ export class StallScene extends Phaser.Scene {
       this.beat[step] -= 1;
       this.move(step);
     }
+  }
+
+  /** The spare helper's arms, and the flour or sparks that each stroke throws up. */
+  private toil() {
+    const stroke = Math.floor(this.clock * STROKES) % 2;
+    if (stroke === this.stroke) return;
+    this.stroke = stroke;
+    const at = this.rules.spare;
+    if (!stroke || !at || this.hooks.calm()) return;
+    if (at === 'cook') {
+      const { x, y } = this.atWork('dough');
+      this.puff(x - 11, y + 5, 'puff0', 6);
+    } else if (at === 'steamer') {
+      const { x, y } = this.atWork('stove');
+      this.puff(x, y - 4, 'spark', 16);
+    }
+  }
+
+  /** A place in the spare helper's working pictures, where they are now. */
+  private atWork(spot: keyof typeof PLACE.work): Point {
+    const [x, y] = PLACE.spare[this.rules.spare ?? 'bench'];
+    const [cx, cy] = PLACE.work.child;
+    const [wx, wy] = PLACE.work[spot];
+    return { x: x - cx + wx, y: y - cy + wy };
+  }
+
+  /** Whether this dumpling is the spare helper's work: they get as large a share of them as they
+      add to the step's speed. */
+  private bySpare(step: Step) {
+    const { trouble } = this.rules.now;
+    if (!trouble || this.rules.spare !== step) return false;
+    this.share += trouble.help / this.rules.speed(step);
+    if (this.share < 1) return false;
+    this.share -= 1;
+    return true;
   }
 
   /** A step does its bit: the cook kneads, the steamer puffs or the paddle flicks. */
@@ -483,10 +530,18 @@ export class StallScene extends Phaser.Scene {
 
   private hear(event: StallEvent) {
     if (event.kind === 'passed') {
-      this.move(event.from);
-      if (event.from === 'cook') this.hop('steamer', 'raw', this.hands('cook'));
-      else if (event.from === 'steamer') this.hop('helper', 'done', this.pot());
-      else this.throwOne();
+      const { from } = event;
+      // At the steamer the spare helper fans the fire, so every dumpling still leaves from the pot.
+      const theirs = from !== 'steamer' && this.bySpare(from);
+      if (!theirs) this.move(from);
+      if (from === 'cook') {
+        this.hop('steamer', 'raw', theirs ? this.atWork('dough') : this.hands('cook'));
+      } else if (from === 'steamer') {
+        this.hop('helper', 'done', this.pot());
+      } else {
+        if (theirs) this.tossed = this.clock;
+        this.throwOne(theirs ? this.atWork('throw') : this.paddleEnd());
+      }
     } else if (event.kind === 'tumbled') {
       this.tumble(event.before as 'steamer' | 'helper');
     } else if (event.kind === 'trouble') {
@@ -516,6 +571,11 @@ export class StallScene extends Phaser.Scene {
     const big = this.rules.placed.includes('bigSteamer');
     const [x, y] = big ? PLACE.steamers.big : PLACE.steamers.first;
     return { x, y: y - 20 };
+  }
+
+  private paddleEnd(): Point {
+    const [x, y] = PLACE.workers.helper;
+    return { x: x + 18, y: y + 8 };
   }
 
   /** A dumpling hops along the counter to the pile before the next step. */
@@ -559,8 +619,8 @@ export class StallScene extends Phaser.Scene {
     return pile === 'steamer' ? n - 6 : n;
   }
 
-  /** The helper flicks a dumpling to the guest. */
-  private throwOne() {
+  /** A dumpling flies to the guest, flicked by the helper or thrown by the spare. */
+  private throwOne(from: Point) {
     const caught = () => {
       this.caught += 1;
       this.gulped = this.clock;
@@ -569,9 +629,8 @@ export class StallScene extends Phaser.Scene {
       if (!this.hooks.calm()) this.puff(PLACE.mouth[0] + 24, PLACE.mouth[1] - 24, 'plus', 16);
     };
     if (this.hooks.calm()) return caught();
-    const [x, y] = PLACE.workers.helper;
     const [mx, my] = PLACE.mouth;
-    this.launch('done', { x: x + 18, y: y + 8 }, { x: mx, y: my + 6 }, THROW, 42, caught);
+    this.launch('done', from, { x: mx, y: my + 6 }, THROW, 42, caught);
   }
 
   private launch(
@@ -643,7 +702,6 @@ export class StallScene extends Phaser.Scene {
     const rules = this.rules;
     const calm = this.hooks.calm();
     const has = (card: CardKey) => rules.placed.includes(card);
-    const running = rules.phase === 'running';
     const third = !!rules.now.trouble;
     const trouble = rules.trouble;
 
@@ -704,11 +762,7 @@ export class StallScene extends Phaser.Scene {
     });
 
     this.bench.setVisible(third);
-    const [sx, sy] = PLACE.spare[rules.spare ?? 'bench'];
-    this.spareHand
-      .setVisible(third)
-      .setPosition(sx, sy)
-      .setFrame(`spare${rules.spare && running && !calm ? Math.floor(this.clock * 6) % 2 : 0}`);
+    this.drawSpare(third);
 
     const bright = !calm && Math.floor(this.clock * 3) % 2 ? 1 : 0;
     for (const [card, image] of Object.entries(this.spots)) {
@@ -726,6 +780,27 @@ export class StallScene extends Phaser.Scene {
       const bob = !calm && Math.floor(this.clock * 4) % 2 ? 1 : 0;
       this.balloon.setFrame(`balloon-${kind}`).setPosition(x, PLACE.counter - 27 - bob);
     }
+  }
+
+  /** The spare helper waits on the bench, or does their step's job for as long as they are at it. */
+  private drawSpare(third: boolean) {
+    const { spare, phase } = this.rules;
+    this.spareHand.setVisible(third);
+    if (!spare) {
+      const [x, y] = PLACE.spare.bench;
+      this.spareHand.setPosition(x, y).setFrame('spare0');
+      return;
+    }
+    // While the stall runs, they throw only when there is a dumpling to throw.
+    let pose = this.stroke;
+    if (spare === 'helper' && phase === 'running') {
+      pose = this.clock - this.tossed < FOLLOW ? 1 : 0;
+    }
+    const [x, y] = PLACE.spare[spare];
+    const [cx, cy] = PLACE.work.child;
+    this.spareHand
+      .setPosition(x - cx, y - cy)
+      .setFrame(`spare-${spare}${this.hooks.calm() ? 0 : pose}`);
   }
 
   private face() {

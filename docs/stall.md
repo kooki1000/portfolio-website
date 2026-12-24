@@ -54,5 +54,10 @@ its windows clear (`fitStall` in `src/game/logic/view.ts`). To make room, the me
 bottom window sits 8 px from the edge instead of the usual 24. Where the screen is too narrow for a
 window on each side of the picture, the lanterns window stacks under the menu on the right.
 
+The spare helper waits on a bench until sent, then does their step's job for as long as they are
+there: at the cook they roll dough, at the steamer they fan a stove and at the helper they throw
+dumplings from a basket. At the cook and the helper, their share of the dumplings visibly leaves from
+their own hands. With motion turned down they hold the pose and nothing flies.
+
 The screen is in `src/game/scenes/stall.ts`, its windows in `src/game/ui/stall-panel.ts` and
 `src/components/game/StallGame.astro`, and its art is drawn by `tools/art/stall.py`.
