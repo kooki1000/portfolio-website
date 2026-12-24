@@ -178,6 +178,20 @@ export const SOUNDS = {
   ],
   pop: [slide('sine', ['A4', 'F#5'], 0.07, 0.21)],
 
+  // The stall's last ring is over, and the guest, still hungry, nods off.
+  yawn: [
+    {
+      wave: 'triangle',
+      pitch: [
+        [0, hzOf('E4')],
+        [0.35, hzOf('A4')],
+        [1.3, hzOf('D3')],
+      ],
+      length: 1.4,
+      volume: 0.25,
+    } as Voice,
+  ],
+
   /* The festival. */
   firework: [slide('noise', [1900, 220], 0.6, 0.3), slide('sine', [110, 55], 0.3, 0.2)],
 } as const satisfies Record<string, readonly Voice[]>;

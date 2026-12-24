@@ -188,8 +188,16 @@ It goes on indoors, in the mini-games and through the festival. It waits while t
 | Opening | A rumble, the thud of a landing, a growl and a pop |
 | Stamps | A thump and two notes |
 | Secrets | A sound for what each sets off, then a short run of notes when a secret is new. The four chimes ring the four Mandarin tones. |
-| Mini-games | Lanterns dropping and joining, bursts in the sky, casts, catches and the turtle, launches and wish tags, and two notes when a round ends |
+| Mini-games | Lanterns dropping and joining, bursts in the sky, casts, catches and the turtle, launches and wish tags, and a tune when a round ends |
+| Lantern Merge | Two knocks, over and over, while the pile stands above the line |
+| Greedy Koi | A low huff each time the turtle grows crosser |
+| Wish Lanterns | A tick at each of three notches as the string is drawn |
+| Dumpling stall | The bell, cards and dumplings, a hungry growl, a crash for trouble, a twinkle for each lantern, and a yawn after a last ring that fails |
 | Festival | The bell as it begins, and each firework of the show |
+
+**Closing tunes.** Two notes end an ordinary round. A round that reaches the game’s goal or beats the best so far ends on a short rising tune, and one that leaves nothing to get (every shell, every wish tag or a full guest) on a longer one. Lantern Merge has its spill first, and cheers only a new best.
+
+**Keeping clear of the music.** Whatever has a pitch is on a note of D major, the music’s key, and climbs its pentatonic scale. The games’ effects are about as loud as the music, and those that repeat quickly are a little softer. The music is never turned down or stopped for an effect. Things that only move for show, such as swimming koi or dumplings passing between steps, are silent.
 
 **Settings** has a switch for all sound, and a slider each for **Music** and **Effects**. Sound is on, and both sliders are at 80%, until the visitor changes them. The choices are kept on their device and outlast **Start over**. A browser lets a page make a sound only after a click or a key press, so the welcome is silent until the first one. The effects are listed in `src/game/data/sound.ts`.
 

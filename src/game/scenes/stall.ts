@@ -692,8 +692,9 @@ export class StallScene extends Phaser.Scene {
     if (result.kind === 'filled') {
       this.cheered = this.clock;
       this.hooks.sound('stamp');
+      this.hooks.sound('grand');
     } else {
-      this.hooks.sound('done');
+      this.hooks.sound(result.kind === 'yawn' ? 'yawn' : 'done');
     }
     this.changed();
     this.hooks.ended(result);
