@@ -2,10 +2,20 @@ import { expect, test, type Page } from '@playwright/test';
 import { KOI } from '../../src/game/data/koi.ts';
 import { SOUNDS, type SoundName } from '../../src/game/data/sound.ts';
 import town from '../../src/game/data/town.json' with { type: 'json' };
+import { climb } from '../../src/game/logic/pitch.ts';
 import { arrive, offer, openSettings, skipOpening, walkTo } from './visit.ts';
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 const option = (page: Page, name: 'On' | 'Off') => menu(page).getByRole('button', { name });
+
+/** What the page is found to have played. */
+interface Ears {
+  /** How many tones and hisses have been started. */
+  heard: number;
+  /** Each tone's shape and the pitches it goes through, as "triangle 330 294". */
+  tones: string[];
+  context?: AudioContext;
+}
 
 /**
  * Count the tones and hisses that are started, which is all that sound is made of. The music is
@@ -14,34 +24,50 @@ const option = (page: Page, name: 'On' | 'Off') => menu(page).getByRole('button'
 async function listen(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('lantern-town-music', '0');
-    const count = window as unknown as { heard: number; pitches: number[] };
-    count.heard = 0;
-    count.pitches = [];
-    // A volume never reaches 40, so what is set from there up is the pitch of a sound.
-    const set = AudioParam.prototype.setValueAtTime;
-    AudioParam.prototype.setValueAtTime = function (value: number, when: number) {
-      if (value >= 40) count.pitches.push(Math.round(value));
-      return set.call(this, value, when);
-    };
+    const ears = window as unknown as Ears;
+    ears.heard = 0;
+    ears.tones = [];
+    // A volume never reaches 40, so what is set from there up is the pitch of a tone.
+    const pitches = new WeakMap<AudioParam, number[]>();
+    for (const method of ['setValueAtTime', 'linearRampToValueAtTime'] as const) {
+      const original = AudioParam.prototype[method];
+      AudioParam.prototype[method] = function (value: number, when: number) {
+        if (value >= 40) pitches.set(this, [...(pitches.get(this) ?? []), Math.round(value)]);
+        return original.call(this, value, when);
+      };
+    }
     for (const node of [OscillatorNode, AudioBufferSourceNode]) {
       const start = node.prototype.start;
       node.prototype.start = function (this: AudioScheduledSourceNode, when?: number) {
-        count.heard++;
+        ears.heard++;
+        if (this instanceof OscillatorNode) {
+          ears.tones.push(`${this.type} ${pitches.get(this.frequency)?.join(' ')}`);
+        }
         start.call(this, when);
       };
     }
+    window.AudioContext = class extends AudioContext {
+      constructor() {
+        super();
+        ears.context = this;
+      }
+    };
   });
 }
-const heard = (page: Page) => page.evaluate(() => (window as unknown as { heard: number }).heard);
-const pitches = (page: Page) =>
-  page.evaluate(() => (window as unknown as { pitches: number[] }).pitches);
+const heard = (page: Page) => page.evaluate(() => (window as unknown as Ears).heard);
+const tones = (page: Page) => page.evaluate(() => (window as unknown as Ears).tones);
+/** Whether the browser has begun to make sound, which takes it a moment after the first press. */
+const awake = (page: Page) =>
+  expect
+    .poll(() => page.evaluate(() => (window as unknown as Ears).context?.state))
+    .toBe('running');
 
-/** Wait until the notes a sound begins on have all been heard. */
-async function hears(page: Page, name: SoundName) {
-  const starts = SOUNDS[name].flatMap(({ wave, pitch }) =>
-    wave === 'noise' ? [] : [Math.round(pitch[0][1])],
+/** Wait until every tone of a sound has been heard, at the pitch the game gives it. */
+async function hears(page: Page, name: SoundName, times = 1) {
+  const wanted = SOUNDS[name].flatMap(({ wave, pitch }) =>
+    wave === 'noise' ? [] : [`${wave} ${pitch.map(([, hz]) => Math.round(hz * times)).join(' ')}`],
   );
-  await expect.poll(() => pitches(page)).toEqual(expect.arrayContaining(starts));
+  await expect.poll(() => tones(page)).toEqual(expect.arrayContaining(wanted));
 }
 
 async function use(page: Page, key: string) {
@@ -160,11 +186,16 @@ test('ticks as a wish lantern is drawn back', async ({ page }) => {
   await arrive(page);
   await play(page, 'wish');
   await expect.poll(() => page.evaluate(() => window.lanternTown!.wish.state().left)).toBe(5);
+  await awake(page);
   await page.mouse.move(720, 300);
   await page.mouse.down();
-  await page.mouse.move(720, 600, { steps: 30 });
-  // One tick for each third of the longest pull: D, F sharp and B.
-  await expect.poll(() => pitches(page)).toEqual(expect.arrayContaining([294, 370, 494]));
+  // At a person's pace: a sound is not started again within a few hundredths of a second.
+  for (let y = 310; y <= 600; y += 10) {
+    await page.mouse.move(720, y);
+    await page.waitForTimeout(20);
+  }
+  // One tick for each third of the longest pull, each two steps of the scale higher.
+  for (const steps of [0, 2, 4]) await hears(page, 'stretch', climb('D4', steps));
   await page.mouse.up();
 });
 
