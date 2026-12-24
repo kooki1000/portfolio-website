@@ -43,9 +43,14 @@ GUEST_FOOT = (194, 171)
 TUMMY = {'x': 168, 'y': 47, 'w': 62, 'h': 9}
 # Where the spare helper waits, and where they stand to help each step.
 BENCH = (8, 154)
-SPARE = {'bench': (14, 137), 'cook': (2, 128), 'steamer': (77, 128), 'helper': (129, 128)}
+SPARE = {'bench': (14, 137), 'cook': (10, 128), 'steamer': (77, 128), 'helper': (129, 128)}
 CROWD = [('elder', 44, 148), ('fisher', 61, 151), ('hero', 78, 147), ('wisher', 96, 150),
          ('monk', 113, 148), ('scholar', 130, 151)]
+# The spare helper's pictures at work are bigger than their plain one, to hold arms and tools. These
+# are places in them: where the plain picture would start, where a dumpling they make leaves the
+# board, where one they throw leaves their hand and where the sparks leave their stove.
+WORK_SIZE = (40, 32)
+WORK = {'child': (12, 6), 'dough': (20, 24), 'throw': (35, 15), 'stove': (34, 21)}
 # Who works where.
 CAST = {'cook': 'auntie', 'cook2': 'uncle', 'helper': 'pyro', 'spare': 'child'}
 # Where a fallen dumpling comes to rest, below the pile it fell from.
@@ -468,11 +473,133 @@ def people():
     return pieces
 
 
+# ------------------------------------------------------------------ the spare helper at work
+
+SKIN, SHIRT = '#f4c7a1', '#40a0b0'
+
+
+def body(child):
+    """The helper without their arms, which each job draws afresh."""
+    bare = child.copy()
+    px = bare.load()
+    for y in range(17, 22):
+        for x in (1, 2, 3, 12, 13, 14):
+            px[x, y] = (0, 0, 0, 0)
+    for y in range(17, 21):
+        px[3, y] = px[12, y] = C(O)
+        px[4, y] = px[11, y] = C(SHIRT)
+    out = Canvas(*WORK_SIZE)
+    out.im.alpha_composite(bare, WORK['child'])
+    return out
+
+
+def arm(cv, shoulder, elbow, hand):
+    cv.line([shoulder, elbow, hand], O, 4)
+    cv.line([shoulder, elbow, hand], SHIRT, 2)
+    cv.box(hand[0] - 1, hand[1] - 1, 4, 4, SKIN, O)
+
+
+def kneading(child, down):
+    """A little table with dough on it, and a rolling pin that is lifted and pressed flat."""
+    cv = body(child)
+    for x in (8, 29):
+        cv.box(x, 29, 3, 3, WOOD_DARK, O)
+    cv.box(5, 27, 30, 3, WOOD, O)
+    pin = 22 if down else 20
+    if down:
+        cv.ell(7, 22, 26, 7, '#fff6e0', O)
+    else:
+        cv.ell(14, 21, 12, 7, '#fff6e0', O)
+    for side in (-1, 1):
+        arm(cv, (20 + side * 4, 23), (20 + side * 9, pin), (20 + side * 9, pin))
+    cv.box(12, pin, 17, 4, BAMBOO_LIGHT, O)
+    cv.rect(13, pin + 2, 15, 1, BAMBOO)
+    for x in (9, 28):
+        cv.box(x, pin, 4, 4, SKIN, O)
+    return cv.im
+
+
+def stove(cv, flare):
+    """A clay stove, with its fire low or fanned high."""
+    cv.box(29, 23, 11, 9, '#b86448', O)
+    cv.rect(30, 24, 9, 1, '#e08860')
+    cv.box(31, 26, 7, 5, '#40202c', O)
+    cv.rect(32, 28, 5, 2, '#f09c38')
+    cv.rect(33, 27, 3, 2, '#ffd064')
+    if flare:
+        cv.poly([(31, 23), (32, 18), (34, 21), (36, 16), (37, 21), (39, 19), (38, 23)], '#f09c38', O)
+        cv.rect(34, 20, 3, 3, '#ffd064')
+    else:
+        cv.poly([(32, 23), (34, 20), (36, 22), (37, 21), (38, 23)], '#f09c38', O)
+
+
+def fanning(child, down):
+    """A round paper fan, swung at the stove's fire."""
+    cv = body(child)
+    stove(cv, down)
+    arm(cv, (16, 23), (13, 26), (15, 27))
+    if down:
+        hand, face = (29, 19), (28, 8, 12, 9)
+    else:
+        hand, face = (29, 15), (24, 0, 11, 12)
+    arm(cv, (24, 23), (29, 22), hand)
+    x, y, w, h = face
+    foot = (x + w // 2, y + h - 2)
+    cv.line([(hand[0] + 1, hand[1]), foot], WOOD_DARK, 2)
+    cv.ell(x, y, w, h, CREAM, O)
+    # A wave across it, as summer fans have.
+    across, level = x + 2, y + h // 2
+    for i in range(w - 4):
+        rise = (0, -1, -1, 0)[i % 4]
+        cv.rect(across + i, level + rise, 1, 3 - rise, '#3550b8')
+        cv.px(across + i, level + rise, '#8292dc')
+    if down:
+        for start, end in (((24, 9), (27, 6)), ((27, 5), (31, 3))):
+            cv.line([start, end], '#ffffff')
+    return cv.im
+
+
+def throwing(child, thrown):
+    """A basket of cooked dumplings, and an arm that winds back and lets fly."""
+    cv = body(child)
+    if thrown:
+        arm(cv, (24, 23), (30, 21), (34, 16))
+        for start, end in (((28, 6), (33, 9)), ((26, 10), (30, 13))):
+            cv.line([start, end], '#ffffff')
+    else:
+        arm(cv, (24, 23), (30, 20), (30, 13))
+        dumpling_shape(cv, 26, 4, 11, 10, '#fbe0a4', '#e0a860', '#b87838')
+    arm(cv, (16, 23), (12, 25), (13, 24))
+    for x in (7, 15, 11):
+        dumpling_shape(cv, x, 21 if x == 11 else 23, 9, 8, '#fbe0a4', '#e0a860', '#b87838')
+    cv.box(6, 27, 20, 5, BAMBOO, O)
+    for x in range(9, 24, 4):
+        cv.rect(x, 28, 2, 3, BAMBOO_DARK)
+    return cv.im
+
+
+def spare_at_work(child):
+    out = {}
+    for step, draw in (('cook', kneading), ('steamer', fanning), ('helper', throwing)):
+        for i in (0, 1):
+            out[f'spare-{step}{i}'] = draw(child, i == 1)
+    return out
+
+
+def spark():
+    cv = Canvas(7, 7)
+    for x, y, c in ((0, 4, '#f09c38'), (3, 0, '#ffd064'), (5, 3, '#f09c38')):
+        cv.rect(x, y, 2, 2, c)
+    return cv.im
+
+
 def pieces():
     out = {'bg': background(), 'counter': counter_layer()}
     for face in FACES:
         out[f'guest-{face}'] = guest.big_guest(face, GUEST)
     out.update(people())
+    out.update(spare_at_work(out['spare0']))
+    out['spark'] = spark()
     out['raw'] = dumpling(True)
     out['done'] = dumpling(False)
     out['steamer'] = steamer(False)
@@ -578,6 +705,7 @@ def layout():
         'tummy': {'x': TUMMY['x'] + FRAME, 'y': TUMMY['y'] + FRAME, 'w': TUMMY['w'], 'h': TUMMY['h']},
         'bench': move(BENCH),
         'spare': {k: move(v) for k, v in SPARE.items()},
+        'work': {k: list(v) for k, v in WORK.items()},
         'crowd': [[name, *move((x, y))] for name, x, y in CROWD],
     }
 
