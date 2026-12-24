@@ -64,6 +64,7 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
     all.querySelector<T>(`[data-stall-${name}]`)!;
   const words = JSON.parse(part('words').textContent!) as Words;
   const line = all.querySelector<HTMLElement>('.line')!;
+  const score = all.querySelector<HTMLElement>('.score')!;
   const buttons = (name: string) => [...all.querySelectorAll<HTMLButtonElement>(`[data-${name}]`)];
   const cards = buttons('card');
   const places = buttons('place');
@@ -347,7 +348,13 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
 
   return {
     /** How much of the foot of the screen the bottom window covers, in CSS pixels. */
-    covered: () => (all.hidden ? 0 : window.innerHeight - line.getBoundingClientRect().top + 10),
+    covered: () => (all.hidden ? 0 : window.innerHeight - line.getBoundingClientRect().top + 8),
+    /** How much of the right of the screen the score covers, when it is stacked on that side. */
+    beside() {
+      if (all.hidden) return 0;
+      const { left } = score.getBoundingClientRect();
+      return left > window.innerWidth / 2 ? window.innerWidth - left + 8 : 0;
+    },
     laid(left: number, top: number, zoom: number) {
       if (left === laid.left && top === laid.top && zoom === laid.zoom) return;
       laid = { left, top, zoom };

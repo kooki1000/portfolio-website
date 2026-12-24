@@ -36,20 +36,59 @@ function toWholeCss(size: number, zoom: number): number {
   return size;
 }
 
-/** A view of close to 480 x 300 art pixels that covers a window of the given CSS size. */
-export function viewFor(cssWidth: number, cssHeight: number, dpr: number): View {
-  const deviceWidth = cssWidth * dpr;
-  const deviceHeight = cssHeight * dpr;
-  // Rounds up to the next whole size once it is 40% of the way there.
-  const fit = Math.min(deviceWidth / WIDTH, deviceHeight / HEIGHT);
-  const pixel = Math.max(2, Math.floor(fit + 0.6));
+/** A view that covers a window of the given CSS size, with `pixel` device pixels to an art pixel. */
+export function viewAt(cssWidth: number, cssHeight: number, dpr: number, pixel: number): View {
   const zoom = pixel / dpr;
   return {
     pixel,
-    width: toWholeCss(Math.ceil(deviceWidth / pixel), zoom),
-    height: toWholeCss(Math.ceil(deviceHeight / pixel), zoom),
+    width: toWholeCss(Math.ceil((cssWidth * dpr) / pixel), zoom),
+    height: toWholeCss(Math.ceil((cssHeight * dpr) / pixel), zoom),
     zoom,
   };
+}
+
+/** A view of close to 480 x 300 art pixels that covers a window of the given CSS size. */
+export function viewFor(cssWidth: number, cssHeight: number, dpr: number): View {
+  // Rounds up to the next whole size once it is 40% of the way there.
+  const fit = Math.min((cssWidth * dpr) / WIDTH, (cssHeight * dpr) / HEIGHT);
+  return viewAt(cssWidth, cssHeight, dpr, Math.max(2, Math.floor(fit + 0.6)));
+}
+
+/** The room the dumpling stall's windows need around its picture, in CSS pixels. */
+export const STALL_ROOM = {
+  /** A window at one side, with its margins. */
+  side: 204,
+  /** The margin above the picture, or beside it. */
+  edge: 8,
+  /** The window along the bottom: with its cards in one row, and in a screen too narrow for that. */
+  foot: 114,
+  wrapped: 170,
+  narrow: 960,
+  /** The least height of screen on which the side windows can stack above the bottom one. */
+  stack: 540,
+};
+
+/**
+ * How big the stall's picture of `wide` x `high` art pixels can be drawn: as many whole device pixels
+ * to each as leave its windows clear, and no fewer than `least`. With `sides` 2 there is room for a
+ * window on each side of it, and with 1 the side windows stack on the right.
+ */
+export function fitStall(
+  cssWidth: number,
+  cssHeight: number,
+  dpr: number,
+  [wide, high]: readonly number[],
+  least: number,
+): { pixel: number; sides: 1 | 2 } {
+  const across = (taken: number) => Math.floor(((cssWidth - taken) * dpr) / wide);
+  const foot = cssWidth < STALL_ROOM.narrow ? STALL_ROOM.wrapped : STALL_ROOM.foot;
+  const down = Math.floor(((cssHeight - STALL_ROOM.edge - foot) * dpr) / high);
+  const between = across(2 * STALL_ROOM.side);
+  const stacks = cssHeight >= STALL_ROOM.stack;
+  const beside = stacks ? across(STALL_ROOM.side + STALL_ROOM.edge) : between;
+  const pixel = Math.max(least, Math.min(down, beside));
+  const sides = stacks && between < pixel && beside >= pixel ? 1 : 2;
+  return { pixel, sides };
 }
 
 /** Something on the screen, in CSS pixels. */

@@ -236,7 +236,7 @@ const script = JSON.stringify({
   }
 
   .game[data-playing] .leave {
-    display: block;
+    display: inline-flex;
   }
 
   .game[data-playing] :is(.plates, .minimap, .place, [data-open-map], .news) {
@@ -430,6 +430,21 @@ const script = JSON.stringify({
       grid-column: 2;
       justify-self: end;
     }
+  }
+
+  /* The stall's picture takes more of the screen, so the commands draw in. StallGame.astro stacks
+     the score under them by their height, which is three rows of 40px and 20px around them. */
+  .game[data-playing='stall'] .commands {
+    top: 12px;
+    right: 12px;
+    width: 180px;
+    min-width: 0;
+    padding: 6px 12px;
+    font-size: 20px;
+  }
+
+  .game[data-playing='stall'] .commands .cmd {
+    min-height: 40px;
   }
 
   /* Smaller commands keep clear of the table in narrower windows. */

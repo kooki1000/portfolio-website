@@ -5,6 +5,7 @@ import { DAY } from './data/day.ts';
 import { FESTIVAL } from './data/festival.ts';
 import type { SceneKey } from './data/opening.ts';
 import type { RoomKey } from './data/rooms.ts';
+import stallArt from './data/stall-art.json';
 import { STALL } from './data/stall.ts';
 import { TOWN } from './data/town.ts';
 import { createGames, type GameTests } from './games/index.ts';
@@ -22,7 +23,7 @@ import type { RoomWords } from './logic/rooms.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
 import { coursesFilled } from './logic/stall.ts';
-import { viewFor } from './logic/view.ts';
+import { fitStall, viewAt, viewFor } from './logic/view.ts';
 import type { Levels } from './logic/volume.ts';
 import { facingTowards, NO_KEYS, Walker } from './logic/walker.ts';
 import { RoomScene } from './scenes/room.ts';
@@ -549,6 +550,7 @@ function start() {
     walker.stop();
     prompt.hidden = true;
     root.dataset.playing = key;
+    resize();
     miniGames[key].open();
     game.scene.start(key);
   }
@@ -560,6 +562,7 @@ function start() {
     delete root.dataset.playing;
     miniGames[key].close();
     game.scene.stop(key);
+    resize();
     (document.activeElement as HTMLElement | null)?.blur();
     keep();
   }
@@ -709,10 +712,21 @@ function start() {
     },
   });
 
+  /** The town's view, or a closer one for the stall, whose small picture would be lost in it. */
+  function current() {
+    const town = view();
+    if (playing !== 'stall') return town;
+    const [width, height] = [window.innerWidth, window.innerHeight];
+    const dpr = window.devicePixelRatio || 1;
+    const { pixel, sides } = fitStall(width, height, dpr, stallArt.layout.size, town.pixel);
+    root.dataset.stallSides = String(sides);
+    return viewAt(width, height, dpr, pixel);
+  }
+
   const resize = () => {
     // A phone turned on its side and back passes through here too.
     if (window.innerWidth === 0) return;
-    const next = view();
+    const next = current();
     zoom = next.zoom;
     // Resize first. resize() leaves the canvas's CSS size alone at a zoom of 1; setZoom() writes it.
     game.scale.resize(next.width, next.height);
