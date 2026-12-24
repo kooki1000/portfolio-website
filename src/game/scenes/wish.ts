@@ -194,7 +194,6 @@ export class WishScene extends Phaser.Scene {
     }
     if (rules.over && !this.told) {
       this.told = true;
-      this.hooks.sound('done');
       this.hooks.over(rules.score, rules.caught);
     }
   }

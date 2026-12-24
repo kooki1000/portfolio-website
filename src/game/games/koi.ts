@@ -1,5 +1,6 @@
 /* Connects Greedy Koi to the town. */
 import { KOI } from '../data/koi.ts';
+import { roundTune } from '../logic/round.ts';
 import { KoiScene } from '../scenes/koi.ts';
 import { createKoiPanel } from '../ui/koi-panel.ts';
 import type { GameHost, MiniGame } from './types.ts';
@@ -13,6 +14,8 @@ export interface KoiTests {
 
 export function createKoiGame(windows: HTMLElement, host: GameHost): MiniGame {
   const panel = createKoiPanel(windows);
+  /** The best before the round in play, which its closing tune goes by. */
+  let before = 0;
   const scene = new KoiScene({
     away: () => host.away(),
     calm: () => host.calm(),
@@ -24,12 +27,16 @@ export function createKoiGame(windows: HTMLElement, host: GameHost): MiniGame {
     },
     busy: (busy) => panel.busy(busy),
     changed: (state, news) => panel.change(state, host.score('koi', state.banked), news),
-    over: (banked) => panel.over(banked, host.score('koi', banked)),
+    over(banked) {
+      host.sound(roundTune({ score: banked, best: before, met: banked >= KOI.goal }));
+      panel.over(banked, host.score('koi', banked));
+    },
   });
   panel.cast.addEventListener('click', () => scene.cast());
   panel.bank.addEventListener('click', () => scene.bank());
   panel.again.addEventListener('click', () => {
     panel.closeOver();
+    before = host.score('koi', 0);
     scene.reset();
   });
   const tests: KoiTests = {
@@ -40,7 +47,10 @@ export function createKoiGame(windows: HTMLElement, host: GameHost): MiniGame {
 
   return {
     scene,
-    open: () => panel.show(host.stamped('koi')),
+    open() {
+      before = host.score('koi', 0);
+      panel.show(host.stamped('koi'));
+    },
     close: () => panel.hide(),
     tests,
   };

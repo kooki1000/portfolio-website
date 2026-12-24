@@ -148,7 +148,6 @@ export class SparkScene extends Phaser.Scene {
     }
     if (rules.phase === 'done' && !this.told) {
       this.told = true;
-      this.hooks.sound('done');
       this.hooks.over(rules.lit);
     }
   }

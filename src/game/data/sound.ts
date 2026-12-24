@@ -132,8 +132,19 @@ export const SOUNDS = {
   bank: [note('E5', 0.14, 0.23), note('A5', 0.24, 0.23, 0.09)],
   launch: [slide('noise', [300, 900], 0.5, 0.35), slide('sine', ['D4', 'D5'], 0.45, 0.14)],
   tag: [note('D6', 0.2, 0.23)],
-  // A round of any game has ended.
+  // A round of any game has ended: plainly, well, or with nothing left to get.
   done: [note('D5', 0.2, 0.19, 0.3), note('A4', 0.4, 0.19, 0.46)],
+  cheer: [
+    note('F#5', 0.14, 0.19, 0.35),
+    note('A5', 0.14, 0.19, 0.47),
+    note('B5', 0.18, 0.19, 0.59),
+    note('D6', 0.45, 0.19, 0.75),
+  ],
+  // It waits for the stamp's two notes, then runs up to a chord.
+  grand: [
+    ...['D5', 'F#5', 'A5', 'D6'].map((name, i) => note(name, 0.22, 0.18, 0.55 + i * 0.12)),
+    ...['A5', 'D6', 'F#6'].map((name) => note(name, 0.9, 0.1, 1.15)),
+  ],
 
   /* The opening. */
   rumble: [slide('noise', [130, 60], 1.6, 0.5), slide('sine', [62, 40], 1.6, 0.4)],

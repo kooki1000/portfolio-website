@@ -340,10 +340,7 @@ export class KoiScene extends Phaser.Scene {
     this.rushing = false;
     this.publish(news);
     this.hooks.busy(false);
-    if (this.rules.over) {
-      this.hooks.sound('done');
-      this.hooks.over(this.rules.banked);
-    }
+    if (this.rules.over) this.hooks.over(this.rules.banked);
   }
 
   private publish(news: KoiNews | null) {

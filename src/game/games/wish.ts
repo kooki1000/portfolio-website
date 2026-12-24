@@ -1,6 +1,7 @@
 /* Connects Wish Lanterns to the town. */
 import { WISH } from '../data/wish.ts';
 import type { Point } from '../logic/collision.ts';
+import { roundTune } from '../logic/round.ts';
 import { WishScene } from '../scenes/wish.ts';
 import { createWishPanel } from '../ui/wish-panel.ts';
 import type { GameHost, MiniGame } from './types.ts';
@@ -15,6 +16,8 @@ export interface WishTests {
 
 export function createWishGame(windows: HTMLElement, host: GameHost): MiniGame {
   const panel = createWishPanel(windows);
+  /** The best before the round in play, which its closing tune goes by. */
+  let before = 0;
   /** Where a pull began. */
   let press: Point | null = null;
 
@@ -29,6 +32,8 @@ export function createWishGame(windows: HTMLElement, host: GameHost): MiniGame {
       if (host.award('wish')) panel.stamp(scene.state().caught);
     },
     over(score, caught) {
+      const cleared = caught === WISH.tags;
+      host.sound(roundTune({ score, best: before, met: caught >= WISH.goal, cleared }));
       const best = host.score('wish', score);
       panel.over(score, best, caught === WISH.tags, host.stamped('wish'));
     },
@@ -36,6 +41,7 @@ export function createWishGame(windows: HTMLElement, host: GameHost): MiniGame {
 
   panel.again.addEventListener('click', () => {
     panel.playAgain();
+    before = host.score('wish', 0);
     scene.reset();
   });
 
@@ -60,7 +66,10 @@ export function createWishGame(windows: HTMLElement, host: GameHost): MiniGame {
 
   return {
     scene,
-    open: () => panel.show(host.stamped('wish')),
+    open() {
+      before = host.score('wish', 0);
+      panel.show(host.stamped('wish'));
+    },
     close() {
       drop();
       panel.hide();

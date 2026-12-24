@@ -1,5 +1,6 @@
 /* Connects One-Spark Fireworks to the town. */
 import { SPARK } from '../data/spark.ts';
+import { roundTune } from '../logic/round.ts';
 import { placeSky } from '../logic/spark.ts';
 import { SparkScene } from '../scenes/spark.ts';
 import { createSparkPanel } from '../ui/spark-panel.ts';
@@ -16,6 +17,8 @@ export interface SparkTests {
 
 export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame {
   const panel = createSparkPanel(windows);
+  /** The best before the round in play, which its closing tune goes by. */
+  let before = 0;
   /** Where the sky was put, and the screen it was put on. */
   let placed: { screen: string; at: { x: number; y: number } } | undefined;
   const scene: SparkScene = new SparkScene({
@@ -41,10 +44,15 @@ export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame 
     reached() {
       if (host.award('spark')) panel.stamp();
     },
-    over: (lit) => panel.over(lit, host.stamped('spark')),
+    over(lit) {
+      const cleared = lit === SPARK.shells;
+      host.sound(roundTune({ score: lit, best: before, met: lit >= SPARK.goal, cleared }));
+      panel.over(lit, host.stamped('spark'));
+    },
   });
   windows.querySelector('[data-spark-over] [data-again]')!.addEventListener('click', () => {
     panel.again();
+    before = host.score('spark', 0);
     scene.reset();
   });
   const tests: SparkTests = {
@@ -58,6 +66,7 @@ export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame 
     scene,
     open() {
       placed = undefined;
+      before = host.score('spark', 0);
       panel.show(host.stamped('spark'));
     },
     close: () => panel.hide(),
