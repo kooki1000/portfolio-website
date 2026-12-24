@@ -23,33 +23,73 @@ sections:
     title: 自己紹介
     paragraphs:
       - '仮の文章:いちばん興味があることを一、二文で。'
-      - '仮の文章:仕事で使える言語と、勉強中の言語。'
       - '仮の文章:これから進みたい道につながった経験。'
+    rows:
+      - { term: ビジネス, detail: '仮の文章:ビジネスのスキル。' }
+      - { term: 技術, detail: '仮の文章:使っている技術。' }
+      - { term: 対人, detail: '仮の文章:人と働くときの強み。' }
+      - { term: 言語, detail: '仮の文章:使える言語と、勉強中の言語。' }
     window:
       title: こんにちは
       caption: 言語についての一行。
       alt: 日本語、英語、普通話、広東語のあいさつ
-  business:
-    title: ビジネス
+  afs:
+    title: AFS
+    paragraphs:
+      - '仮の文章:AFSとの出会いについて一、二文で。'
     entries:
-      - title: 役職、団体名
-        when: '2026'
+      - title: 役割、団体名
+        when: '20XX'
         text: '仮の文章:取り組んだことと、その成果を一、二行で。'
-      - title: 役職、会社名
-        when: 2025–26
-        text: '仮の文章:担当した仕事と、規模がわかる数字をひとつ。'
-      - title: ビジネスコンテスト
-        when: '2025'
-        text: '仮の文章:順位と開催地。'
-      - title: イベント運営の役職
-        when: 2023–24
-        text: '仮の文章:集めた協賛金や、参加した人数。'
+      - title: 役割、団体名
+        when: '20XX'
+        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
+    window:
+      title: AFSの歩み
+      caption: 奨学生からファシリテーターへ。
+      alt: 四つの節目がある道の絵
+      labels: [奨学生, メンター, 代表, ファシリテーター]
+  experience:
+    title: 職務経験
+    entries:
+      - title: 役割、団体名
+        when: '20XX'
+        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
+      - title: 役割、団体名
+        when: '20XX'
+        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
+    window:
+      title: 仕事
+      caption: 経験についての一行。
+      alt: かばん、ノートパソコン、入場証
+  business:
+    title: 受賞歴
+    entries:
+      - title: コンテスト名
+        when: '20XX'
+        text: '仮の文章:順位と、担当したこと。'
+      - title: コンテスト名
+        when: '20XX'
+        text: '仮の文章:順位と、担当したこと。'
     window:
       title: トロフィー棚
       caption: 成果についての一行。
       alt: トロフィーと二つのメダル
+  activities:
+    title: 課外活動
+    entries:
+      - title: 役割、団体名
+        when: '20XX'
+        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
+      - title: 役割、団体名
+        when: '20XX'
+        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
+    window:
+      title: クラブとイベント
+      caption: 活動についての一行。
+      alt: 幕、マイク、ちょうちん、ロケットがあるステージ
   tech:
-    title: テクノロジー
+    title: 作品
     entries:
       - title: 作品名
         when: '2026'
@@ -57,33 +97,35 @@ sections:
       - title: 二つ目の作品名
         when: '2024'
         text: '仮の文章:どんな作品か、受賞歴。'
-    note: '仮の文章:使っている技術。'
     window:
       title: 代表作
       caption: 作品についての一行。
       alt: ブロックプログラミングゲームの仮の画面
   background:
     title: 経歴
+    entries:
+      - title: 大学名
+        when: 20XX–XX
+        text: '仮の文章:学部と学位。'
+      - title: 高校名
+        when: 20XX–XX
+        text: '仮の文章:修了資格。'
     rows:
-      - { term: 20XX–XX, detail: '大学と学位。' }
-      - { term: 20XX, detail: '留学や別キャンパスでの学期。' }
-      - { term: 20XX–XX, detail: '高校と修了資格。' }
-      - { term: 20XX, detail: 'プログラムや奨学金。' }
+      - { term: 住んだ場所, detail: '東京、ニューヨーク、カルガリー、香港、上海。' }
+      - { term: 訪れた場所, detail: '仮の文章:訪れた国と地域。' }
     window:
       title: これまでの道のり
-      caption: 訪れた場所についての一行。
-      alt: 四つの場所を結ぶ地図
-      labels: [場所1, 場所2, 場所3, 場所4]
+      caption: 赤は住んだ場所、金色は訪れた場所。
+      alt: 住んだ場所と訪れた場所を示す世界地図
+      labels: [東京, ニューヨーク, カルガリー, 香港, 上海]
   beyond:
-    title: 仕事以外
+    title: 趣味
     paragraphs:
-      - '仮の文章:スポーツ、音楽、サークル。'
-      - '仮の文章:仕事以外での受賞や実績。'
-      - '仮の文章:気になって調べていること。'
+      - '仮の文章:好きなことを一、二文で。'
     window:
       title: 休みの日
       caption: 趣味についての一行。
-      alt: ソフトボール、バット、音符、トランプ
+      alt: スーツケース、空飛ぶ円盤、輪のある惑星、ラーメン
   contact:
     title: 連絡先
     rows:
