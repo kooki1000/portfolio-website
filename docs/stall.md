@@ -13,12 +13,13 @@ everything about the rules from the game's own code, so tuning done here carries
 
 ## Rules
 
-Dumplings pass from the cook to the steamer to the helper, who throws them to the guest. The stall
+Dumplings pass from the cook to the steamer to the apprentice, who throws them to the guest. The stall
 runs for 15 seconds each time the bell is rung, and the tummy starts empty every time. A course gives
 three rings. Filling it on the first earns three lanterns, on the second two and on the third one.
 After three the guest yawns and the course starts again.
 
-Speeds are in dumplings a second, for the cook, the steamer and the helper.
+Speeds are in dumplings a second, for the cook, the steamer and the apprentice. The code calls the
+apprentice's step `helper`; the helper on screen is the spare one of the busy night.
 
 | Course | Speeds | What the player can do | To fill | Counter |
 | --- | --- | --- | --- | --- |
@@ -34,7 +35,7 @@ three seconds late never does. A helper left in one place never does.
 night because a large pile could be caught up on later, which would fill the tummy without the
 helper.
 
-One dumpling already waits at the steamer and at the helper when the bell is rung. Without it the
+One dumpling already waits at the steamer and at the apprentice when the bell is rung. Without it the
 first few seconds would feed nobody, and the targets above could not be met.
 
 The numbers are in `src/game/data/stall.ts` and the rules in `src/game/logic/stall.ts`.
@@ -53,6 +54,11 @@ The stall is drawn closer than the town: as many whole screen pixels to each art
 its windows clear (`fitStall` in `src/game/logic/view.ts`). To make room, the menu draws in and the
 bottom window sits 8 px from the edge instead of the usual 24. Where the screen is too narrow for a
 window on each side of the picture, the lanterns window stacks under the menu on the right.
+
+The spare helper waits on a bench until sent, then does their step's job for as long as they are
+there: at the cook they roll dough, at the steamer they fan a stove and at the apprentice they throw
+dumplings from a basket. At the cook and the apprentice, their share of the dumplings visibly leaves from
+their own hands. With motion turned down they hold the pose and nothing flies.
 
 The screen is in `src/game/scenes/stall.ts`, its windows in `src/game/ui/stall-panel.ts` and
 `src/components/game/StallGame.astro`, and its art is drawn by `tools/art/stall.py`.

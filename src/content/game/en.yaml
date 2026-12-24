@@ -146,7 +146,7 @@ leaving: You step forward, but your shadow stays put. It likes the lanterns here
 
 # What each person and thing says. Use quotes and a name for speakers.
 stall:
-  how: The cook makes dumplings, the steamer cooks them and the helper throws them to your guest. Find the slow step and help it.
+  how: The cook makes dumplings, the steamer cooks them and the apprentice throws them to your guest. Find the slow step and help it.
   course: Course {n} of {total}
   bells: Rings left
   rings: 'Rings left: {n}'
@@ -162,7 +162,7 @@ stall:
   send:
     cook: Send the spare helper to the cook
     steamer: Send the spare helper to the steamer
-    helper: Send the spare helper to the helper
+    helper: Send the spare helper to the apprentice
   news:
     pickOne: Pick a change, then ring the bell.
     pickTwo: Pick two changes, then ring the bell.
@@ -182,7 +182,7 @@ stall:
   festival: Start the festival
   replay: Watch the festival again
   guide:
-    line: Dumplings go from the cook to the steamer to the helper, who throws them to your guest.
+    line: Dumplings go from the cook to the steamer to the apprentice, who throws them to your guest.
     pile: See them pile up? That is just before the slow step. Here it is the steamer.
     card: Give the steamer some help. Click this card.
     spot: Now click the glowing spot.
