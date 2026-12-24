@@ -22,14 +22,16 @@ const { id, section } = Astro.props;
         <h3>{entry.title}</h3>
         <span class="when">{entry.when}</span>
       </div>
-      <p>
-        {entry.text}
-        {entry.link && (
-          <a class="accent-link" href={entry.link.href}>
-            {entry.link.label} ▶
-          </a>
-        )}
-      </p>
+      <p>{entry.text}</p>
+      {entry.links && (
+        <p class="links">
+          {entry.links.map((link) => (
+            <a class="accent-link" href={link.href}>
+              {link.label} ▶
+            </a>
+          ))}
+        </p>
+      )}
     </div>
   ))}
   {section.rows && (
@@ -37,7 +39,15 @@ const { id, section } = Astro.props;
       {section.rows.map((row) => (
         <>
           <dt>{row.term}</dt>
-          <dd>{row.detail}</dd>
+          <dd>
+            {row.href ? (
+              <a class="accent-link" href={row.href}>
+                {row.detail}
+              </a>
+            ) : (
+              row.detail
+            )}
+          </dd>
         </>
       ))}
     </dl>
@@ -94,6 +104,12 @@ const { id, section } = Astro.props;
     white-space: nowrap;
   }
 
+  .entry .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+  }
+
   .entry p {
     color: var(--soft);
     font-size: var(--size-meta);
@@ -109,6 +125,31 @@ const { id, section } = Astro.props;
 
   dt {
     color: var(--accent);
+  }
+
+  /* A thin line between the story and the lists under it. */
+  section[data-section='about'] dl,
+  section[data-section='background'] dl {
+    padding-top: var(--inner-gap);
+    border-top: 1px solid var(--ring-light);
+  }
+
+  /* The same line under the AFS story, above its roles. */
+  section[data-section='afs'] p + .entry {
+    padding-top: var(--inner-gap);
+    border-top: 1px solid var(--ring-light);
+  }
+
+  dd .accent-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 599px) {
+    .entry-head {
+      flex-direction: column;
+      gap: 0;
+    }
   }
 
   .note {

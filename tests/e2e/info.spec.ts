@@ -13,10 +13,14 @@ for (const { path, game, menu, button, note } of PAGES) {
     await page.getByRole('link', { name: menu, exact: true }).click();
     await expect(page).toHaveURL(game);
 
+    // The projects in the text link to the game too, so the button is found by its class.
+    const play = page.locator('a.play');
+
     // A smaller window has a link at the top and a button under the text in place of the menu.
     await page.setViewportSize({ width: 1000, height: 700 });
     await page.goto(path);
-    await expect(page.getByRole('link', { name: button })).toBeVisible();
+    await expect(play).toBeVisible();
+    await expect(play).toContainText(button);
     await expect(page.getByText(note)).toBeHidden();
     await page.getByRole('link', { name: menu, exact: true }).click();
     await expect(page).toHaveURL(game);
@@ -26,7 +30,7 @@ for (const { path, game, menu, button, note } of PAGES) {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole('link', { name: menu, exact: true })).toBeHidden();
     await expect(page.getByText(note)).toBeVisible();
-    await page.getByRole('link', { name: button }).click();
+    await play.click();
     await expect(page).toHaveURL(game);
   });
 }

@@ -15,9 +15,9 @@ const section = z.strictObject({
   /* A section shows whichever of these it has, in this order. */
   paragraphs: z.array(text).optional(),
   entries: z
-    .array(z.strictObject({ title: text, when: text, text, link: link.optional() }))
+    .array(z.strictObject({ title: text, when: text, text, links: z.array(link).optional() }))
     .optional(),
-  rows: z.array(z.strictObject({ term: text, detail: text })).optional(),
+  rows: z.array(z.strictObject({ term: text, detail: text, href: text.optional() })).optional(),
   note: text.optional(),
   /* The window beside the text on wide screens. */
   window: z.strictObject({
@@ -36,7 +36,7 @@ const info = defineCollection({
     name: text,
     nameAlt: z.strictObject({ text, lang: text }),
     lead: text,
-    seeking: text,
+    seeking: text.optional(),
     buttons: z.array(link.extend({ short: text.optional() })),
     ui: z.strictObject({
       sections: text,
@@ -47,7 +47,10 @@ const info = defineCollection({
     }),
     sections: z.strictObject({
       about: section,
+      afs: section,
+      experience: section,
       business: section,
+      activities: section,
       tech: section,
       background: section,
       beyond: section,
