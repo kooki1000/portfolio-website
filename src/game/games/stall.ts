@@ -20,6 +20,7 @@ export function createStallGame(windows: HTMLElement, host: GameHost): MiniGame 
     sound: (name, pitch) => host.sound(name, pitch),
     courses: () => STALL.courses.map((_, i) => host.score(courseScore(i), 0)),
     covered: () => panel.covered(),
+    beside: () => panel.beside(),
     laid: (left, top, zoom) => panel.laid(left, top, zoom),
     changed: (state) => panel.change(state),
     ended(result) {

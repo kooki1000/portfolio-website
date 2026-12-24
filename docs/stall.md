@@ -49,5 +49,10 @@ The first round has a guide, which points at one thing at a time: the line of wo
 that costs no ring, the second steamer's card, its spot and the bell. It can be skipped at any step.
 Once followed or skipped, it does not show again.
 
+The stall is drawn closer than the town: as many whole screen pixels to each art pixel as leave
+its windows clear (`fitStall` in `src/game/logic/view.ts`). To make room, the menu draws in and the
+bottom window sits 8 px from the edge instead of the usual 24. Where the screen is too narrow for a
+window on each side of the picture, the lanterns window stacks under the menu on the right.
+
 The screen is in `src/game/scenes/stall.ts`, its windows in `src/game/ui/stall-panel.ts` and
 `src/components/game/StallGame.astro`, and its art is drawn by `tools/art/stall.py`.

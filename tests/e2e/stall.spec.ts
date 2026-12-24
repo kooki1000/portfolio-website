@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import art from '../../src/game/data/stall-art.json' with { type: 'json' };
 import town from '../../src/game/data/town.json' with { type: 'json' };
 import { offer, walkTo } from './visit.ts';
 
@@ -155,4 +156,43 @@ test('is in Japanese on the Japanese page', async ({ page }) => {
   await page.locator('[data-stall-skip]').click();
   await expect(windows(page).getByRole('heading', { name: '餃子の屋台' })).toBeVisible();
   await expect(windows(page).locator('[data-stall-course]')).toHaveText('ステージ1／3');
+});
+
+test('draws the stall closer than the town, and clear of its windows', async ({ page }) => {
+  // Half of a laptop's screen, where a window on each side would leave too little room.
+  await page.setViewportSize({ width: 969, height: 790 });
+  await play(page, { stallGuide: 1 });
+  const scale = () =>
+    page
+      .locator('[data-canvas] canvas')
+      .evaluate((canvas: HTMLCanvasElement) => canvas.getBoundingClientRect().width / canvas.width);
+  await expect.poll(scale).toBe(3);
+
+  // Where the picture is, from where a known spot in it is.
+  await card(page, 'secondSteamer').click();
+  const spot = (await place(page, 'secondSteamer').boundingBox())!;
+  const [x, y] = art.layout.steamers.second;
+  const [wide, high] = art.layout.size;
+  const left = spot.x - (x - 12) * 3;
+  const top = spot.y - (y - 24) * 3;
+  const picture = { x: left, y: top, width: wide * 3, height: high * 3 };
+  const menu = (await page.getByRole('navigation').boundingBox())!;
+  const score = (await windows(page).locator('.score').boundingBox())!;
+  const line = (await windows(page).locator('.line').boundingBox())!;
+  const boxes = [picture, menu, score, line];
+  for (const [i, a] of boxes.entries()) {
+    expect(a.x >= 0 && a.y >= 0 && a.x + a.width <= 969 && a.y + a.height <= 790).toBe(true);
+    for (const b of boxes.slice(i + 1)) {
+      const apart =
+        a.x + a.width <= b.x ||
+        b.x + b.width <= a.x ||
+        a.y + a.height <= b.y ||
+        b.y + b.height <= a.y;
+      expect(apart).toBe(true);
+    }
+  }
+
+  // The town is drawn as before once the stall is left.
+  await page.getByRole('navigation').getByRole('button', { name: 'Back to town' }).click();
+  await expect.poll(scale).toBe(2);
 });

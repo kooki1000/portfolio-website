@@ -97,13 +97,16 @@ const script = JSON.stringify({
         {words.back}
       </button>
       <button class="cmd" type="button" data-open-settings hidden>
-        {words.settings}
-        {/* A globe, so that someone who does not read this language can find the other. */}
-        <svg class="globe" viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.5" />
-          <ellipse cx="8" cy="8" rx="3" ry="6.5" />
-          <path d="M1.5 8h13" />
-        </svg>
+        {/* A globe, so that someone who does not read this language can find the other. It is set in
+            the line with the word, and so stands on the same baseline in every browser. */}
+        <span>
+          {words.settings}
+          <svg class="globe" viewBox="0.8 0.8 14.4 14.4" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" />
+            <ellipse cx="8" cy="8" rx="3" ry="6.5" />
+            <path d="M1.5 8h13" />
+          </svg>
+        </span>
       </button>
       <a class="cmd" href={LANG_PATHS[lang]}>
         {words.about}
@@ -233,7 +236,7 @@ const script = JSON.stringify({
   }
 
   .game[data-playing] .leave {
-    display: block;
+    display: inline-flex;
   }
 
   .game[data-playing] :is(.plates, .minimap, .place, [data-open-map], .news) {
@@ -429,6 +432,21 @@ const script = JSON.stringify({
     }
   }
 
+  /* The stall's picture takes more of the screen, so the commands draw in. StallGame.astro stacks
+     the score under them by their height, which is three rows of 40px and 20px around them. */
+  .game[data-playing='stall'] .commands {
+    top: 12px;
+    right: 12px;
+    width: 180px;
+    min-width: 0;
+    padding: 6px 12px;
+    font-size: 20px;
+  }
+
+  .game[data-playing='stall'] .commands .cmd {
+    min-height: 40px;
+  }
+
   /* Smaller commands keep clear of the table in narrower windows. */
   @media (max-width: 899px) {
     .game[data-playing] .commands {
@@ -561,11 +579,10 @@ const script = JSON.stringify({
   }
 
   .globe {
-    width: 0.7em;
-    height: 0.7em;
-    /* The letters sit low in their line, so centring on the line leaves the globe high. */
-    position: relative;
-    top: 0.07em;
+    width: 0.72em;
+    height: 0.72em;
+    margin-left: 0.25em;
+    vertical-align: baseline;
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.4;

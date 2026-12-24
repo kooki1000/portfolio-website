@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clearOfBoxes, viewFor, type Box } from '../src/game/logic/view.ts';
+import art from '../src/game/data/stall-art.json' with { type: 'json' };
+import { clearOfBoxes, fitStall, STALL_ROOM, viewFor, type Box } from '../src/game/logic/view.ts';
 
 /** Common laptop windows: CSS width, CSS height and device pixel ratio. */
 const WINDOWS = [
@@ -42,6 +43,29 @@ test('covers the window and shows close to the designed area', () => {
 
 test('shows exactly three screen pixels per art pixel on a 1440 x 900 screen', () => {
   assert.deepEqual(viewFor(1440, 900, 1), { pixel: 3, width: 480, height: 300, zoom: 3 });
+});
+
+test('draws the stall’s picture as big as its windows leave room for', () => {
+  const fit = (w: number, h: number, dpr: number) =>
+    fitStall(w, h, dpr, art.layout.size, viewFor(w, h, dpr).pixel);
+  // Half as big again as the town's scale would draw it, with the side windows stacked.
+  assert.deepEqual(fit(969, 790, 2), { pixel: 6, sides: 1 });
+  assert.deepEqual(fit(1440, 780, 2), { pixel: 7, sides: 2 });
+  assert.deepEqual(fit(1440, 900, 1), { pixel: 4, sides: 2 });
+  // Too short to stack anything, so the windows stay where they were.
+  assert.deepEqual(fit(720, 450, 1), { pixel: 2, sides: 2 });
+});
+
+test('never draws the stall smaller than the town, or over its windows where it grows', () => {
+  const [wide, high] = art.layout.size;
+  for (const [w, h, dpr] of WINDOWS) {
+    const town = viewFor(w, h, dpr).pixel;
+    const { pixel, sides } = fitStall(w, h, dpr, art.layout.size, town);
+    assert.ok(pixel >= town, `${w} x ${h}`);
+    if (pixel === town) continue;
+    assert.ok((high * pixel) / dpr <= h - STALL_ROOM.foot - STALL_ROOM.edge, `${w} x ${h}`);
+    assert.ok((wide * pixel) / dpr <= w - STALL_ROOM.side * sides, `${w} x ${h}`);
+  }
 });
 
 test('moves a sign off what is in its way, up or down before sideways', () => {

@@ -120,19 +120,19 @@ const lines = JSON.stringify({
 
   .score {
     top: 24px;
-    left: 20px;
+    left: 16px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: clamp(160px, var(--picture-left, 290px) - 34px, 250px);
-    padding: 12px 16px;
-    font-size: 20px;
+    width: clamp(170px, var(--picture-left, 290px) - 22px, 250px);
+    padding: 10px 12px;
+    font-size: 18px;
     line-height: 1.35;
   }
 
   h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: 21px;
     line-height: 1.2;
   }
 
@@ -177,7 +177,7 @@ const lines = JSON.stringify({
   }
 
   .how {
-    font-size: 17px;
+    font-size: 15px;
     color: var(--soft);
   }
 
@@ -202,18 +202,19 @@ const lines = JSON.stringify({
     box-shadow: inset 0 0 0 3px var(--accent);
   }
 
+  /* Kept low, to leave the picture as much of the screen as can be. */
   .line {
-    bottom: 24px;
+    bottom: 8px;
     left: 50%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
     width: max-content;
     min-width: min(560px, 100% - 48px);
     max-width: calc(100% - 48px);
-    padding: 8px 20px 10px;
-    font-size: 20px;
+    padding: 3px 20px 7px;
+    font-size: 19px;
     line-height: 1.35;
     text-align: center;
     transform: translateX(-50%);
@@ -231,8 +232,8 @@ const lines = JSON.stringify({
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 56px;
-    padding: 2px 14px 2px 6px;
+    min-height: 48px;
+    padding: 0 14px 0 6px;
     font: inherit;
     font-size: 19px;
     color: #fff;
@@ -271,7 +272,7 @@ const lines = JSON.stringify({
   }
 
   .cmd {
-    min-height: 56px;
+    min-height: 48px;
     padding: 0 12px;
     font: inherit;
     font-size: 26px;
@@ -297,11 +298,15 @@ const lines = JSON.stringify({
   }
 
   /* Narrower windows keep the cards on one line by drawing them smaller. */
-  @media (max-width: 1099px) {
+  @media (max-width: 1199px) {
     .score {
       left: 12px;
       padding: 10px 10px;
       font-size: 16px;
+    }
+
+    h2 {
+      font-size: 20px;
     }
 
     .how {
@@ -329,15 +334,22 @@ const lines = JSON.stringify({
     }
 
     .line {
-      bottom: 8px;
       gap: 2px;
-      padding-block: 4px;
+      padding-block: 2px 6px;
     }
 
     .card,
     .cmd {
       min-height: 44px;
     }
+  }
+
+  /* In a window too narrow for one on each side, the score stacks under the commands. */
+  :global(.game[data-stall-sides='1']) .score {
+    top: 164px;
+    right: 12px;
+    left: auto;
+    width: 180px;
   }
 
   .mark,

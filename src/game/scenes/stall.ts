@@ -51,6 +51,8 @@ export interface StallHooks {
   courses(): number[];
   /** How much of the foot of the screen the window there covers, in CSS pixels. */
   covered(): number;
+  /** How much of the right of the screen the windows stacked there cover, in CSS pixels. */
+  beside(): number;
   /** Where the picture's top left corner is, in CSS pixels, and how big one of its pixels is. */
   laid(left: number, top: number, zoom: number): void;
   changed(state: StallState): void;
@@ -417,14 +419,14 @@ export class StallScene extends Phaser.Scene {
     this.growled = false;
   }
 
-  /** Put the picture where it clears the window at the foot of the screen. */
+  /** Put the picture where it clears the windows at the foot and the right of the screen. */
   private arrange() {
     const { width, height, zoom } = this.scale;
     const [scrollX, scrollY] = [Math.floor(-width / 2), Math.floor(-height / 2)];
     this.cameras.main.setScroll(scrollX, scrollY);
     const [w, h] = PLACE.size;
     const free = height - Math.ceil(this.hooks.covered() / zoom);
-    const x = Math.floor(-w / 2);
+    const x = Math.floor(-w / 2) - Math.floor(Math.ceil(this.hooks.beside() / zoom) / 2);
     const y = Math.max(2, Math.round((free - h) / 2)) + scrollY;
     this.picture.setPosition(x, y);
     this.hooks.laid((x - scrollX) * zoom, (y - scrollY) * zoom, zoom);
