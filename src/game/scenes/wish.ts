@@ -8,7 +8,16 @@ import tagUrl from '../../assets/game/wish-tag.png?url';
 import type { SoundName } from '../data/sound.ts';
 import { WISH } from '../data/wish.ts';
 import { climb } from '../logic/pitch.ts';
-import { launch, preview, STEP, windAt, WishRules, type Point, type Tag } from '../logic/wish.ts';
+import {
+  launch,
+  notches,
+  preview,
+  STEP,
+  windAt,
+  WishRules,
+  type Point,
+  type Tag,
+} from '../logic/wish.ts';
 
 /* The middle of the screen is (0, 0), and the middle of the sky. */
 const HALF = { x: WISH.sky.width / 2, y: WISH.sky.height / 2 };
@@ -47,6 +56,8 @@ export class WishScene extends Phaser.Scene {
   private aim!: Phaser.GameObjects.Graphics;
   /** The pull being made, from where it began to where the pointer is now. */
   private pulled: Point | null = null;
+  /** The furthest notch of this pull that has been heard. */
+  private notch = 0;
   private wait = 0;
   private owed = 0;
   private elapsed = 0;
@@ -103,7 +114,7 @@ export class WishScene extends Phaser.Scene {
       carried: -1,
     }));
     this.pulled = null;
-    this.wait = this.owed = 0;
+    this.wait = this.owed = this.notch = 0;
     this.won = this.told = false;
     this.draw();
     this.report();
@@ -112,11 +123,19 @@ export class WishScene extends Phaser.Scene {
   /** Show a pull as it is made, or put it away with null. */
   pull(by: Point | null) {
     this.pulled = by;
+    if (!by) this.notch = 0;
+    // Nothing to draw while the last lantern is still going.
+    if (!by || this.wait > 0 || !this.rules?.ready) return;
+    const notch = notches(WISH, by);
+    if (notch <= this.notch) return;
+    this.notch = notch;
+    this.hooks.sound('stretch', climb('D4', (notch - 1) * 2));
   }
 
   /** Let go of the pull. A short one lets nothing go. */
   release(by: Point) {
     this.pulled = null;
+    this.notch = 0;
     if (this.wait > 0 || !this.rules?.release(by)) return;
     this.hooks.sound('launch');
     this.report();

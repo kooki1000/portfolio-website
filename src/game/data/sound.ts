@@ -132,6 +132,18 @@ export const SOUNDS = {
   bank: [note('E5', 0.14, 0.23), note('A5', 0.24, 0.23, 0.09)],
   launch: [slide('noise', [300, 900], 0.5, 0.35), slide('sine', ['D4', 'D5'], 0.45, 0.14)],
   tag: [note('D6', 0.2, 0.23)],
+  // Two knocks while Lantern Merge's pile stands over the line.
+  warn: [
+    slide('triangle', ['E4', 'D4'], 0.09, 0.3),
+    slide('triangle', ['E4', 'D4'], 0.09, 0.3, 0.13),
+  ],
+  // Greedy Koi's turtle grows crosser.
+  huff: [
+    slide('triangle', ['A3', 'D3'], 0.22, 0.3),
+    slide('triangle', ['F#3', 'D3'], 0.3, 0.26, 0.18),
+  ],
+  // The string of a wish lantern drawn a notch further.
+  stretch: [note('D4', 0.07, 0.2)],
   // A round of any game has ended: plainly, well, or with nothing left to get.
   done: [note('D5', 0.2, 0.19, 0.3), note('A4', 0.4, 0.19, 0.46)],
   cheer: [

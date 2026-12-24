@@ -20,6 +20,10 @@ const HELD = TOP - 23;
 const LINE = TOP + MERGE.line;
 const WALL = 20;
 
+/** How near to spilling, out of 1, before the table is heard to warn, and how often it then does. */
+const WARN_FROM = 0.15;
+const WARN_EVERY = 0.5;
+
 const radius = (size: number) => (TOWN.sprites[`merge${size}`][2] - 1) / 2;
 
 export interface MergeHooks {
@@ -55,6 +59,8 @@ export class MergeScene extends Phaser.Scene {
   private wait = 0;
   private owed = 0;
   private told = false;
+  /** Seconds until the next warning, while one is due. */
+  private warning = 0;
 
   constructor(private readonly hooks: MergeHooks) {
     super({ key: 'merge', physics: { matter: { autoUpdate: false, gravity: { x: 0, y: 1 } } } });
@@ -92,7 +98,7 @@ export class MergeScene extends Phaser.Scene {
     this.clear();
     this.rules = new MergeRules(MERGE, seed);
     this.aimed = 0;
-    this.wait = this.owed = 0;
+    this.wait = this.owed = this.warning = 0;
     this.told = false;
     this.draw();
     this.hooks.changed(0, this.rules.next);
@@ -199,11 +205,24 @@ export class MergeScene extends Phaser.Scene {
       if (lantern.age > MERGE.settle && top < LINE) above = true;
     }
     this.rules.watch(seconds, above);
+    this.warn(seconds);
     if (this.rules.over && !this.told) {
       this.told = true;
       this.hooks.sound('spill');
       this.hooks.over(this.rules.score);
     }
+  }
+
+  /** Knock while the pile is over the line, for a player whose eyes are on the next lantern. */
+  private warn(seconds: number) {
+    if (this.rules.over || this.rules.danger < WARN_FROM) {
+      this.warning = 0;
+      return;
+    }
+    this.warning -= seconds;
+    if (this.warning > 0) return;
+    this.warning = WARN_EVERY;
+    this.hooks.sound('warn');
   }
 
   /** Make one lantern of every two alike that touched. */

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { WISH } from '../src/game/data/wish.ts';
 import { random } from '../src/game/logic/random.ts';
 import {
+  notches,
   fly,
   gone,
   launch,
@@ -203,4 +204,13 @@ test('can be won on a casual first try', () => {
     if (game.stamped) won++;
   }
   assert.ok(won / rounds.length > 0.92, `won ${won} of ${rounds.length}`);
+});
+
+test('a pull passes three notches on its way to the longest', () => {
+  const pulled = (length: number) => notches(WISH, { x: 0, y: length });
+  assert.equal(pulled(WISH.pull.min), 0);
+  assert.equal(pulled(WISH.pull.max * 0.4), 1);
+  assert.equal(pulled(WISH.pull.max * 0.7), 2);
+  assert.equal(pulled(WISH.pull.max), 3);
+  assert.equal(pulled(WISH.pull.max * 3), 3);
 });

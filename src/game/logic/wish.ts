@@ -140,6 +140,14 @@ function hang(settings: WishSettings, winds: readonly number[], draw: () => numb
   return tags;
 }
 
+/** How many notches a pull passes on its way to the longest that counts. */
+export const NOTCHES = 3;
+
+/** The notches a pull has passed, from 0 for one that has passed none. */
+export function notches({ pull }: WishSettings, { x, y }: Point): number {
+  return Math.min(NOTCHES, Math.floor((Math.hypot(x, y) / pull.max) * NOTCHES));
+}
+
 export class WishRules {
   /** The speed of each layer of wind, from the top. Positive blows to the right. */
   readonly winds: readonly number[];

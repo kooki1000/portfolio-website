@@ -59,6 +59,9 @@ test("what rings a note keeps to the music's key", () => {
     'done',
     'cheer',
     'grand',
+    'warn',
+    'huff',
+    'stretch',
   ];
   for (const name of tuned) {
     for (const { wave, pitch } of SOUNDS[name]) {
