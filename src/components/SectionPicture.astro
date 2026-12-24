@@ -123,6 +123,7 @@ const art = { activities, afs, experience, business, tech, background, beyond, c
 
   .map-label {
     position: absolute;
+    white-space: nowrap;
     font-size: max(12px, 4cqi);
     text-shadow:
       1px 1px 0 var(--ink),
@@ -159,7 +160,6 @@ const art = { activities, afs, experience, business, tech, background, beyond, c
   /* The roadmap's stops: each name sits under its marker on the road. */
   [data-pic='afs'] .map-label:nth-of-type(-n + 3) {
     transform: translateX(-50%);
-    white-space: nowrap;
   }
 
   [data-pic='afs'] .map-label:nth-of-type(1) {
@@ -180,5 +180,15 @@ const art = { activities, afs, experience, business, tech, background, beyond, c
   [data-pic='afs'] .map-label:nth-of-type(4) {
     right: 1%;
     top: 57%;
+  }
+
+  /* Longer names in Japanese, kept inside the picture and off the marker before them. */
+  [data-pic='background'] .map-label:nth-of-type(2):lang(ja) {
+    right: 1%;
+    left: auto;
+  }
+
+  [data-pic='afs'] .map-label:nth-of-type(4):lang(ja) {
+    top: 45%;
   }
 </style>
