@@ -100,6 +100,10 @@ The information page must show up when a recruiter searches the owner's name.
 
 These help, but no ranking is guaranteed.
 
+## Shared links
+
+Every page says what to show for a link to it (Open Graph and Twitter card tags, in `src/layouts/BaseLayout.astro`). The pictures are in `public/share/`, 1200 × 630, one for each page and language, drawn from the built site by `npm run build:share`. The game has its own, since the owner's name appears nowhere in it.
+
 ## How each page runs
 
 **Information page:** static HTML and CSS. The scene is a 480 × 300 PNG scaled ×3 with `image-rendering: pixelated`, under one translucent layer. Windows are plain HTML and CSS. The walking characters are small elements using sprite sheets, moved by a timer and aimed by the scroll position. It needs no canvas, WebGL or game engine.
