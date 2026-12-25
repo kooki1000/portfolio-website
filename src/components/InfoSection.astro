@@ -18,7 +18,8 @@ const { id, section } = Astro.props;
   ))}
   {section.entries?.map((entry) => (
     <div class="entry">
-      <div class="entry-head">
+      {/* A date with a note after it, such as one still to come, is long. */}
+      <div class:list={['entry-head', { noted: /[(（]/.test(entry.when) }]}>
         <h3>{entry.title}</h3>
         <span class="when">{entry.when}</span>
       </div>
@@ -150,6 +151,23 @@ const { id, section } = Astro.props;
     .entry-head {
       flex-direction: column;
       gap: 0;
+    }
+
+    /* On the narrowest phones a long date takes two lines. */
+    .when {
+      white-space: normal;
+    }
+  }
+
+  /* A long date goes under its title, at the right, sooner than break the title in two. */
+  @media (min-width: 620px) {
+    .noted {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+
+    .noted .when {
+      margin-left: auto;
     }
   }
 

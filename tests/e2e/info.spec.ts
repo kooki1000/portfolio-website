@@ -208,3 +208,30 @@ test('stays at the top when the language is changed there', async ({ page }) => 
   expect(await page.evaluate(() => scrollY)).toBe(0);
   expect(await seen(page)).toEqual({ scrolls: 1, walks: 1 });
 });
+
+test('keeps a title whole beside a long date, and the date inside the page', async ({ page }) => {
+  for (const [path, name] of [
+    ['/', 'The University of Hong Kong'],
+    ['/ja/', '香港大学'],
+  ]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const title = page.getByRole('heading', { name, exact: true });
+    const date = title.locator('xpath=following-sibling::span');
+    for (const width of [320, 390, 620, 800, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const found = await title.evaluate((element) => ({
+        height: element.getBoundingClientRect().height,
+        line: parseFloat(getComputedStyle(element).lineHeight),
+      }));
+      expect(Math.round(found.height / found.line), `${path} at ${width}`).toBe(1);
+      const past = await date.evaluate(
+        (element) =>
+          element.getBoundingClientRect().left +
+          element.scrollWidth -
+          element.parentElement!.getBoundingClientRect().right,
+      );
+      expect(past, `${path} at ${width}`).toBeLessThan(1);
+    }
+  }
+});
