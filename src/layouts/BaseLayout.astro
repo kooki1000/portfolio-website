@@ -11,11 +11,14 @@ interface Props {
   paths?: Record<Lang, string>;
   /* Which picture is shown where a link to this page is shared. See tools/share/build.mjs. */
   picture?: 'info' | 'game';
+  /* Kept out of search results, with no addresses of its own, as for the page not found. */
+  unlisted?: boolean;
 }
 
-const { lang, title, description, paths = LANG_PATHS, picture = 'info' } = Astro.props;
+const { lang, title, description, paths = LANG_PATHS, picture = 'info', unlisted } = Astro.props;
 // These are all absolute addresses, so they are written only once the domain is set.
-const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : null);
+const absolute = (path: string) =>
+  Astro.site && !unlisted ? new URL(path, Astro.site).href : null;
 const canonical = absolute(paths[lang]);
 const image = absolute(`/share/${picture}-${lang}.png`);
 const LOCALES: Record<Lang, string> = { en: 'en_US', ja: 'ja_JP' };
@@ -29,6 +32,7 @@ const LOCALES: Record<Lang, string> = { en: 'en_US', ja: 'ja_JP' };
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#141c56" />
+    {unlisted && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/png" href="/favicon.png" />
     {/* What a chat or social app shows for a link to the page. */}
     <meta property="og:type" content="website" />

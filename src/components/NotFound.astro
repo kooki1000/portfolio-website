@@ -1,0 +1,95 @@
+---
+/* Shown at an address that has no page, with the ways to the two that there are. */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GAME_PATHS, LANG_PATHS, type Lang } from '../lib/sections';
+import GamepadIcon from './GamepadIcon.astro';
+import LanguageToggle from './LanguageToggle.astro';
+import Scene from './Scene.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const entry = await getEntry('info', lang);
+if (!entry) throw new Error(`Missing src/content/info/${lang}.yaml`);
+const { notFound, ui } = entry.data;
+---
+
+<BaseLayout lang={lang} title={notFound.title} description={notFound.text} unlisted>
+  <Scene />
+
+  <main>
+    <div class="window card">
+      <h1>{notFound.title}</h1>
+      <p class="said">{notFound.text}</p>
+      <div class="ways">
+        <a class="cmd window way" href={LANG_PATHS[lang]}>
+          {notFound.home}
+        </a>
+        <a class="cmd window way game-link" href={GAME_PATHS[lang]}>
+          <GamepadIcon />
+          {ui.play}
+        </a>
+      </div>
+      <LanguageToggle lang={lang} label={ui.language} paths={{ en: '/404', ja: '/ja/404' }} />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 16px 14px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    width: 100%;
+    max-width: 640px;
+    padding: var(--pad-block) var(--pad-inline);
+  }
+
+  h1 {
+    font-size: var(--size-head);
+    color: var(--accent);
+    line-height: 1.3;
+  }
+
+  .said {
+    font-size: var(--size-body);
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 4px;
+  }
+
+  .way {
+    gap: 8px;
+    min-height: 48px;
+    padding: 4px 18px 4px 10px;
+    font-size: var(--size-body);
+  }
+
+  .game-link {
+    color: var(--accent);
+  }
+
+  /* As on the information page: the window on the left, the temple beside it. */
+  @media (min-width: 1180px) and (min-height: 640px) {
+    main {
+      justify-content: flex-start;
+      padding-left: 28px;
+    }
+  }
+</style>

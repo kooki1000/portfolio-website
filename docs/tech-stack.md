@@ -102,6 +102,10 @@ These help, but no ranking is guaranteed.
 
 **Before going live:** build with `SITE_URL` set to the domain. Until then the pages have no canonical or `hreflang` links, and a shared link shows no picture. The build warns when it is missing.
 
+## Wrong addresses
+
+The build writes `404.html` and `ja/404.html`. Cloudflare shows the nearest one above the address asked for, so a wrong address under `/ja/` gets the Japanese page. Cloudflare Pages does this by itself. A Workers static site needs `assets.not_found_handling` set to `"404-page"`. Astro writes only the top `404.html` that way, so `astro.config.mjs` moves the Japanese one into place. The local preview server only knows the top one.
+
 ## Shared links
 
 Every page says what to show for a link to it (Open Graph and Twitter card tags, in `src/layouts/BaseLayout.astro`). The pictures are in `public/share/`, 1200 × 630, one for each page and language, drawn from the built site by `npm run build:share`. The game has its own, since the owner's name appears nowhere in it.
