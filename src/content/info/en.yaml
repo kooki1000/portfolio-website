@@ -17,6 +17,10 @@ ui:
   game: Game
   play: Play the game
   forLaptop: Made for a laptop
+notFound:
+  title: Page not found
+  text: There is nothing at this address.
+  home: About me
 sections:
   about:
     title: About

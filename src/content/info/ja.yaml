@@ -19,6 +19,10 @@ ui:
   game: ゲーム
   play: ゲームで遊ぶ
   forLaptop: パソコン向け
+notFound:
+  title: ページが見つかりません
+  text: このアドレスには、ページがありません。
+  home: プロフィール
 sections:
   about:
     title: 自己紹介
