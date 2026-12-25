@@ -12,7 +12,7 @@ lead: 香港大学でコンピュータサイエンスを学んでいる日本�
 buttons:
   - { label: メール, href: 'mailto:koki.ukai@connect.hku.hk' }
   - { label: LinkedIn, href: 'https://www.linkedin.com/in/koki-ukai' }
-  - { label: 英文レジュメ, href: '#contact' }
+  - { label: 英文レジュメ, href: /koki-ukai-cv.pdf }
 ui:
   sections: 目次
   language: 言語
@@ -162,7 +162,7 @@ sections:
     window:
       title: 休みの日
       caption: 旅行、食べ歩き、そしてSF。
-      alt: スーツケース、輪のある惑星の下を飛ぶ空飛ぶ円盤、ラーメン
+      alt: スーツケース、輪のある惑星の下の空飛ぶ円盤、ラーメン
   contact:
     title: 連絡先
     rows:
