@@ -120,7 +120,7 @@ sections:
     entries:
       - title: This website
         when: Dec 2026
-        text: Led the design, with Claude, an AI model, writing the code.
+        text: Led the design of this retro, pixel-art site, including a lantern town with mini-games to play.
         links:
           - { label: Play the game, href: '/game/' }
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
