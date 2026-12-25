@@ -17,6 +17,16 @@ The information page is at `http://localhost:4321/` and the game at `http://loca
 
 Edit `en.yaml` and `ja.yaml` in `src/content/info/` (information page) or `src/content/game/` (game). No code changes are needed.
 
+## Redraw the pictures for shared links
+
+The pictures in `public/share/` are what a chat or social app shows for a link to the site. They are drawn from the built site, so redraw them after changing its art, its windows, the name or line on the information page's first window, or the game's name and description:
+
+```sh
+npm run build:share
+```
+
+On a machine where Playwright's own Chromium is not installed, set `CHROMIUM_PATH` to one that is.
+
 ## Redraw the town
 
 The art of both pages and the game's town plan are written by scripts. Run them after changing anything in `tools/art/`:
@@ -41,6 +51,7 @@ python3 -B tools/art/info_town.py  # the information page's town
 | `npm run e2e`           | Browser tests, in Chromium                                              |
 | `npm run e2e:browsers`  | The same tests in Firefox and WebKit, Safari's engine                   |
 | `npm run build:preview` | A copy of the game page to share privately, in `dist-preview/`          |
+| `npm run build:share`   | The pictures for shared links, into `public/share/`                     |
 | `npm run build:stall`   | A page for trying the dumpling stall, in `dist-stall/`                  |
 
 The first time on a new machine, run `npx playwright install chromium firefox webkit` before the
