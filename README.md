@@ -17,6 +17,16 @@ The information page is at `http://localhost:4321/` and the game at `http://loca
 
 Edit `en.yaml` and `ja.yaml` in `src/content/info/` (information page) or `src/content/game/` (game). No code changes are needed.
 
+## Set the address before going live
+
+The domain is not chosen yet. Once it is, build with `SITE_URL` set to it, for instance in the host's build settings:
+
+```sh
+SITE_URL=https://your-domain npm run build
+```
+
+Without it the site works, but search engines are not told which address is the real one or that the two languages belong together, and a shared link shows no picture. The build warns when it is missing.
+
 ## Redraw the pictures for shared links
 
 The pictures in `public/share/` are what a chat or social app shows for a link to the site. They are drawn from the built site, so redraw them after changing its art, its windows, the name or line on the information page's first window, or the game's name and description:
