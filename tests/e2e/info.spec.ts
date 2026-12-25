@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { SECTION_IDS } from '../../src/lib/sections';
 import { START, STOPS } from '../../src/lib/walk';
@@ -102,3 +103,19 @@ test('leaves the town still in a narrow window', async ({ page }) => {
   expect((await town(page)).cam).toBe(0);
   await expect(page.locator('[data-walker]')).toBeHidden();
 });
+
+for (const { path } of PAGES) {
+  test(`downloads the CV from ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('.buttons a[download]').click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('koki-ukai-cv.pdf');
+    expect(
+      readFileSync(await download.path())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe('%PDF-');
+  });
+}
