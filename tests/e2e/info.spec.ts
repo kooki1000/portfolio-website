@@ -119,3 +119,92 @@ for (const { path } of PAGES) {
     ).toBe('%PDF-');
   });
 }
+
+/** Which section is at the top of the screen, where a menu link lands one, and how far through. */
+const place = (page: Page) =>
+  page.evaluate(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+    const tops = sections.map((section) => section.getBoundingClientRect().top - 24);
+    const at = tops.findLastIndex((top) => top <= 1);
+    const end = tops[at + 1] ?? document.documentElement.scrollHeight - scrollY - 24;
+    return { id: sections[at]?.dataset.section, share: -tops[at] / (end - tops[at]) };
+  });
+
+/** Note, at every frame the reader can see, where the page is scrolled to and where the hero is. */
+const watch = (page: Page) =>
+  page.addInitScript(() => {
+    const seen = { scrolls: new Set<number>(), walks: new Set<string>() };
+    Object.assign(window, { seen });
+    const look = () => {
+      requestAnimationFrame(look);
+      const walker = document.querySelector<HTMLElement>('[data-walker]');
+      // Still loading, or kept out of sight.
+      if (!document.querySelector('footer, aside') || document.querySelector('[data-arriving]'))
+        return;
+      seen.scrolls.add(Math.round(scrollY));
+      seen.walks.add(walker!.getAttribute('style')!);
+    };
+    requestAnimationFrame(look);
+  });
+
+const seen = (page: Page) =>
+  page.evaluate(() => {
+    const { scrolls, walks } = (
+      window as unknown as { seen: { scrolls: Set<number>; walks: Set<string> } }
+    ).seen;
+    return { scrolls: scrolls.size, walks: walks.size };
+  });
+
+const settled = (page: Page) =>
+  page.evaluate(() =>
+    document.fonts.ready.then(
+      () => new Promise<void>((done) => setTimeout(() => requestAnimationFrame(() => done()), 400)),
+    ),
+  );
+
+for (const size of [undefined, { width: 390, height: 844 }]) {
+  const shape = size ? 'on a phone' : 'on a laptop';
+
+  test(`keeps the reader's place when the language changes, ${shape}`, async ({ page }) => {
+    if (size) await page.setViewportSize(size);
+    await watch(page);
+    await page.goto('/');
+    await settled(page);
+    // Part way through the AFS section.
+    await page.evaluate(() => {
+      const top = (id: string) => document.getElementById(id)!.getBoundingClientRect().top;
+      const into = (top('background') - top('afs')) * 0.4;
+      scrollTo({ top: scrollY + top('afs') - 24 + into, behavior: 'instant' });
+    });
+    await settled(page);
+    const before = await place(page);
+    expect(before.id).toBe('afs');
+
+    for (const [name, url] of [
+      ['日本語', '/ja/'],
+      ['EN', '/'],
+    ]) {
+      // The toggle is out of sight by now on a phone, and clicking it there would scroll to it.
+      await page.locator(`[data-lang-link]:text-is("${name}")`).first().dispatchEvent('click');
+      await expect(page).toHaveURL(url);
+      await settled(page);
+      const after = await place(page);
+      expect(after.id, name).toBe('afs');
+      expect(after.share, name).toBeCloseTo(before.share, 1);
+      // It opened there: nothing scrolled, and the hero did not walk, while the reader could see.
+      expect(await seen(page), name).toEqual({ scrolls: 1, walks: 1 });
+      // A menu link still scrolls smoothly.
+      await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+    }
+  });
+}
+
+test('stays at the top when the language is changed there', async ({ page }) => {
+  await watch(page);
+  await page.goto('/');
+  await page.locator('.side-menu').getByRole('link', { name: '日本語' }).click();
+  await expect(page).toHaveURL('/ja/');
+  await settled(page);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  expect(await seen(page)).toEqual({ scrolls: 1, walks: 1 });
+});
