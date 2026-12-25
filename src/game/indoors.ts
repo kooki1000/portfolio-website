@@ -27,7 +27,11 @@ export function createIndoors(options: {
   root: HTMLElement;
   walker: Walker;
   words: { bell: Words['bell']; rooms: Record<RoomKey, RoomWords> };
-  dialogue: { say(script: Script, then?: () => void): void; close(): void; readonly open: boolean };
+  dialogue: {
+    say(script: () => Script, then?: () => void): void;
+    close(): void;
+    readonly open: boolean;
+  };
   /** The walking keys being held. */
   keys(): Keys;
   /** Whether something is in the way of walking and talking. */
@@ -54,7 +58,7 @@ export function createIndoors(options: {
   let read: Usable | null = null;
 
   /** Say something about a thing, and keep note of it until the talk is over. */
-  function tell(script: Script, thing: Usable) {
+  function tell(script: () => Script, thing: Usable) {
     dialogue.say(script, () => (read = null));
     // After, since saying it ends whatever was being said.
     read = thing;
@@ -122,7 +126,13 @@ export function createIndoors(options: {
     arrived() {
       if (!inside) return;
       arriving = false;
-      dialogue.say({ lines: words.rooms[inside.key].enter[inside.dark ? 'night' : 'day'] });
+      const { key, dark } = inside;
+      dialogue.say(() => ({ lines: words.rooms[key].enter[dark ? 'night' : 'day'] }));
+    },
+
+    /** Write the room's name again, in the page's new language. */
+    reword() {
+      if (inside) name.textContent = words.rooms[inside.key].name;
     },
 
     /** The building the visitor is in. */
@@ -160,14 +170,12 @@ export function createIndoors(options: {
       if (key.startsWith('out-')) goOut(key.slice(4));
       else if (key === 'bell') {
         // Said first, as it is rung from the day or night that is ending.
-        tell({ lines: words.bell[dark ? 'day' : 'night'] }, thing);
+        tell(() => ({ lines: words.bell[dark ? 'day' : 'night'] }), thing);
         options.sound('bell');
         options.ring();
       } else {
-        tell(
-          roomScript(words.rooms[room], key, { dark, stamps: litFaces(options.stamps()) }),
-          thing,
-        );
+        const stamps = litFaces(options.stamps());
+        tell(() => roomScript(words.rooms[room], key, { dark, stamps }), thing);
       }
       return true;
     },

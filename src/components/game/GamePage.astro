@@ -61,46 +61,67 @@ const script = JSON.stringify({
   paths={GAME_PATHS}
 >
   <main class="game" data-game data-state="loading">
-    <div class="canvas" data-canvas role="img" aria-label={words.view}></div>
+    <div
+      class="canvas"
+      data-canvas
+      role="img"
+      aria-label={words.view}
+      data-t-attr="aria-label"
+    ></div>
     <div class="plates" data-plates aria-hidden="true" hidden>
       {TOWN.plates.map(([place, x, y]) => (
-        <span class="plate" data-plate data-x={x} data-y={y}>
+        <span class="plate" data-plate data-x={x} data-y={y} data-t>
           {words.places[place as keyof typeof words.places]}
         </span>
       ))}
     </div>
     <div class="window place">
-      <h1>{words.place}</h1>
+      <h1 data-t>{words.place}</h1>
       <p class="part" data-part></p>
-      <div class="slots" data-slots data-label={words.stamps} role="img" aria-label={count} hidden>
+      <div
+        class="slots"
+        data-slots
+        data-label={words.stamps}
+        data-t-attr="data-label"
+        role="img"
+        aria-label={count}
+        hidden
+      >
         {TOWN.places.map(([game]) => (
           <span class="slot" data-slot={game} />
         ))}
       </div>
-      <p class="found" data-secrets data-label={words.secrets.count} role="status" hidden></p>
-      <button class="cmd replay" type="button" data-replay hidden>
+      <p
+        class="found"
+        data-secrets
+        data-label={words.secrets.count}
+        data-t-attr="data-label"
+        role="status"
+        hidden
+      ></p>
+      <button class="cmd replay" type="button" data-replay data-t hidden>
         {words.festival.again}
       </button>
     </div>
     {/* Indoors, the room's name and the way out take the place of the town's. */}
     <div class="window indoors" data-indoors hidden>
-      <button class="cmd" type="button" data-way-out>
+      <button class="cmd" type="button" data-way-out data-t>
         ◀ {words.goOut}
       </button>
       <h2 data-room-name></h2>
     </div>
-    <nav class="window commands" aria-label={words.menu}>
-      <button class="cmd" type="button" data-open-map hidden>
+    <nav class="window commands" aria-label={words.menu} data-t-attr="aria-label">
+      <button class="cmd" type="button" data-open-map data-t hidden>
         {words.map}
       </button>
-      <button class="cmd leave" type="button" data-leave>
+      <button class="cmd leave" type="button" data-leave data-t>
         {words.back}
       </button>
       <button class="cmd" type="button" data-open-settings hidden>
         {/* A globe, so that someone who does not read this language can find the other. It is set in
             the line with the word, and so stands on the same baseline in every browser. */}
         <span>
-          {words.settings}
+          <span data-t>{words.settings}</span>
           <svg class="globe" viewBox="0.8 0.8 14.4 14.4" aria-hidden="true">
             <circle cx="8" cy="8" r="6.5" />
             <ellipse cx="8" cy="8" rx="3" ry="6.5" />
@@ -108,13 +129,13 @@ const script = JSON.stringify({
           </svg>
         </span>
       </button>
-      <a class="cmd" href={LANG_PATHS[lang]}>
+      <a class="cmd" href={LANG_PATHS[lang]} data-t data-t-attr="href">
         {words.about}
       </a>
     </nav>
     <button class="window minimap" type="button" data-minimap data-open-map hidden>
-      <canvas width="216" height="138" aria-label={words.openMap}></canvas>
-      <span>{words.youAreHere}</span>
+      <canvas width="216" height="138" aria-label={words.openMap} data-t-attr="aria-label"></canvas>
+      <span data-t>{words.youAreHere}</span>
     </button>
     <p class="window news" data-news role="status" hidden></p>
     <button class="window hint" type="button" data-hint hidden>
@@ -134,11 +155,15 @@ const script = JSON.stringify({
     <script is:inline type="application/json" data-words set:html={script} />
     {/* Settings holds the language once the town is drawn. Until then, and if it never is, these do. */}
     <div class="window status" data-loading>
-      <p role="status">{words.loading}</p>
+      <p role="status" data-t>
+        {words.loading}
+      </p>
       <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
     </div>
     <div class="window status" data-failed hidden>
-      <p role="alert">{words.failed}</p>
+      <p role="alert" data-t>
+        {words.failed}
+      </p>
       <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
     </div>
     <noscript>
@@ -154,9 +179,9 @@ const script = JSON.stringify({
     </noscript>
     <div class="narrow">
       <section class="window">
-        <h2>{words.narrow.title}</h2>
-        <p>{words.narrow.body}</p>
-        <a class="cmd" href={LANG_PATHS[lang]}>
+        <h2 data-t>{words.narrow.title}</h2>
+        <p data-t>{words.narrow.body}</p>
+        <a class="cmd" href={LANG_PATHS[lang]} data-t data-t-attr="href">
           {words.about}
         </a>
         <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />

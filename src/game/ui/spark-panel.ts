@@ -12,8 +12,11 @@ export function createSparkPanel(panel: HTMLElement) {
   const again = end.querySelector<HTMLButtonElement>('[data-again]')!;
   // The town's own menu, which the sky keeps clear of.
   const menu = panel.closest('[data-game]')!.querySelector<HTMLElement>('.commands')!;
-  const { earnedWords, resultWords, shortWords } = panel.dataset;
+  /* The panel's words are read as they are needed, since they change with the language. */
+  const words = panel.dataset;
   let news = 0;
+  /** How the last round ended. */
+  let ended: [lit: number, stamped: boolean] = [0, false];
 
   function quiet() {
     window.clearTimeout(news);
@@ -24,6 +27,19 @@ export function createSparkPanel(panel: HTMLElement) {
   function box(element: HTMLElement, zoom: number) {
     const { left, top, right, bottom } = element.getBoundingClientRect();
     return { left: left / zoom, top: top / zoom, right: right / zoom, bottom: bottom / zoom };
+  }
+
+  function result() {
+    const [lit, stamped] = ended;
+    setLine(
+      find('result'),
+      words.resultWords!.replace('{lit}', String(lit)).replace('{total}', String(SPARK.shells)),
+    );
+    // How far off the stamp was, for those still without it.
+    setLine(
+      find('short'),
+      stamped ? '' : words.shortWords!.replace('{short}', String(SPARK.goal - lit)),
+    );
   }
 
   return {
@@ -45,21 +61,14 @@ export function createSparkPanel(panel: HTMLElement) {
     /** Tell of the stamp for a few seconds. */
     stamp() {
       find('seal').classList.add('got');
-      earned.textContent = earnedWords!;
+      earned.textContent = words.earnedWords!;
       earned.hidden = false;
       window.clearTimeout(news);
       news = window.setTimeout(() => (earned.hidden = true), 4000);
     },
     over(lit: number, stamped: boolean) {
-      setLine(
-        find('result'),
-        resultWords!.replace('{lit}', String(lit)).replace('{total}', String(SPARK.shells)),
-      );
-      // How far off the stamp was, for those still without it.
-      setLine(
-        find('short'),
-        stamped ? '' : shortWords!.replace('{short}', String(SPARK.goal - lit)),
-      );
+      ended = [lit, stamped];
+      result();
       earned.hidden = true;
       end.hidden = false;
       again.focus({ preventScroll: true });
@@ -67,6 +76,11 @@ export function createSparkPanel(panel: HTMLElement) {
     again() {
       quiet();
       again.blur();
+    },
+    /** Write it all again, in the page's new language. */
+    reword() {
+      if (!earned.hidden) earned.textContent = words.earnedWords!;
+      if (!end.hidden) result();
     },
   };
 }

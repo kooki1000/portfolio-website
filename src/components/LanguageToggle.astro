@@ -12,7 +12,13 @@ interface Props extends HTMLAttributes<'div'> {
 const { lang, label, paths = LANG_PATHS, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={['language', className]} role="group" aria-label={label} {...rest}>
+<div
+  class:list={['language', className]}
+  role="group"
+  aria-label={label}
+  data-t-attr="aria-label"
+  {...rest}
+>
   {LANGS.map((other) => (
     <a
       class="cmd"
