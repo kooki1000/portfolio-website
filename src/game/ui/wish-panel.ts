@@ -12,6 +12,14 @@ export function createWishPanel(root: HTMLElement) {
   const seal = part('seal');
   const again = part('again') as HTMLButtonElement;
   let news = 0;
+  /** How the last round ended. */
+  let ended: [all: boolean, stamped: boolean] = [false, false];
+
+  function result() {
+    const [all, stamped] = ended;
+    setLine(part('result'), all ? root.dataset.all! : root.dataset.overText!);
+    setLine(part('hint'), stamped ? '' : root.dataset.goal!);
+  }
 
   function quiet() {
     window.clearTimeout(news);
@@ -49,13 +57,17 @@ export function createWishPanel(root: HTMLElement) {
       news = window.setTimeout(() => (earned.hidden = true), 4000);
     },
     over(score: number, best: number, all: boolean, stamped: boolean) {
-      setLine(part('result'), all ? root.dataset.all! : root.dataset.overText!);
-      setLine(part('hint'), stamped ? '' : root.dataset.goal!);
+      ended = [all, stamped];
+      result();
       part('final').textContent = String(score);
       part('record').textContent = String(best);
       earned.hidden = true;
       end.hidden = false;
       again.focus({ preventScroll: true });
+    },
+    /** Write it all again, in the page's new language. */
+    reword() {
+      if (!end.hidden) result();
     },
     playAgain() {
       end.hidden = true;

@@ -19,19 +19,24 @@ const fill = (text: string) =>
   data-earned-words={spark.earned}
   data-result-words={spark.result}
   data-short-words={spark.short}
+  data-t-attr="data-earned-words data-result-words data-short-words"
   hidden
 >
   <section class="window score" data-spark-score aria-labelledby="spark-title">
-    <h2 id="spark-title">{words.games.spark}</h2>
+    <h2 id="spark-title" data-t>
+      {words.games.spark}
+    </h2>
     <dl>
-      <dt>{spark.lit}</dt>
+      <dt data-t>{spark.lit}</dt>
       <dd data-spark-lit>0</dd>
-      <dt>{spark.goal}</dt>
+      <dt data-t>{spark.goal}</dt>
       <dd>{SPARK.goal}</dd>
-      <dt>{spark.best}</dt>
+      <dt data-t>{spark.best}</dt>
       <dd data-spark-best>0</dd>
     </dl>
-    <p class="how">{fill(spark.how)}</p>
+    <p class="how" data-t>
+      {fill(spark.how)}
+    </p>
     <span class="seal" data-spark-seal></span>
   </section>
   <p class="window earned" data-spark-earned role="status" hidden></p>
@@ -39,10 +44,10 @@ const fill = (text: string) =>
     <p id="spark-result" data-spark-result></p>
     <p class="short" data-spark-short></p>
     <div>
-      <button class="cmd" type="button" data-again>
+      <button class="cmd" type="button" data-again data-t>
         {spark.again}
       </button>
-      <button class="cmd" type="button" data-leave>
+      <button class="cmd" type="button" data-leave data-t>
         {words.back}
       </button>
     </div>

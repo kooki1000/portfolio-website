@@ -37,11 +37,22 @@ test('welcomes a visitor again who left during the welcome', async ({ page }) =>
   await page.goto('/game/');
   await skipOpening(page);
   await expect(said(page)).toContainText('The Big Guest is waiting');
-  await openSettings(page);
-  await page.getByRole('link', { name: '日本語' }).click();
-  await expect(said(page)).toContainText('待っています');
+  await page.reload();
+  await expect(said(page)).toContainText('The Big Guest is waiting');
   // The opening has been seen, so only the welcome comes again.
   await expect(page.locator('[data-opening]')).toBeHidden();
+});
+
+test('carries on with what is being said when the language changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/game/');
+  await skipOpening(page);
+  await page.keyboard.press('Enter');
+  await expect(said(page)).toContainText('stamp');
+  await openSettings(page);
+  await page.getByRole('link', { name: '日本語' }).click();
+  // The second line of the welcome still, and not the first again.
+  await expect(said(page)).toContainText('スタンプ');
 });
 
 test('has something to say at every person and thing', async ({ page }) => {

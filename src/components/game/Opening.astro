@@ -15,21 +15,21 @@ const { lang, words } = Astro.props;
 <div class="opening" data-opening hidden>
   <div class="band head">
     <p>
-      {words.place} <span class="count" data-scene-count></span>
+      <span data-t>{words.place}</span> <span class="count" data-scene-count></span>
     </p>
     <div class="ways">
       <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
-      <a class="cmd" href={LANG_PATHS[lang]}>
+      <a class="cmd" href={LANG_PATHS[lang]} data-t data-t-attr="href">
         {words.about}
       </a>
-      <button class="skip" type="button" data-scene-skip>
+      <button class="skip" type="button" data-scene-skip data-t>
         {words.festival.skip}
       </button>
     </div>
   </div>
   <div class="band foot" data-scene-foot>
     <p data-scene-caption role="status"></p>
-    <button class="more" type="button" aria-label={words.next}>
+    <button class="more" type="button" aria-label={words.next} data-t-attr="aria-label">
       ▼
     </button>
   </div>

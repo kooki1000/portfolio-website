@@ -15,28 +15,36 @@ const { festival } = words;
 
 <div class="window bar" data-festival-bar hidden>
   <p data-caption role="status"></p>
-  <button class="cmd" type="button" data-skip>
+  <button class="cmd" type="button" data-skip data-t>
     {festival.skip}
   </button>
 </div>
 
 <dialog class="window" data-festival-card aria-labelledby="festival-title">
-  <h2 id="festival-title">{festival.title}</h2>
-  <p>{festival.thanks}</p>
+  <h2 id="festival-title" data-t>
+    {festival.title}
+  </h2>
+  <p data-t>{festival.thanks}</p>
   <ul>
     {TOWN.places.map(([game]) => (
       <li>
         <span class="stamp" data-stamp={game} aria-hidden="true" />
-        {words.games[game as keyof typeof words.games]}
+        <span data-t>{words.games[game as keyof typeof words.games]}</span>
       </li>
     ))}
   </ul>
-  <p class="found" data-found data-some={words.secrets.count} data-none={festival.noSecrets}></p>
+  <p
+    class="found"
+    data-found
+    data-some={words.secrets.count}
+    data-none={festival.noSecrets}
+    data-t-attr="data-some data-none"
+  ></p>
   <div class="foot">
-    <a class="cmd" href={LANG_PATHS[lang]}>
+    <a class="cmd" href={LANG_PATHS[lang]} data-t data-t-attr="href">
       {words.about}
     </a>
-    <button class="cmd" type="button" data-stay autofocus>
+    <button class="cmd" type="button" data-stay data-t autofocus>
       {festival.stay}
     </button>
   </div>

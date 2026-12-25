@@ -163,7 +163,7 @@ While the Big Guest is hungry and out of sight, a pointer at the edge of the scr
 
 The map jumps straight to any of the four games, and darkens with the town.
 
-**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps, best scores and the stall’s lanterns. The town holds still while it is open, and so does a game. During a game it offers only the language and the sound settings. A room has the whole menu, and the festival puts it away until the show is over. A globe beside the word lets someone who does not read this language find the other.
+**Settings**, in the menu at the top right, holds the time of day, the language, [sound](#sound) and **Start over**, which asks first and then clears the stamps, best scores and the stall’s lanterns. The town holds still while it is open, and so does a game. During a game it offers only the language and the sound settings. A room has the whole menu, and the festival puts it away until the show is over. A globe beside the word lets someone who does not read this language find the other. Changing the language keeps Settings open and everything behind it as it was, in the new language.
 
 ![The town map with a pin on each game](images/town/screen-map.png)
 

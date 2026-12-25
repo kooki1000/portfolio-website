@@ -8,7 +8,7 @@ export class Talk {
   private index = 0;
   private time = 0;
   private skipped = false;
-  private readonly lines: readonly string[];
+  private lines: readonly string[];
   private readonly instant: boolean;
   /** Whether the last line ends with a choice, which closes the talk instead of Next. */
   readonly asks: boolean;
@@ -42,6 +42,13 @@ export class Talk {
   /** The choice can be offered once the last line is reached. */
   get choosing() {
     return this.asks && !this.hasMore;
+  }
+
+  /** Carry on in other words, from the same line, typed as far as before. */
+  reword(lines: readonly string[]) {
+    if (this.typed) this.skipped = true;
+    this.lines = lines;
+    this.index = Math.min(this.index, lines.length - 1);
   }
 
   tick(milliseconds: number) {

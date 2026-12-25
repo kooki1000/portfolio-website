@@ -15,6 +15,13 @@ export function createFestivalPanel(
   const found = card.querySelector<HTMLElement>('[data-found]')!;
   const replay = root.querySelector<HTMLButtonElement>('[data-replay]')!;
 
+  /** The secrets found when the card came up. */
+  let counted = 0;
+  const tally = () => {
+    const { some, none } = found.dataset;
+    setLine(found, counted ? some!.replace('{got}', String(counted)) : none!);
+  };
+
   skip.addEventListener('click', () => {
     skip.blur();
     options.onSkip();
@@ -48,11 +55,13 @@ export function createFestivalPanel(
       delete root.dataset.festival;
       bar.hidden = true;
       caption.textContent = '';
-      setLine(
-        found,
-        secrets ? found.dataset.some!.replace('{got}', String(secrets)) : found.dataset.none!,
-      );
+      counted = secrets;
+      tally();
       card.showModal();
+    },
+    /** Write the card again, in the page's new language. The show's captions follow by themselves. */
+    reword() {
+      if (card.open) tally();
     },
     /** Offer to play the show again. */
     replayable(yes: boolean) {

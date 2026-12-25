@@ -388,6 +388,11 @@ export function createStallPanel(all: HTMLElement, actions: StallActions) {
         ring.focus({ preventScroll: true });
       }
     },
+    /** Write it all again, in the page's new language. */
+    reword() {
+      Object.assign(words, JSON.parse(part('words').textContent!));
+      if (!all.hidden) refresh();
+    },
     show() {
       state = result = null;
       chosen = null;
