@@ -3,7 +3,7 @@
 # 団体名や大会名は、公式の日本語名があればそれを使い、なければ英語のまま書く。
 meta:
   title: 鵜飼 幸暉 (Koki Ukai)
-  description: 鵜飼幸暉（Koki Ukai）。香港大学でコンピュータサイエンスを学びながら、技術がビジネスでどう使われるかに関心を持って活動しています。
+  description: 鵜飼幸暉（うかいこうき）は、香港大学でコンピュータサイエンスを学ぶ日本人留学生です。技術がビジネスでどう使われるかに関心があります。
 name: 鵜飼 幸暉
 nameAlt:
   text: Koki Ukai
@@ -32,11 +32,11 @@ sections:
           term: 技術,
           detail: Python、JavaScript、SQL、Rust、React、アプリ開発、AIコーディングツール,
         }
-      - { term: チーム, detail: リーダーシップ、チームワーク、人前での発表、イベント運営 }
+      - { term: チーム, detail: リーダーシップ、チームワーク、プレゼンテーション、イベント運営 }
       - { term: 言語, detail: 日本語、英語（IELTS 8.0）、中国語（北京語と広東語を学習中） }
     window:
       title: こんにちは
-      caption: 話せる言葉が二つ、勉強中の言葉が二つ。
+      caption: 話せる言語が二つ、学習中の言語が二つ。
       alt: 日本語、英語、北京語、広東語のあいさつ
   experience:
     title: 実務経験
@@ -65,7 +65,7 @@ sections:
         text: ごみ分別アプリ「EcoTalk」で受賞。チームの進行管理とタスクの割り振りを担当。
       - title: HPDU Sprout Cup　優勝
         when: 2023年5月
-        text: 50校以上の高校が参加した英語ディベートの全国新人大会。5人チームのリーダーを務め、全国優勝を達成。
+        text: 50以上の高校が参加した英語ディベートの全国新人大会。5人チームのリーダーを務め、全国優勝を達成。
     window:
       title: トロフィー棚
       caption: ビジネス、プログラミング、ディベートの大会から。
@@ -75,7 +75,7 @@ sections:
     entries:
       - title: 香港大学 St. John's College　寮生
         when: 2025年9月〜現在
-        text: カレッジの文化祭で広報責任者、ダンスチームでマネージャーを担当。ソフトボール、ブリッジ、合唱の各チームにも所属。
+        text: カレッジの文化祭で広報責任者、ダンスチームでマネージャーを務める。ソフトボール、ブリッジ、合唱の各チームにも所属。
       - title: Young Marco Polo Programme　参加学生
         when: 2026年2月〜4月
         text: Orion Astropreneur Space Academyにて、民間主導の新たな宇宙ビジネスに関する事業提案を作成し、スポンサーに向けて発表。
@@ -120,7 +120,7 @@ sections:
     entries:
       - title: AFS Intercultural Programs　ファシリテーター
         when: 2026年12月
-        text: 高校生の留学生を対象としたオンライン対話セッションを共同で進行し、積極的な参加と議論を促進。
+        text: 留学中の高校生を対象としたオンライン対話セッションを共同で進行し、積極的な参加と議論を促進。
       - title: 第31回 AFS Youth Assembly　デリゲート
         when: 2026年8月
         text: 全額給付の奨学金を受けてジュネーブに渡航し、80か国以上から集まった若者と交流。異文化理解をテーマとしたプロトタイプ制作のワークショップ「Changemakers Academy」に参加し、ハッカソンで受賞。
@@ -129,7 +129,7 @@ sections:
         text: 12週間のプログラムを通してセッションに参加し、2026年度の奨学生を支援。
       - title: AFS Global STEM Academies　奨学生
         when: 2024年1月〜9月
-        text: 合格率約2.5%の選考を経て全額給付の奨学生に選出され、中国に1か月間滞在。ペンシルベニア大学と共同開発された修了証「Advanced Certificate on Global Competence for Social Impact」を取得。
+        text: 合格率約2.5%の選考を経て全額給付の奨学生に選出され、中国に1か月間滞在。ペンシルベニア大学と共同開発された課程の修了証「Advanced Certificate on Global Competence for Social Impact」を取得。
     window:
       title: AFSの歩み
       caption: 2024年の奨学生から現在まで。
