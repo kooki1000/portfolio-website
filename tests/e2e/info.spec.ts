@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { SECTION_IDS } from '../../src/lib/sections';
 import { START, STOPS } from '../../src/lib/walk';
@@ -13,10 +14,14 @@ for (const { path, game, menu, button, note } of PAGES) {
     await page.getByRole('link', { name: menu, exact: true }).click();
     await expect(page).toHaveURL(game);
 
+    // The projects in the text link to the game too, so the button is found by its class.
+    const play = page.locator('a.play');
+
     // A smaller window has a link at the top and a button under the text in place of the menu.
     await page.setViewportSize({ width: 1000, height: 700 });
     await page.goto(path);
-    await expect(page.getByRole('link', { name: button })).toBeVisible();
+    await expect(play).toBeVisible();
+    await expect(play).toContainText(button);
     await expect(page.getByText(note)).toBeHidden();
     await page.getByRole('link', { name: menu, exact: true }).click();
     await expect(page).toHaveURL(game);
@@ -26,7 +31,7 @@ for (const { path, game, menu, button, note } of PAGES) {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole('link', { name: menu, exact: true })).toBeHidden();
     await expect(page.getByText(note)).toBeVisible();
-    await page.getByRole('link', { name: button }).click();
+    await play.click();
     await expect(page).toHaveURL(game);
   });
 }
@@ -98,3 +103,19 @@ test('leaves the town still in a narrow window', async ({ page }) => {
   expect((await town(page)).cam).toBe(0);
   await expect(page.locator('[data-walker]')).toBeHidden();
 });
+
+for (const { path } of PAGES) {
+  test(`downloads the CV from ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('.buttons a[download]').click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('koki-ukai-cv.pdf');
+    expect(
+      readFileSync(await download.path())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe('%PDF-');
+  });
+}

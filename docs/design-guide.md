@@ -150,7 +150,7 @@ These are the sizes for game screens. The information page uses [its own, smalle
 
 **Language coverage:** DotGothic16 covers Japanese, including all JIS X 0208 kanji. It does not cover enough Chinese: about 64% of the most common Simplified characters (GB2312 level 1) and 83% of the most common Traditional ones (Big5 level 1). Chinese needs a second font. Checked on 22 December 2026 against version 5.3.2 of the `@fontsource/dotgothic16` package. For now, the information page's two Chinese greetings, 你好 and 哈囉, use four characters cut from [Unifont](../src/assets/fonts/README.txt), which is drawn on the same 16-dot grid.
 
-**Japanese line breaks:** a line breaks only at the end of a phrase, never inside a word. Only Chromium can do that by itself, so the build marks the places with [BudouX](https://github.com/google/budoux) in every text of the content files (`src/lib/phrases.ts`), and `theme.css` keeps the rest whole. In a finished page the marks become `<wbr>`, and titles and what a screen reader takes from an attribute lose them (`src/lib/marks.ts`). The game’s script shows a marked line with `setLine`. A phrase with punctuation inside it, such as くせに！」, gets an element of its own, because Safari’s engine would break there. If BudouX splits a word, add the word to the list in `phrases.ts`.
+**Japanese line breaks:** a line breaks only at the end of a phrase, never inside a word. Only Chromium can do that by itself, so the build marks the places with [BudouX](https://github.com/google/budoux) in every text of the content files (`src/lib/phrases.ts`), and `theme.css` keeps the rest whole. In a finished page the marks become `<wbr>`, and titles and what a screen reader takes from an attribute lose them (`src/lib/marks.ts`). The game’s script shows a marked line with `setLine`. A phrase with punctuation inside it, such as くせに！」, gets an element of its own, because Safari’s engine would break there. An English name inside brackets may still break at its spaces. If BudouX splits a word, add the word to the list in `phrases.ts`.
 
 ## Spacing and layout
 
@@ -218,18 +218,25 @@ The hero starts at the temple door. Down the road, each section has a landmark b
 | Section | Landmark |
 | --- | --- |
 | About | A welcome board with four speech bubbles |
-| Business | A market stall with a trophy and coins |
-| Tech | A workshop with a cog, code on a screen and stacked program blocks |
+| Experience | The first market stall |
+| Awards | A market stall with a trophy and coins |
+| Activities | A festival stage |
+| Projects | A workshop with a cog, code on a screen and stacked program blocks |
+| AFS | A globe and flags |
 | Background | A crossroads with a signpost and a map of a route |
-| Beyond work | A ball field, a bench with a guitar and a card table |
+| Hobbies | A noodle stall, a telescope under a flying saucer, and suitcases |
 | Contact | The post office and its red postbox |
+
+The section ids in the code do not all match their titles: `business` is Awards, `tech` is Projects and `beyond` is Hobbies.
 
 The road ends at a gate, with forest beyond. Landmarks stay within art columns 185 to 295, which the column and menu leave clear on a small laptop. The picture is drawn by [`tools/art/info_town.py`](../tools/art/info_town.py), and the places the hero stops are in `src/lib/walk.ts`; move the two together.
 
 ### Column structure
 
-1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, one line about what they are looking for, and buttons for Email, LinkedIn and the CV download.
-2. **Section panels**, in this order: About, Business, Tech, Background, Beyond work, Contact.
+1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, an optional line about what they are looking for, and buttons for Email, LinkedIn and the CV download.
+2. **Section panels**, in this order: About, Experience, Awards, Activities, Projects, AFS, Background, Hobbies, Contact.
+
+A panel holds any of these: paragraphs, entries (a title, the months, a sentence or two and then their links) and rows (a term and its detail, which may be a link). Where a list follows a story, a thin `#8292dc` line separates them. On a phone, an entry's date sits under its title.
 
 The header uses the window style. Section panels hold long text, so they are flat:
 
@@ -270,7 +277,7 @@ Sizes are in px. Body line height is 1.6, and secondary text is `#d5dbff`.
 | Screen | Change |
 | --- | --- |
 | Desktop under 1400 wide or 850 tall | The section window narrows to 294, with its picture at x2 |
-| Desktop under 780 tall | The menu rows are tighter |
+| Desktop under 900 tall | The menu rows are tighter, and tighter again under 700 |
 | Desktop under 740 tall | The section window drops its caption |
 | Under 1180 wide or 640 tall | The phone layout. From 600 wide it uses the desktop type sizes, in a centred column. Where the game can be played, a gold Game link sits at the top beside the language toggle. |
 
@@ -278,12 +285,14 @@ The scene grows in half-pixel steps until it covers the screen's height, and mir
 
 ### Phone (390 wide)
 
-One column with 14 px side margins: language toggle, header, a small wrapping menu (About, Business, Tech, Contact), the section panels with each picture inside its panel, then the "Play the game" button, which opens the game page. Where the game page would only show its card for small screens, the button says that the game is made for a laptop. There is no side window and no walking, and the town stays still behind the column.
+One column with 14 px side margins: language toggle, header, a small wrapping menu (About, Experience, Projects, Contact), the section panels with each picture inside its panel, then the "Play the game" button, which opens the game page. Where the game page would only show its card for small screens, the button says that the game is made for a laptop. There is no side window and no walking, and the town stays still behind the column.
 
 ### Content rules
 
 - No photo of the owner. Pictures are pixel art.
-- Writing is concise and to the point, never wordy or AI-sounding.
+- Writing is concise and to the point, never wordy or AI-sounding. It sounds like a university student, not a CV.
+- The tone is the same in every section. In English, entries start with the action and the stories above them are in the first person, in American spelling.
+- A contact is shown as its full address and is a link. A project links to where it can be tried and to its code.
 - Anything important goes in the column, because people skim and phones have no side window.
 - No phone number anywhere on the site, including the downloadable CV.
 

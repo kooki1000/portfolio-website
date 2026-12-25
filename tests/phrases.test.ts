@@ -38,3 +38,11 @@ test('shows the marks in a page’s text, and leaves none in what is read out or
   const script = `<script type="application/json">{"a":"${line}"}</script>`;
   assert.equal(showMarks(script), script);
 });
+
+test('lets an English name inside brackets break at its spaces', () => {
+  assert.equal(
+    showMarks(`<p>${phrases('展示会「TOKYO DIGICONX 2026」の')}</p>`),
+    '<p><span>展示会<wbr><span class="whole">「TOKYO</span> DIGICONX ' +
+      '<span class="whole">2026」の</span></span></p>',
+  );
+});

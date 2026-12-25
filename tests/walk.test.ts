@@ -18,8 +18,9 @@ import {
 const PLACES = [START, ...SECTION_IDS.map((id) => STOPS[id])];
 const END = STOP_DISTANCES[STOP_DISTANCES.length - 1];
 /* Section tops as on a laptop screen, on a page long enough for each to reach the top. */
-const TOPS = [420, 740, 1280, 1700, 2030, 2360];
-const MARKS = scrollMarks(TOPS, 2340);
+const TOPS = [357, 1326, 1702, 2371, 2975, 3544, 4449, 4931, 5170];
+const MAX_SCROLL = 5109;
+const MARKS = scrollMarks(TOPS, MAX_SCROLL);
 
 /** Rows where a character's feet would be in the water. */
 const inWater = (y: number) => y + 25 > 206 && y + 25 < 236;
@@ -48,7 +49,7 @@ test('stands at the start, then at each landmark as its section lands at the top
 
 test('walks on with every scroll between two landmarks and never jumps', () => {
   let last = 0;
-  for (let scroll = 0; scroll <= 2340; scroll++) {
+  for (let scroll = 0; scroll <= MAX_SCROLL; scroll++) {
     const distance = distanceAt(scroll, MARKS);
     assert.ok(distance >= last && distance - last < 2, `jumped at ${scroll}`);
     last = distance;
@@ -58,11 +59,11 @@ test('walks on with every scroll between two landmarks and never jumps', () => {
 });
 
 test('keeps the marks apart and on the page when the last sections cannot reach the top', () => {
-  const marks = scrollMarks(TOPS, 2000);
+  const marks = scrollMarks(TOPS, 4500);
   assert.equal(marks.length, SECTION_IDS.length + 1);
   for (let i = 1; i < marks.length; i++) assert.ok(marks[i] - marks[i - 1] >= 120);
-  assert.equal(marks[marks.length - 1], 2000);
-  assert.equal(distanceAt(2000, marks), END);
+  assert.equal(marks[marks.length - 1], 4500);
+  assert.equal(distanceAt(4500, marks), END);
 });
 
 test('faces the way of the scroll while walking', () => {

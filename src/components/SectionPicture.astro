@@ -1,9 +1,12 @@
 ---
 /* The pixel-art picture for one section. It sits inside the section on narrow screens and in the
    side window on wide ones. */
+import activities from '../assets/art/pic_activities.png';
+import afs from '../assets/art/pic_afs.png';
 import background from '../assets/art/pic_background.png';
 import beyond from '../assets/art/pic_beyond.png';
 import business from '../assets/art/pic_business.png';
+import experience from '../assets/art/pic_experience.png';
 import contact from '../assets/art/pic_contact.png';
 import tech from '../assets/art/pic_tech.png';
 import hero from '../assets/art/walk_hero.png';
@@ -16,7 +19,7 @@ interface Props {
 }
 
 const { id, alt, labels } = Astro.props;
-const art = { business, tech, background, beyond, contact };
+const art = { activities, afs, experience, business, tech, background, beyond, contact };
 ---
 
 {id === 'about' ? (
@@ -36,7 +39,7 @@ const art = { business, tech, background, beyond, contact };
     <span class="hero" style={`background-image: url(${hero.src})`} />
   </div>
 ) : (
-  <div class="picture">
+  <div class="picture" data-pic={id}>
     <img src={art[id].src} alt={alt} width="126" height="56" />
     {labels?.map((label) => (
       <span class="map-label">{label}</span>
@@ -120,6 +123,7 @@ const art = { business, tech, background, beyond, contact };
 
   .map-label {
     position: absolute;
+    white-space: nowrap;
     font-size: max(12px, 4cqi);
     text-shadow:
       1px 1px 0 var(--ink),
@@ -128,23 +132,63 @@ const art = { business, tech, background, beyond, contact };
       -1px -1px 0 var(--ink);
   }
 
-  .map-label:nth-of-type(1) {
-    top: 42%;
-    left: 2%;
+  [data-pic='background'] .map-label:nth-of-type(1) {
+    left: 48.5%;
+    top: 25%;
   }
 
-  .map-label:nth-of-type(2) {
-    top: 64%;
-    right: 34%;
+  [data-pic='background'] .map-label:nth-of-type(2) {
+    left: 78%;
+    top: 32%;
   }
 
-  .map-label:nth-of-type(3) {
-    top: 36%;
+  [data-pic='background'] .map-label:nth-of-type(3) {
     right: 27%;
+    top: 12%;
   }
 
-  .map-label:nth-of-type(4) {
-    top: 8%;
-    right: 2%;
+  [data-pic='background'] .map-label:nth-of-type(4) {
+    right: 61%;
+    top: 45%;
+  }
+
+  [data-pic='background'] .map-label:nth-of-type(5) {
+    right: 58.5%;
+    top: 20%;
+  }
+
+  /* The roadmap's stops: each name sits under its marker on the road. */
+  [data-pic='afs'] .map-label:nth-of-type(-n + 3) {
+    transform: translateX(-50%);
+  }
+
+  [data-pic='afs'] .map-label:nth-of-type(1) {
+    left: 11.5%;
+    top: 76%;
+  }
+
+  [data-pic='afs'] .map-label:nth-of-type(2) {
+    left: 36.5%;
+    top: 50%;
+  }
+
+  [data-pic='afs'] .map-label:nth-of-type(3) {
+    left: 63.5%;
+    top: 73%;
+  }
+
+  [data-pic='afs'] .map-label:nth-of-type(4) {
+    right: 1%;
+    top: 57%;
+  }
+
+  /* Longer names in Japanese, kept inside the picture and off the marker before them. */
+  [data-pic='background'] .map-label:nth-of-type(2):lang(ja) {
+    right: 1%;
+    left: auto;
+  }
+
+  [data-pic='afs'] .map-label:nth-of-type(4):lang(ja) {
+    top: 45%;
   }
 </style>

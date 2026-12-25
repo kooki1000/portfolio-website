@@ -30,10 +30,13 @@ export const START: Point & { face: Face } = { x: ROAD_X, y: 118, face: FACE.dow
 /** Where the hero stands for each section, beside its landmark and facing it. */
 export const STOPS: Record<SectionId, Point & { face: Face }> = {
   about: { x: 222, y: 164, face: FACE.left }, // the greeting board
-  business: { x: 242, y: 278, face: FACE.right }, // the market stall with the trophy
+  experience: { x: 222, y: 278, face: FACE.left }, // the first market stall
+  business: { x: 242, y: 292, face: FACE.right }, // the market stall with the trophy
+  activities: { x: 242, y: 364, face: FACE.right }, // the festival stage
   tech: { x: 222, y: 420, face: FACE.left }, // the workshop's screen
+  afs: { x: 242, y: 482, face: FACE.right }, // the globe and flags
   background: { x: 242, y: 540, face: FACE.right }, // the map
-  beyond: { x: 222, y: 682, face: FACE.left }, // the ball field
+  beyond: { x: 222, y: 682, face: FACE.left }, // the telescope, stall and suitcases
   contact: { x: 242, y: 815, face: FACE.right }, // the postbox
 };
 

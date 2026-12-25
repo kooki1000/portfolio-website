@@ -42,9 +42,13 @@ export function showMarks(html: string): string {
         return piece.replace(/( data-[\w-]+="[^"]*")|\u200b/g, (_, data?: string) => data ?? '');
       }
       const [, before, line, after] = piece.match(/^(\s*)(.*?)(\s*)$/s)!;
-      const phrases = line
-        .split(BREAK)
-        .map((phrase) => (splits(phrase) ? `<span class="${WHOLE}">${phrase}</span>` : phrase));
+      const phrases = line.split(BREAK).map((phrase) =>
+        // A name in English may still break at its spaces.
+        phrase
+          .split(/( )/)
+          .map((word) => (splits(word) ? `<span class="${WHOLE}">${word}</span>` : word))
+          .join(''),
+      );
       // One element round it all, or the pieces would come apart as items of a flex box.
       return `${before}<span>${phrases.join('<wbr>')}</span>${after}`;
     })

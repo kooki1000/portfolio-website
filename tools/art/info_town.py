@@ -555,6 +555,40 @@ def map_board():
     roof(x - 4, x + 42, y - 10, y - 2, '#a84438', '#d86850', '#702830', '#f0c878', slope=6)
 
 
+def festival_stage():
+    """Activities: a small stage with a curtain and a microphone. (262, 350) is about its top left."""
+    soft(260, 380, 40, 8)
+    cv.box(264, 350, 32, 26, '#a83848', O)
+    for x in range(267, 294, 6):
+        cv.rect(x, 352, 2, 22, '#c84838')
+    cv.rect(262, 348, 36, 4, O)
+    cv.rect(263, 349, 34, 2, GOLD)
+    cv.box(261, 375, 38, 9, WOOD, O)
+    cv.rect(262, 376, 36, 2, WOOD_LIGHT)
+    cv.rect(279, 363, 1, 12, O)
+    cv.ell(277, 358, 5, 6, '#c4ccdc', O)
+    for x, y in [(268, 357), (290, 362)]:
+        cv.rect(x + 2, y, 1, 6, GOLD_LIGHT)
+        cv.rect(x + 3, y, 2, 1, GOLD_LIGHT)
+        cv.rect(x, y + 5, 3, 2, GOLD_LIGHT)
+
+
+def exchange_globe():
+    """AFS: a globe on a stone stand between two pennants. (264, 468) is about its top left."""
+    soft(258, 500, 40, 8)
+    for x, colour, side in [(262, RED, 1), (290, '#4a5cc0', -1)]:
+        cv.rect(x, 468, 2, 36, O)
+        cv.poly([(x + (2 if side > 0 else -1), 469), (x + side * 11, 473),
+                 (x + (2 if side > 0 else -1), 477)], colour, O)
+    cv.box(268, 495, 18, 9, '#b0a0b8', O)
+    cv.rect(269, 496, 16, 2, '#d0c4d8')
+    cv.rect(275, 491, 4, 5, O)
+    cv.ell(268, 475, 18, 17, '#4a78c0', O)
+    cv.poly([(271, 480), (276, 478), (278, 482), (275, 486), (272, 484)], '#8aa24c')
+    cv.poly([(280, 481), (284, 482), (283, 488), (279, 486)], '#8aa24c')
+    cv.rect(273, 477, 3, 1, CREAM)
+
+
 def crossroads():
     signpost(216, 552)
     map_board()
@@ -584,42 +618,47 @@ def playing_card(x, y, red):
 
 
 def green():
-    """Beyond work: a ball field, a bench with a guitar and a card table."""
-    cx, cy = 196, 692
-    cv.ell(cx - 30, cy - 22, 60, 44, '#8cb054')
-    cv.poly([(cx, cy - 18), (cx + 24, cy), (cx, cy + 18), (cx - 24, cy)], '#d8b884', '#a8885c')
-    cv.poly([(cx, cy - 8), (cx + 11, cy), (cx, cy + 8), (cx - 11, cy)], '#8aa24c', '#a8885c')
-    for bx, by in [(cx - 2, cy - 19), (cx + 21, cy - 2), (cx - 2, cy + 15), (cx - 25, cy - 2)]:
-        cv.box(bx, by, 5, 5, '#ffffff', O)
-    # Bat and softball.
-    for i in range(16):
-        thick = 4 if i > 8 else 2
-        cv.rect(197 + i, 716 - i // 2, thick, thick, O)
-    for i in range(1, 15):
-        cv.rect(197 + i, 717 - i // 2, 1, 2 if i > 8 else 1, WOOD_LIGHT)
-    cv.ell(188, 710, 8, 8, '#e8f060', O)
-    cv.rect(190, 712, 1, 4, RED)
-    cv.rect(193, 712, 1, 4, RED)
-    # Bench with a guitar against it, and notes in the air.
-    soft(172, 664, 34, 7)
-    cv.box(172, 652, 26, 5, WOOD, O)
-    cv.box(172, 660, 26, 4, WOOD_LIGHT, O)
-    for x in (174, 193):
-        cv.rect(x, 657, 2, 12, O)
-    cv.ell(197, 658, 10, 11, '#d89a38', O)
-    cv.ell(199, 653, 7, 7, '#d89a38', O)
-    cv.ell(200, 661, 4, 4, O)
-    cv.rect(201, 641, 3, 13, WOOD_DARK)
-    cv.box(200, 637, 5, 5, WOOD_DARK, O)
-    music_note(176, 634, CREAM)
-    music_note(188, 624, GOLD_LIGHT)
-    # Card table.
-    soft(206, 654, 18, 6)
-    cv.rect(208, 650, 2, 9, O)
-    cv.rect(218, 650, 2, 9, O)
-    cv.box(205, 645, 18, 7, '#38684c', O)
-    playing_card(206, 637, True)
-    playing_card(213, 639, False)
+    """Hobbies: a noodle stall, a telescope watching a flying saucer, and packed suitcases."""
+    cv.ell(164, 658, 62, 76, '#8cb054')
+
+    def noodles(x, y):
+        for bx in (x + 5, x + 20):
+            cv.rect(bx + 7, y + 12, 1, 7, WOOD_DARK)
+            cv.rect(bx + 9, y + 13, 1, 6, WOOD_DARK)
+            cv.ell(bx, y + 17, 11, 9, CREAM, O)
+            cv.rect(bx + 2, y + 19, 7, 2, GOLD_LIGHT)
+            cv.rect(bx + 2, y + 22, 7, 1, RED)
+            cv.rect(bx + 2, y + 14, 2, 1, '#ffffff')
+            cv.rect(bx + 3, y + 12, 2, 1, '#ffffff')
+
+    stall(176, 636, noodles)
+    cv.ell(169, 649, 9, 11, RED, O)
+    cv.rect(171, 648, 5, 2, O)
+    cv.rect(171, 659, 5, 2, O)
+    cv.rect(173, 652, 1, 5, GOLD_LIGHT)
+
+    # A flying saucer with its beam, and a telescope pointed at it.
+    cv.blendpoly([(179, 696), (188, 696), (196, 716), (171, 716)], '#c8f0ff', 90)
+    cv.ell(177, 681, 13, 13, '#9ce0f8', O)
+    cv.ell(168, 688, 31, 10, '#b8bcd0', O)
+    for x in (172, 179, 186, 193):
+        cv.rect(x, 693, 2, 2, GOLD_LIGHT)
+    soft(199, 713, 20, 5)
+    for foot in (201, 208, 215):
+        cv.poly([(208, 704), (foot - 1, 716), (foot + 1, 716), (210, 704)], O)
+    cv.poly([(202, 694), (206, 691), (217, 701), (213, 706)], '#5878b8', O)
+    cv.ell(199, 689, 7, 7, GOLD, O)
+
+    # Suitcases.
+    soft(174, 729, 40, 6)
+    cv.box(183, 716, 9, 6, WOOD_DARK, O)
+    cv.box(177, 720, 21, 14, '#a8703c', O)
+    cv.rect(180, 723, 5, 5, RED)
+    cv.rect(188, 726, 6, 4, '#58c8f8')
+    cv.rect(182, 730, 4, 2, CREAM)
+    cv.box(202, 722, 8, 4, WOOD_DARK, O)
+    cv.box(200, 725, 13, 9, '#5878b8', O)
+    cv.rect(203, 728, 4, 3, GOLD_LIGHT)
 
 
 def postbox(x, y):
@@ -703,8 +742,8 @@ def lights():
         glow(x + 26, y + 66, 15, '#ffb848', 100)
         glow(x + 60, y + 66, 15, '#ffb848', 100)
     # A little warmth on each landmark, so that it reads through the page's dimming.
-    for x, y, r in [(204, 172, 26), (276, 294, 30), (206, 428, 32), (280, 535, 30),
-                    (196, 672, 30), (270, 826, 28), (240, 884, 30)]:
+    for x, y, r in [(204, 172, 26), (276, 294, 30), (206, 428, 32), (280, 535, 30), (277, 488, 26), (280, 366, 26),
+                    (196, 668, 30), (270, 826, 28), (240, 884, 30)]:
         glow(x, y, r, '#ffcc70', 75)
 
 
@@ -758,7 +797,7 @@ def build():
     lantern_string((150, 330), (220, 336), 8, 3)
     lantern_string((260, 336), (330, 330), 8, 3)
 
-    trees([(20, 372, 17, CRIMSON), (156, 380, 14, PINE), (290, 388, 15, YELLOW),
+    trees([(20, 372, 17, CRIMSON), (156, 380, 14, PINE),
            (318, 364, 13, PINE), (462, 376, 17, ORANGE)])
     houses(HOUSES[:2])
     fence(132, 390, 26)
@@ -766,6 +805,8 @@ def build():
     bed(264, 420, 34)
     lamp(266, 444)
     workshop()
+    festival_stage()
+    exchange_globe()
     bush(150, 432, PINE)
     rock(316, 446)
     trees([(36, 462, 16, ORANGE), (96, 470, 19, PINE), (146, 484, 15, ORANGE),
