@@ -20,10 +20,10 @@ const { info } = Astro.props;
     </div>
   </div>
   <p class="lead">{info.lead}</p>
-  <p class="seeking">{info.seeking}</p>
+  {info.seeking && <p class="seeking">{info.seeking}</p>}
   <div class="buttons">
     {info.buttons.map((button) => (
-      <a class="cmd window button" href={button.href}>
+      <a class="cmd window button" href={button.href} download={button.href.endsWith('.pdf')}>
         <span class:list={{ 'long-label': button.short }}>{button.label}</span>
         {button.short && <span class="short-label">{button.short}</span>}
       </a>

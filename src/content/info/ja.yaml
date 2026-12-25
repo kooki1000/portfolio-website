@@ -1,17 +1,18 @@
-# 日本語の文章。名前以外はすべて仮の文章です。
+# 日本語の文章。英語の直訳ではなく、自然な日本語で書く。
+# 自己紹介、AFS、趣味の段落は「です・ます」。各項目の説明は「〜を担当。」のように簡潔に止める。
+# 団体名や大会名は、公式の日本語名があればそれを使い、なければ英語のまま書く。
 meta:
   title: 鵜飼 幸暉 (Koki Ukai)
-  description: '仮の文章:検索結果の名前の下に表示される一、二文。'
+  description: 鵜飼幸暉（うかいこうき）は、香港大学でコンピュータサイエンスを学ぶ日本人留学生です。技術がビジネスでどう使われるかに関心があります。
 name: 鵜飼 幸暉
 nameAlt:
   text: Koki Ukai
   lang: en
-lead: '仮の文章:自己紹介を一行で。'
-seeking: '仮の文章:所属大学と、探している機会。'
+lead: 香港大学でコンピュータサイエンスを学んでいる日本人留学生です。
 buttons:
-  - { label: メール, href: '#contact' }
-  - { label: LinkedIn, href: '#contact' }
-  - { label: 履歴書(PDF), short: 履歴書, href: '#contact' }
+  - { label: メール, href: 'mailto:koki.ukai@connect.hku.hk' }
+  - { label: LinkedIn, href: 'https://www.linkedin.com/in/koki-ukai' }
+  - { label: 英文レジュメ, href: /koki-ukai-cv.pdf }
 ui:
   sections: 目次
   language: 言語
@@ -22,79 +23,160 @@ sections:
   about:
     title: 自己紹介
     paragraphs:
-      - '仮の文章:いちばん興味があることを一、二文で。'
-      - '仮の文章:仕事で使える言語と、勉強中の言語。'
-      - '仮の文章:これから進みたい道につながった経験。'
+      - はじめまして、鵜飼幸暉（うかいこうき）です！香港大学（HKU）でコンピュータサイエンスを学んでいます。東京出身で、子どもの頃はニューヨークとカナダのカルガリーでも暮らしました。大学では、留学生活の一環として中国の上海でも一学期を過ごしました。
+      - 私は、人が技術とどう関わり、どう使いこなしているかに強い関心があります。作られたものが実際にどう使われ、本当に人の役に立っているのか。そこへの興味から、ビジネスの活動にも力を入れています。
+      - 学外では、新しい国や場所を訪れるのが好きです。海外の大学で学ぶうちに、旅行だけでは見えない国ごとの違いがあることを、改めて実感しました。これからも、いろいろな国に行ってみたいと思っています！
+    rows:
+      - { term: ビジネス, detail: 事業提案、市場調査、競合分析、ピッチ、Word、PowerPoint }
+      - {
+          term: 技術,
+          detail: Python、JavaScript、SQL、Rust、React、アプリ開発、AIコーディングツール,
+        }
+      - { term: チーム, detail: リーダーシップ、チームワーク、プレゼンテーション、イベント運営 }
+      - { term: 言語, detail: 日本語、英語（IELTS 8.0）、中国語（北京語と広東語を学習中） }
     window:
       title: こんにちは
-      caption: 言語についての一行。
-      alt: 日本語、英語、普通話、広東語のあいさつ
-  business:
-    title: ビジネス
+      caption: 話せる言語が二つ、学習中の言語が二つ。
+      alt: 日本語、英語、北京語、広東語のあいさつ
+  experience:
+    title: 実務経験
     entries:
-      - title: 役職、団体名
-        when: '2026'
-        text: '仮の文章:取り組んだことと、その成果を一、二行で。'
-      - title: 役職、会社名
-        when: 2025–26
-        text: '仮の文章:担当した仕事と、規模がわかる数字をひとつ。'
-      - title: ビジネスコンテスト
-        when: '2025'
-        text: '仮の文章:順位と開催地。'
-      - title: イベント運営の役職
-        when: 2023–24
-        text: '仮の文章:集めた協賛金や、参加した人数。'
+      - title: Eureka Consulting Group　学生コンサルタント
+        when: 2026年2月〜5月
+        text: 香港のスタートアップを対象に市場調査を行い、戦略を提言。最優秀コンサルタントに選出。
+      - title: アドバーチャ株式会社　法人営業インターン
+        when: 2025年12月〜2026年1月
+        text: 展示会「TOKYO DIGICONX 2026」の出展ブースで来場者に対応し、企業担当者との初期商談を支援。
+    window:
+      title: 仕事の現場
+      caption: インターンシップと学生コンサルティング。
+      alt: 書類かばん、ノートパソコン、展示会の入場証
+  business:
+    title: 受賞歴
+    entries:
+      - title: OVAL International Business Contest　第3位
+        when: 2025年8月
+        text: 日本、中国、韓国から90人以上の学生が参加。3人チームでビジネスモデルを立案し、投資家と200人以上の聴衆の前で発表。
+      - title: Tokyo International Business Contest　準優勝
+        when: 2025年5月
+        text: 都内の大学生70人以上が参加。共同リーダーとしてチームを率い、在留外国人向けの緊急時支援を提案。
+      - title: 帝京大学 高校生プログラミングコンテスト　最優秀賞
+        when: 2024年10月
+        text: ごみ分別アプリ「EcoTalk」で受賞。チームの進行管理とタスクの割り振りを担当。
+      - title: HPDU Sprout Cup　優勝
+        when: 2023年5月
+        text: 50以上の高校が参加した英語ディベートの全国新人大会。5人チームのリーダーを務め、全国優勝を達成。
     window:
       title: トロフィー棚
-      caption: 成果についての一行。
+      caption: ビジネス、プログラミング、ディベートの大会から。
       alt: トロフィーと二つのメダル
-  tech:
-    title: テクノロジー
+  activities:
+    title: 課外活動
     entries:
-      - title: 作品名
-        when: '2026'
-        text: '仮の文章:どんな作品か、何人で作り、何を担当したか。'
-      - title: 二つ目の作品名
-        when: '2024'
-        text: '仮の文章:どんな作品か、受賞歴。'
-    note: '仮の文章:使っている技術。'
+      - title: 香港大学 St. John's College　寮生
+        when: 2025年9月〜現在
+        text: カレッジの文化祭で広報責任者、ダンスチームでマネージャーを務める。ソフトボール、ブリッジ、合唱の各チームにも所属。
+      - title: Young Marco Polo Programme　参加学生
+        when: 2026年2月〜4月
+        text: Orion Astropreneur Space Academyにて、民間主導の新たな宇宙ビジネスに関する事業提案を作成し、スポンサーに向けて発表。
+      - title: World Scholar's Cup 東京ラウンド　実行委員長
+        when: 2023年9月〜2024年5月
+        text: 11校から集まった20人の実行委員を統括し、協賛金を獲得。大会には400人以上の生徒が参加。
+      - title: 英語ディベート部　部長
+        when: 2022年12月〜2023年7月
+        text: 20人以上の新入部員を獲得し、部員数を40人以上に拡大。
+    window:
+      title: 部活とイベント
+      caption: ディベート、音楽、そして宇宙ビジネス。
+      alt: 幕のある舞台、マイク、提灯、ロケット
+  tech:
+    title: 制作物
+    entries:
+      - title: このウェブサイト
+        when: 2026年12月
+        text: レトロなドット絵を基調としたデザインを主導。「提灯のまち」を歩きながら楽しめるミニゲームも収録。
+        links:
+          - { label: ゲームで遊ぶ, href: '/ja/game/' }
+          - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
+      - title: Code Climb
+        when: 2026年11月
+        text: 上海キャンパスを舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
+        links:
+          - { label: プレイする, href: 'https://insu.ng/cds' }
+          - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
+      - title: EcoTalk
+        when: 2024年10月
+        text: 地域ごとのごみ分別情報を確認できるモバイルアプリを共同開発。帝京大学 高校生プログラミングコンテストで最優秀賞を受賞。
+        links:
+          - { label: GitHub, href: 'https://github.com/kooki1000/eco-talk' }
     window:
       title: 代表作
-      caption: 作品についての一行。
-      alt: ブロックプログラミングゲームの仮の画面
+      caption: キャンパスが舞台のゲーム、Code Climb。
+      alt: ブロックプログラミングのゲームの絵
+  afs:
+    title: AFS
+    paragraphs:
+      - 2024年の夏に参加したAFS Global STEM Academiesは、特に印象深く、大きな刺激を受けた経験の一つです。その後も立場を変えながら、AFSの活動に携わり続けていることを誇りに思っています。
+    entries:
+      - title: AFS Intercultural Programs　ファシリテーター
+        when: 2026年12月
+        text: 留学中の高校生を対象としたオンライン対話セッションを共同で進行し、積極的な参加と議論を促進。
+      - title: 第31回 AFS Youth Assembly　デリゲート
+        when: 2026年8月
+        text: 全額給付の奨学金を受けてジュネーブに渡航し、80か国以上から集まった若者と交流。異文化理解をテーマとしたプロトタイプ制作のワークショップ「Changemakers Academy」に参加し、ハッカソンで受賞。
+      - title: AFS Global STEM Academies　卒業生メンター
+        when: 2026年3月〜6月
+        text: 12週間のプログラムを通してセッションに参加し、2026年度の奨学生を支援。
+      - title: AFS Global STEM Academies　奨学生
+        when: 2024年1月〜9月
+        text: 合格率約2.5%の選考を経て全額給付の奨学生に選出され、中国に1か月間滞在。ペンシルベニア大学と共同開発された課程の修了証「Advanced Certificate on Global Competence for Social Impact」を取得。
+    window:
+      title: AFSの歩み
+      caption: 2024年の奨学生から現在まで。
+      alt: 四つの節目がある道。2024年に奨学生、2026年にメンター、デリゲート、ファシリテーター
+      labels: [奨学生, メンター, デリゲート, ファシリテーター]
   background:
     title: 経歴
+    entries:
+      - title: 香港大学
+        when: 2025年9月〜2029年6月（卒業予定）
+        text: 工学士課程でコンピュータサイエンスを専攻。
+      - title: ホライゾンジャパン インターナショナルスクール
+        when: 2023年9月〜2025年6月
+        text: 国際バカロレア（IB）のバイリンガルディプロマを英語と日本語で取得。
     rows:
-      - { term: 20XX–XX, detail: '大学と学位。' }
-      - { term: 20XX, detail: '留学や別キャンパスでの学期。' }
-      - { term: 20XX–XX, detail: '高校と修了資格。' }
-      - { term: 20XX, detail: 'プログラムや奨学金。' }
+      - { term: 居住地, detail: 東京、ニューヨーク、カルガリー、香港、上海 }
+      - {
+          term: 訪問先,
+          detail: 日本、中国、マカオ、台湾、韓国、ベトナム、タイ、カナダ、アメリカ、メキシコ、バハマ、フランス、スイス,
+        }
     window:
-      title: これまでの道のり
-      caption: 訪れた場所についての一行。
-      alt: 四つの場所を結ぶ地図
-      labels: [場所1, 場所2, 場所3, 場所4]
+      title: 訪れた場所
+      caption: 赤は住んだ場所、金色は訪れた場所。
+      alt: 住んだ場所と訪れた場所を示す世界地図
+      labels: [東京, ニューヨーク, カルガリー, 香港, 上海]
   beyond:
-    title: 仕事以外
+    title: 趣味
     paragraphs:
-      - '仮の文章:スポーツ、音楽、サークル。'
-      - '仮の文章:仕事以外での受賞や実績。'
-      - '仮の文章:気になって調べていること。'
+      - 旅行と食べ歩きが大好きです。SF作品も好きで、特に『スタートレック』シリーズがお気に入りです。
     window:
       title: 休みの日
-      caption: 趣味についての一行。
-      alt: ソフトボール、バット、音符、トランプ
+      caption: 旅行、食べ歩き、そしてSF。
+      alt: スーツケース、輪のある惑星の下の空飛ぶ円盤、ラーメン
   contact:
     title: 連絡先
     rows:
-      - { term: メール, detail: '[メールアドレス]' }
-      - { term: LinkedIn, detail: '[LinkedInのリンク]' }
-      - { term: GitHub, detail: '[GitHubのリンク]' }
-      - { term: 履歴書, detail: '[電話番号を載せないPDF]' }
+      - { term: メール, detail: koki.ukai@connect.hku.hk, href: 'mailto:koki.ukai@connect.hku.hk' }
+      - {
+          term: LinkedIn,
+          detail: linkedin.com/in/koki-ukai,
+          href: 'https://www.linkedin.com/in/koki-ukai',
+        }
+      - { term: GitHub, detail: github.com/kooki1000, href: 'https://github.com/kooki1000' }
     window:
       title: 手紙を送る
-      caption: お気軽にどうぞ。
+      caption: お気軽にご連絡ください。
       alt: 赤いポストへ飛んでいく手紙
       links:
-        - { label: メール, href: '#contact' }
-        - { label: LinkedIn, href: '#contact' }
+        - { label: メール, href: 'mailto:koki.ukai@connect.hku.hk' }
+        - { label: LinkedIn, href: 'https://www.linkedin.com/in/koki-ukai' }
