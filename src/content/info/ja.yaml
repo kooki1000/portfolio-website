@@ -93,7 +93,7 @@ sections:
     entries:
       - title: このウェブサイト
         when: 2026年12月
-        text: デザインは自分が主導し、コードはAIのClaudeが書きました。
+        text: レトロなドット絵のデザインを自分が主導しました。「提灯のまち」を歩きながら、ミニゲームも楽しめます。
         links:
           - { label: ゲームで遊ぶ, href: '/ja/game/' }
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
