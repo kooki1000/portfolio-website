@@ -12,7 +12,7 @@ lead: 香港大学でコンピュータサイエンスを学んでいる日本�
 buttons:
   - { label: メール, href: 'mailto:koki.ukai@connect.hku.hk' }
   - { label: LinkedIn, href: 'https://www.linkedin.com/in/koki-ukai' }
-  - { label: 英文レジュメをダウンロード, short: レジュメ, href: '#contact' }
+  - { label: 英文レジュメ, href: '#contact' }
 ui:
   sections: 目次
   language: 言語
