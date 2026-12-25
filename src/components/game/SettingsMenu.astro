@@ -15,41 +15,43 @@ const { lang, words } = Astro.props;
 ---
 
 <dialog class="window" data-settings aria-labelledby="settings-title">
-  <h2 id="settings-title">{words.settings}</h2>
+  <h2 id="settings-title" data-t>
+    {words.settings}
+  </h2>
   <div class="row town" role="group" aria-labelledby="setting-time">
-    <span class="label" id="setting-time">
+    <span class="label" id="setting-time" data-t>
       {words.time.label}
     </span>
     <div class="choices">
       {MODES.map((mode) => (
-        <button class="cmd" type="button" data-mode={mode} aria-pressed="false">
+        <button class="cmd" type="button" data-mode={mode} aria-pressed="false" data-t>
           {words.time[mode]}
         </button>
       ))}
     </div>
   </div>
   <div class="row">
-    <span class="label" aria-hidden="true">
+    <span class="label" aria-hidden="true" data-t>
       {words.language}
     </span>
     <LanguageToggle lang={lang} label={words.language} paths={GAME_PATHS} />
   </div>
   <div class="row" role="group" aria-labelledby="setting-sound">
-    <span class="label" id="setting-sound">
+    <span class="label" id="setting-sound" data-t>
       {words.sound.label}
     </span>
     <div class="choices">
-      <button class="cmd" type="button" data-sound="on" aria-pressed="true">
+      <button class="cmd" type="button" data-sound="on" aria-pressed="true" data-t>
         {words.sound.on}
       </button>
-      <button class="cmd" type="button" data-sound="off" aria-pressed="false">
+      <button class="cmd" type="button" data-sound="off" aria-pressed="false" data-t>
         {words.sound.off}
       </button>
     </div>
   </div>
   {(['music', 'effects'] as const).map((kind) => (
     <div class="row volume">
-      <label class="label" for={`volume-${kind}`}>
+      <label class="label" for={`volume-${kind}`} data-t>
         {words.sound[kind]}
       </label>
       <input
@@ -64,10 +66,10 @@ const { lang, words } = Astro.props;
     </div>
   ))}
   <div class="foot">
-    <button class="cmd quiet town" type="button" data-start-over>
+    <button class="cmd quiet town" type="button" data-start-over data-t>
       {words.startOver}
     </button>
-    <button class="cmd" type="button" data-close>
+    <button class="cmd" type="button" data-close data-t>
       {words.close}
     </button>
   </div>

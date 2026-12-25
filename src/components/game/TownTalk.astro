@@ -10,8 +10,22 @@ const { words } = Astro.props;
 ---
 
 <div class="speech">
-  <div class="window choice" data-choice role="group" aria-label={words.choose} hidden></div>
-  <button class="window message" type="button" data-message aria-label={words.next} hidden>
+  <div
+    class="window choice"
+    data-choice
+    role="group"
+    aria-label={words.choose}
+    data-t-attr="aria-label"
+    hidden
+  ></div>
+  <button
+    class="window message"
+    type="button"
+    data-message
+    aria-label={words.next}
+    data-t-attr="aria-label"
+    hidden
+  >
     <span data-typed aria-hidden="true"></span>
     <span class="more" data-more aria-hidden="true">
       ▼
@@ -25,6 +39,7 @@ const { words } = Astro.props;
   data-prompt
   data-talk={words.talk}
   data-check={words.check}
+  data-t-attr="data-talk data-check"
   hidden
 ></button>
 

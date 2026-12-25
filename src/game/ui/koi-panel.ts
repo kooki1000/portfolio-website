@@ -36,6 +36,8 @@ export function createKoiPanel(all: HTMLElement) {
   let busy = true;
   let bucket = 0;
   let left = 0;
+  /** What was last shown, to be written again in another language. */
+  let shown: [KoiState, number, KoiNews | null] | undefined;
 
   const stamped = () => seal.classList.contains('got');
   const fill = (line: string, n: number) => line.replace('{n}', String(n));
@@ -51,6 +53,27 @@ export function createKoiPanel(all: HTMLElement) {
     earned.hidden = end.hidden = true;
     earned.textContent = '';
   }
+
+  function change(state: KoiState, best: number, happened: KoiNews | null) {
+    shown = [state, best, happened];
+    bucket = state.bucket;
+    left = state.left;
+    // Counted toward the stamp until there is one, then simply counted.
+    write('banked', stamped() ? state.banked : `${state.banked} / ${KOI.goal}`);
+    write('best', best);
+    write('left', state.left);
+    write('bucket', fill(words.bucket, state.bucket));
+    part('bucket').toggleAttribute('data-empty', state.bucket === 0);
+    write('mood', words.moods[state.mood]);
+    temper.dataset.level = String(state.mood);
+    temper.querySelectorAll('i').forEach((lamp, i) => {
+      lamp.classList.toggle('lit', i <= state.mood);
+    });
+    write('news', happened ? fill(words[happened.kind], happened.count) : words.start);
+    grey();
+  }
+
+  const short = () => write('missed', words.missed.replace('{goal}', String(KOI.goal)));
 
   return {
     cast,
@@ -82,22 +105,13 @@ export function createKoiPanel(all: HTMLElement) {
       busy = now;
       grey();
     },
-    change(state: KoiState, best: number, happened: KoiNews | null) {
-      bucket = state.bucket;
-      left = state.left;
-      // Counted toward the stamp until there is one, then simply counted.
-      write('banked', stamped() ? state.banked : `${state.banked} / ${KOI.goal}`);
-      write('best', best);
-      write('left', state.left);
-      write('bucket', fill(words.bucket, state.bucket));
-      part('bucket').toggleAttribute('data-empty', state.bucket === 0);
-      write('mood', words.moods[state.mood]);
-      temper.dataset.level = String(state.mood);
-      temper.querySelectorAll('i').forEach((lamp, i) => {
-        lamp.classList.toggle('lit', i <= state.mood);
-      });
-      write('news', happened ? fill(words[happened.kind], happened.count) : words.start);
-      grey();
+    change,
+    /** Write it all again, in the page's new language. */
+    reword() {
+      Object.assign(words, JSON.parse(part('words').textContent!));
+      if (shown) change(...shown);
+      if (!earned.hidden) earned.textContent = words.earned;
+      if (!end.hidden) short();
     },
     /** Tell of the stamp for a few seconds. */
     stamp() {
@@ -110,7 +124,7 @@ export function createKoiPanel(all: HTMLElement) {
     over(banked: number, best: number) {
       write('final', banked);
       write('record', best);
-      write('missed', words.missed.replace('{goal}', String(KOI.goal)));
+      short();
       part('missed').hidden = stamped();
       // News of a stamp won with the last bucket stays up, clear of this window.
       end.hidden = false;

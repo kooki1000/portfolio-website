@@ -18,23 +18,28 @@ const filled = (text: string) =>
   data-goal={filled(wish.goal)}
   data-over-text={wish.over}
   data-all={wish.all}
+  data-t-attr="data-goal data-over-text data-all"
 >
   <section class="window score" data-wish-panel aria-labelledby="wish-title" hidden>
-    <h2 id="wish-title">{words.games.wish}</h2>
+    <h2 id="wish-title" data-t>
+      {words.games.wish}
+    </h2>
     <dl>
-      <dt>{words.merge.score}</dt>
+      <dt data-t>{words.merge.score}</dt>
       <dd data-wish-score>0</dd>
-      <dt>{words.merge.best}</dt>
+      <dt data-t>{words.merge.best}</dt>
       <dd data-wish-best>0</dd>
-      <dt>{wish.tags}</dt>
+      <dt data-t>{wish.tags}</dt>
       <dd data-wish-tags></dd>
-      <dt>{wish.lanterns}</dt>
+      <dt data-t>{wish.lanterns}</dt>
       <dd data-wish-left></dd>
     </dl>
-    <p class="how">{filled(wish.how)}</p>
+    <p class="how" data-t>
+      {filled(wish.how)}
+    </p>
     <span class="seal" data-wish-seal></span>
   </section>
-  <p class="window earned" data-wish-earned role="status" hidden>
+  <p class="window earned" data-wish-earned role="status" data-t hidden>
     {words.merge.earned}
   </p>
   <div class="window over" data-wish-over role="alertdialog" aria-labelledby="wish-over" hidden>
@@ -42,17 +47,17 @@ const filled = (text: string) =>
     <p class="hint" data-wish-hint></p>
     <p class="final">
       <span>
-        {words.merge.score} <span data-wish-final>0</span>
+        <span data-t>{words.merge.score}</span> <span data-wish-final>0</span>
       </span>
       <span>
-        {words.merge.best} <span data-wish-record>0</span>
+        <span data-t>{words.merge.best}</span> <span data-wish-record>0</span>
       </span>
     </p>
     <div>
-      <button class="cmd" type="button" data-wish-again>
+      <button class="cmd" type="button" data-wish-again data-t>
         {words.merge.again}
       </button>
-      <button class="cmd" type="button" data-leave>
+      <button class="cmd" type="button" data-leave data-t>
         {words.back}
       </button>
     </div>

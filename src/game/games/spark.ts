@@ -70,6 +70,11 @@ export function createSparkGame(windows: HTMLElement, host: GameHost): MiniGame 
       panel.show(host.stamped('spark'));
     },
     close: () => panel.hide(),
+    reword() {
+      // The windows may be another size with other words.
+      placed = undefined;
+      panel.reword();
+    },
     move: (at) => scene.aim(at.x, at.y),
     click: (at) => scene.press(at.x, at.y),
     tests,

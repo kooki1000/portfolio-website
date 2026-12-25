@@ -28,11 +28,13 @@ const lines = JSON.stringify({
 
 <div class="stall" data-game-ui="stall" style={`--cards: url("${cardsUrl}")`} hidden>
   <section class="window score" aria-labelledby="stall-title">
-    <h2 id="stall-title">{words.games.stall}</h2>
+    <h2 id="stall-title" data-t>
+      {words.games.stall}
+    </h2>
     <p class="course" data-stall-course></p>
     <dl>
       <div>
-        <dt>{stall.bells}</dt>
+        <dt data-t>{stall.bells}</dt>
         <dd class="bells" data-stall-rings role="img">
           {Array.from({ length: STALL.rings }, () => (
             <i />
@@ -40,26 +42,43 @@ const lines = JSON.stringify({
         </dd>
       </div>
       <div>
-        <dt>{stall.lanterns}</dt>
+        <dt data-t>{stall.lanterns}</dt>
         <dd data-stall-lanterns>0 / 9</dd>
       </div>
     </dl>
-    <p class="how">{stall.how}</p>
+    <p class="how" data-t>
+      {stall.how}
+    </p>
   </section>
   {/* Clear buttons over the picture. The picture shows where they are, and they are named for
       those who cannot see it. */}
   <div class="places">
     {cards.map((card) => (
-      <button class="place" type="button" data-place={card} aria-label={stall.cards[card]} hidden />
+      <button
+        class="place"
+        type="button"
+        data-place={card}
+        aria-label={stall.cards[card]}
+        data-t-attr="aria-label"
+        hidden
+      />
     ))}
     {steps.map((step) => (
-      <button class="place" type="button" data-place={step} aria-label={stall.send[step]} hidden />
+      <button
+        class="place"
+        type="button"
+        data-place={step}
+        aria-label={stall.send[step]}
+        data-t-attr="aria-label"
+        hidden
+      />
     ))}
     <button
       class="place spare"
       type="button"
       data-place="spare"
       aria-label={stall.spare}
+      data-t-attr="aria-label"
       aria-pressed="false"
       hidden
     />
@@ -70,19 +89,19 @@ const lines = JSON.stringify({
       {cards.map((card, i) => (
         <button class="card" type="button" data-card={card} aria-pressed="false" hidden>
           <span class="icon" style={`background-position-x: ${-48 * i}px`} aria-hidden="true" />
-          {stall.cards[card]}
+          <span data-t>{stall.cards[card]}</span>
         </button>
       ))}
-      <button class="cmd" type="button" data-stall-ring>
+      <button class="cmd" type="button" data-stall-ring data-t>
         {words.ring}
       </button>
-      <button class="cmd" type="button" data-stall-next hidden>
+      <button class="cmd" type="button" data-stall-next data-t hidden>
         {stall.next}
       </button>
-      <button class="cmd" type="button" data-stall-festival data-leave hidden>
+      <button class="cmd" type="button" data-stall-festival data-leave data-t hidden>
         {stall.festival}
       </button>
-      <button class="cmd" type="button" data-stall-again hidden>
+      <button class="cmd" type="button" data-stall-again data-t hidden>
         {stall.again}
       </button>
     </div>
@@ -92,10 +111,10 @@ const lines = JSON.stringify({
   <div class="window guide" data-stall-guide hidden>
     <p data-stall-say role="status"></p>
     <div class="row">
-      <button class="cmd" type="button" data-stall-onward>
+      <button class="cmd" type="button" data-stall-onward data-t>
         {words.next}
       </button>
-      <button class="cmd quiet" type="button" data-stall-skip>
+      <button class="cmd quiet" type="button" data-stall-skip data-t>
         {stall.skip}
       </button>
     </div>

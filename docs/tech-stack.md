@@ -81,6 +81,8 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 
 - English at `/` and Japanese at `/ja/`. The game is at `/game/` and `/ja/game/`.
 - A toggle on both pages opens the same page in the other language. In the game it is in Settings, which a globe marks.
+- The game changes its words where it is, with no new page, so the music, a round of a game, a room and the opening all carry on. It fetches the other language's page and takes its words, then changes the address, and back and forward work. `src/game/ui/language.ts` does this. Where the other page cannot be fetched, the link is followed as usual.
+- When adding words to the game page, mark the element that holds them `data-t`, or name its worded attributes in `data-t-attr`. Words the script writes must be written again in `changed` in `src/game/main.ts`. `tests/e2e/language.spec.ts` compares a changed page with a freshly loaded one.
 - On the information page the other language opens where the reader was: in the same section, and as far through it, with no scrolling and no walk on the way. `src/lib/place.ts` holds how that place is kept.
 - No automatic redirect based on the browser's language.
 - The Japanese is written to read naturally to a native speaker, not translated line by line from the English.

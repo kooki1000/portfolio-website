@@ -12,33 +12,40 @@ const merge = words.merge;
 
 <div data-game-ui="merge">
   <section class="window score" data-merge aria-labelledby="merge-title" hidden>
-    <h2 id="merge-title">{words.games.merge}</h2>
+    <h2 id="merge-title" data-t>
+      {words.games.merge}
+    </h2>
     <dl>
-      <dt>{merge.score}</dt>
+      <dt data-t>{merge.score}</dt>
       <dd data-score>0</dd>
-      <dt>{merge.best}</dt>
+      <dt data-t>{merge.best}</dt>
       <dd data-best>0</dd>
     </dl>
     <p class="next">
-      {merge.next}
+      <span data-t>{merge.next}</span>
       <span data-next aria-hidden="true"></span>
     </p>
-    <p class="how">{merge.how}</p>
+    <p class="how" data-t>
+      {merge.how}
+    </p>
     <span class="seal" data-seal></span>
   </section>
-  <p class="window earned" data-earned role="status" hidden>
+  <p class="window earned" data-earned role="status" data-t hidden>
     {merge.earned}
   </p>
   <div class="window over" data-over role="alertdialog" aria-labelledby="merge-over" hidden>
-    <p id="merge-over">{merge.over}</p>
+    <p id="merge-over" data-t>
+      {merge.over}
+    </p>
     <p>
-      {merge.score} <span data-final>0</span> · {merge.best} <span data-record>0</span>
+      <span data-t>{merge.score}</span> <span data-final>0</span> · <span data-t>{merge.best}</span>{' '}
+      <span data-record>0</span>
     </p>
     <div>
-      <button class="cmd" type="button" data-again>
+      <button class="cmd" type="button" data-again data-t>
         {merge.again}
       </button>
-      <button class="cmd" type="button" data-leave>
+      <button class="cmd" type="button" data-leave data-t>
         {words.back}
       </button>
     </div>
@@ -97,7 +104,7 @@ const merge = words.merge;
     min-height: 78px;
   }
 
-  .next span {
+  .next [data-next] {
     flex: none;
     image-rendering: pixelated;
   }

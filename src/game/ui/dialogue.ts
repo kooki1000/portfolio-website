@@ -20,6 +20,8 @@ export function createDialogue(
   const said = root.querySelector<HTMLElement>('[data-said]')!;
   let talk: Talk | null = null;
   let script: Script | null = null;
+  /** Writes the script again, in whatever language the page is in by then. */
+  let write: (() => Script) | null = null;
   let done: (() => void) | null = null;
   /** The answer the cursor was last on. */
   let cursor: HTMLElement | null = null;
@@ -33,15 +35,17 @@ export function createDialogue(
 
   function offer() {
     choice.replaceChildren(
-      ...script!.choices!.map(({ label, lines, action }) => {
+      ...script!.choices!.map(({ label }, i) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'cmd';
         setLine(button, label);
         button.addEventListener('focus', () => (cursor = button));
         button.addEventListener('click', () => {
+          const { lines, action } = script!.choices![i];
+          const again = write!;
           close();
-          if (lines.length) say({ lines });
+          if (lines.length) say(() => ({ lines: again().choices![i].lines }));
           if (action) options.act(action);
         });
         return button;
@@ -52,7 +56,7 @@ export function createDialogue(
   }
 
   function close() {
-    talk = script = cursor = null;
+    talk = script = write = cursor = null;
     box.hidden = choice.hidden = true;
     choice.replaceChildren();
     said.textContent = '';
@@ -62,12 +66,16 @@ export function createDialogue(
     then?.();
   }
 
-  /** `then` is called once this talk is over, however it ends. */
-  function say(next: Script, then?: () => void) {
+  /**
+   * `next` writes what is said, and is asked again if the language changes meanwhile. `then` is
+   * called once this talk is over, however it ends.
+   */
+  function say(next: () => Script, then?: () => void) {
     close();
     done = then ?? null;
-    script = next;
-    talk = new Talk(next.lines, { asks: !!next.choices, instant: options.instant() });
+    write = next;
+    script = next();
+    talk = new Talk(script.lines, { asks: !!script.choices, instant: options.instant() });
     box.hidden = false;
     root.dataset.talking = 'true';
     said.textContent = plain(talk.line);
@@ -91,10 +99,22 @@ export function createDialogue(
 
   box.addEventListener('click', advance);
 
+  /** Carry on with what is being said, in the page's new language. */
+  function reword() {
+    if (!talk) return;
+    script = write!();
+    talk.reword(script.lines);
+    said.textContent = plain(talk.line);
+    // The buttons stay, so that the cursor stays on the one it was on.
+    [...choice.children].forEach((button, i) => setLine(button, script!.choices![i].label));
+    show();
+  }
+
   return {
     say,
     advance,
     close,
+    reword,
     get open() {
       return talk !== null;
     },

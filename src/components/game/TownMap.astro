@@ -18,20 +18,22 @@ const pins = TOWN.places.map(([game, place, x, y]) => ({
 ---
 
 <dialog class="window" data-map aria-labelledby="map-title">
-  <h2 id="map-title">{words.mapTitle}</h2>
+  <h2 id="map-title" data-t>
+    {words.mapTitle}
+  </h2>
   <div class="picture">
     <canvas width="960" height="613"></canvas>
     {pins.map((pin) => (
       <button class="window pin" type="button" data-pin={pin.game} style={pin.style}>
-        {pin.place}
-        <small>{pin.name}</small>
+        <span data-t>{pin.place}</span>
+        <small data-t>{pin.name}</small>
       </button>
     ))}
-    <span class="here" data-here title={words.youAreHere}></span>
+    <span class="here" data-here title={words.youAreHere} data-t-attr="title"></span>
   </div>
   <div class="foot">
-    <p>{words.mapHint}</p>
-    <button class="cmd" type="button" data-close>
+    <p data-t>{words.mapHint}</p>
+    <button class="cmd" type="button" data-close data-t>
       {words.close}
     </button>
   </div>

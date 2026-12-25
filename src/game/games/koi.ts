@@ -52,6 +52,7 @@ export function createKoiGame(windows: HTMLElement, host: GameHost): MiniGame {
       panel.show(host.stamped('koi'));
     },
     close: () => panel.hide(),
+    reword: () => panel.reword(),
     tests,
   };
 }
