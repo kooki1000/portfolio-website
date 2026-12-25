@@ -100,7 +100,7 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: 2026年11月
-        text: 上海キャンパスを舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、ハッカソンで受賞。
+        text: 上海キャンパスを舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
         links:
           - { label: プレイする, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
