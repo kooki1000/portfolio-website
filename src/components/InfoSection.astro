@@ -145,7 +145,8 @@ const { id, section } = Astro.props;
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 599px) {
+  /* A date beside its title needs a little more room than the page's wider layout does. */
+  @media (max-width: 619px) {
     .entry-head {
       flex-direction: column;
       gap: 0;
@@ -169,13 +170,15 @@ const { id, section } = Astro.props;
     }
   }
 
-  /* On the narrowest phones an address needs the whole line. */
+  /* On the narrowest phones a long word or an address needs the whole line. */
   @media (max-width: 379px) {
+    section[data-section='about'] dl,
     section[data-section='contact'] dl {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 0;
     }
 
+    section[data-section='about'] dd + dt,
     section[data-section='contact'] dd + dt {
       margin-top: 8px;
     }

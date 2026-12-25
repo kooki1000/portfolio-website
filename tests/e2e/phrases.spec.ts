@@ -42,7 +42,7 @@ const faults = (page: Page, selector: string) =>
     return found;
   }, selector);
 
-for (const width of [360, 1000, 1440]) {
+for (const width of [320, 360, 608, 1000, 1440]) {
   test(`keeps phrases whole on the information page, ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/ja/');
