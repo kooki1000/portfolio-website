@@ -126,7 +126,7 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: Nov 2026
-        text: Built the map for a block-coding game set on our Shanghai campus, in a team of four that won a hackathon award.
+        text: Built the map for a block-coding game set on our Shanghai campus, in a team of four that won the Best Design Award at the HKU-CDS Shanghai Vibe Coding Hackathon.
         links:
           - { label: Play it, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
