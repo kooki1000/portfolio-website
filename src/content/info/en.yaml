@@ -27,7 +27,7 @@ sections:
     paragraphs:
       - "Hi everyone! I'm Koki, a computer science student at The University of Hong Kong (HKU). I am originally from Tokyo, Japan, and also lived in New York (not the city, though) and Calgary, Canada, growing up. I now study in Hong Kong (with a semester in Shanghai)."
       - 'What interests me is how we interact with and utilize the technologies we have built, like how they end up being used and whether they actually help people. This is why I spend a lot of my time on the business side too.'
-      - 'Visiting new places excites me, and living in new countries lets me experience the different lifestyles that you cannot grasp from traveling. I hope to visit more countries in the future!'
+      - "Visiting new places excites me, and living in new countries lets me experience everyday life in a way that traveling doesn't. I hope to visit more countries in the future!"
     rows:
       - {
           term: Business,
