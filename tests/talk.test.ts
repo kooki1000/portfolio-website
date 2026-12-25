@@ -133,3 +133,16 @@ test('has some townsfolk speak of the festival once it has come, before what the
   assert.deepEqual(say('elder', true), ['What a night.', 'elder']);
   assert.deepEqual(say('well', true), ['well']);
 });
+
+test('carries on from the same line in other words', () => {
+  const talk = new Talk(['One.', 'Two, which is longer.'], { instant: false });
+  talk.tick(1000);
+  talk.advance();
+  talk.reword(['いち。', 'に、こちらのほうが長いです。']);
+  assert.equal(talk.line, 'に、こちらのほうが長いです。');
+  assert.equal(talk.typed, false);
+  talk.advance();
+  talk.reword(['One.', 'Two.']);
+  // What was typed to the end stays so.
+  assert.equal(talk.shown, 'Two.');
+});

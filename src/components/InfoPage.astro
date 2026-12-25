@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PLACE_KEY } from '../lib/place';
 import { GAME_PATHS, QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
 import GamepadIcon from './GamepadIcon.astro';
 import HeaderCard from './HeaderCard.astro';
@@ -20,6 +21,20 @@ const info = entry.data;
 ---
 
 <BaseLayout lang={lang} title={info.meta.title} description={info.meta.description}>
+  {/* After a switch of language the page is kept out of sight until it is back at the reader's
+      place, so that its top never shows first. See info-page.ts. */}
+  <script is:inline define:vars={{ key: PLACE_KEY }}>
+    try {
+      if (JSON.parse(sessionStorage.getItem(key)).path === location.pathname) {
+        document.documentElement.setAttribute('data-arriving', '');
+        // So that the page shows even if its script never arrives.
+        setTimeout(() => document.documentElement.removeAttribute('data-arriving'), 2000);
+      }
+    } catch {
+      // No place was kept.
+    }
+  </script>
+
   <Scene />
 
   <nav class="side-menu window" aria-label={info.ui.sections}>

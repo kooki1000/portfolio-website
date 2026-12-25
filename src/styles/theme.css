@@ -81,6 +81,11 @@ html {
   }
 }
 
+/* The information page, while it is put back where the reader was. */
+html[data-arriving] body {
+  opacity: 0;
+}
+
 body {
   margin: 0;
   background: var(--window-bottom);

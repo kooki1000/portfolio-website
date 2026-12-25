@@ -50,7 +50,7 @@ const MIN_GAP = 120;
 /** How far down the screen the hero is kept, above the section window. */
 const EYE_LINE = 0.42;
 /** A section's heading lands this far below the top: its scroll-margin-top. */
-const LANDING = 24;
+export const LANDING = 24;
 
 /** The walk's corners: down the road, a few steps aside to each landmark and back again. */
 export const ROUTE: readonly Point[] = [

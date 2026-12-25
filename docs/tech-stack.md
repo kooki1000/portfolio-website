@@ -81,6 +81,9 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 
 - English at `/` and Japanese at `/ja/`. The game is at `/game/` and `/ja/game/`.
 - A toggle on both pages opens the same page in the other language. In the game it is in Settings, which a globe marks.
+- The game changes its words where it is, with no new page, so the music, a round of a game, a room and the opening all carry on. It fetches the other language's page and takes its words, then changes the address, and back and forward work. `src/game/ui/language.ts` does this. Where the other page cannot be fetched, the link is followed as usual.
+- When adding words to the game page, mark the element that holds them `data-t`, or name its worded attributes in `data-t-attr`. Words the script writes must be written again in `changed` in `src/game/main.ts`. `tests/e2e/language.spec.ts` compares a changed page with a freshly loaded one.
+- On the information page the other language opens where the reader was: in the same section, and as far through it, with no scrolling and no walk on the way. `src/lib/place.ts` holds how that place is kept.
 - No automatic redirect based on the browser's language.
 - The Japanese is written to read naturally to a native speaker, not translated line by line from the English.
 - Each version points to the other with `hreflang` tags. They need full addresses, so they are written only when the build has `SITE_URL` set to the domain.
@@ -96,6 +99,16 @@ The information page must show up when a recruiter searches the owner's name.
 - The site and the owner's LinkedIn profile link to each other.
 
 These help, but no ranking is guaranteed.
+
+**Before going live:** build with `SITE_URL` set to the domain. Until then the pages have no canonical or `hreflang` links, and a shared link shows no picture. The build warns when it is missing.
+
+## Wrong addresses
+
+The build writes `404.html` and `ja/404.html`. Cloudflare shows the nearest one above the address asked for, so a wrong address under `/ja/` gets the Japanese page. Cloudflare Pages does this by itself. A Workers static site needs `assets.not_found_handling` set to `"404-page"`. Astro writes only the top `404.html` that way, so `astro.config.mjs` moves the Japanese one into place. The local preview server only knows the top one.
+
+## Shared links
+
+Every page says what to show for a link to it (Open Graph and Twitter card tags, in `src/layouts/BaseLayout.astro`). The pictures are in `public/share/`, 1200 × 630, one for each page and language, drawn from the built site by `npm run build:share`. The game has its own, since the owner's name appears nowhere in it.
 
 ## How each page runs
 

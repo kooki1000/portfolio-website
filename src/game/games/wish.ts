@@ -74,6 +74,7 @@ export function createWishGame(windows: HTMLElement, host: GameHost): MiniGame {
       drop();
       panel.hide();
     },
+    reword: () => panel.reword(),
     down(at) {
       press = at;
     },

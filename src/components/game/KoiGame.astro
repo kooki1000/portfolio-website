@@ -25,24 +25,26 @@ const lines = JSON.stringify({
 
 <div class="koi" data-game-ui="koi" hidden>
   <section class="window score" aria-labelledby="koi-title">
-    <h2 id="koi-title">{words.games.koi}</h2>
+    <h2 id="koi-title" data-t>
+      {words.games.koi}
+    </h2>
     <dl>
       <div>
-        <dt>{koi.banked}</dt>
+        <dt data-t>{koi.banked}</dt>
         <dd data-koi-banked>0 / {KOI.goal}</dd>
       </div>
       <div>
-        <dt>{koi.best}</dt>
+        <dt data-t>{koi.best}</dt>
         <dd data-koi-best>0</dd>
       </div>
       <div>
-        <dt>{koi.left}</dt>
+        <dt data-t>{koi.left}</dt>
         <dd data-koi-left>{KOI.buckets}</dd>
       </div>
     </dl>
     <p class="turtle">
-      <span>{koi.turtle}</span>
-      <span class="mood" data-koi-mood>
+      <span data-t>{koi.turtle}</span>
+      <span class="mood" data-koi-mood data-t>
         {koi.moods[0]}
       </span>
       <span class="temper" data-koi-temper aria-hidden="true">
@@ -51,35 +53,40 @@ const lines = JSON.stringify({
         ))}
       </span>
     </p>
-    <p class="how">{how}</p>
+    <p class="how" data-t>
+      {how}
+    </p>
     <span class="seal" data-koi-seal></span>
   </section>
   <p class="window earned" data-koi-earned role="status" hidden></p>
   <div class="window line">
     <p class="bucket" data-koi-bucket></p>
-    <p data-koi-news role="status">
+    <p data-koi-news role="status" data-t>
       {koi.start}
     </p>
     <div class="actions">
-      <button class="cmd" type="button" data-koi-cast aria-disabled="true">
+      <button class="cmd" type="button" data-koi-cast aria-disabled="true" data-t>
         {koi.cast}
       </button>
-      <button class="cmd" type="button" data-koi-bank aria-disabled="true">
+      <button class="cmd" type="button" data-koi-bank aria-disabled="true" data-t>
         {koi.bank}
       </button>
     </div>
   </div>
   <div class="window over" data-koi-over role="alertdialog" aria-labelledby="koi-over" hidden>
-    <p id="koi-over">{koi.over}</p>
+    <p id="koi-over" data-t>
+      {koi.over}
+    </p>
     <p>
-      {koi.banked} <span data-koi-final>0</span> · {koi.best} <span data-koi-record>0</span>
+      <span data-t>{koi.banked}</span> <span data-koi-final>0</span> ·{' '}
+      <span data-t>{koi.best}</span> <span data-koi-record>0</span>
     </p>
     <p class="missed" data-koi-missed hidden></p>
     <div class="actions">
-      <button class="cmd" type="button" data-koi-again>
+      <button class="cmd" type="button" data-koi-again data-t>
         {koi.again}
       </button>
-      <button class="cmd" type="button" data-leave>
+      <button class="cmd" type="button" data-leave data-t>
         {words.back}
       </button>
     </div>

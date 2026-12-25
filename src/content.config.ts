@@ -45,6 +45,8 @@ const info = defineCollection({
       play: text,
       forLaptop: text,
     }),
+    /* The page shown at an address that has none. */
+    notFound: z.strictObject({ title: text, text, home: text }),
     sections: z.strictObject({
       about: section,
       afs: section,

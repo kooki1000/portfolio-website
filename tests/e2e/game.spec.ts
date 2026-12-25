@@ -67,7 +67,8 @@ test('links to the other language and to the information page', async ({ page })
   await openSettings(page);
   await page.getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL(/\/ja\/game\/$/);
-  await expect(page.locator('[data-game]')).toHaveAttribute('data-state', 'ready');
+  // The town changes its words where it is, with the settings still open.
+  await page.getByRole('button', { name: '閉じる' }).click();
   await page.getByRole('link', { name: 'プロフィール' }).click();
   await expect(page).toHaveURL(/\/ja\/$/);
 });

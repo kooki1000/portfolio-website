@@ -22,6 +22,7 @@ import { gameAt, isBuilt, scriptFor, STAMPED, type GameKey, type Words } from '.
 import type { RoomWords } from './logic/rooms.ts';
 import { byPond, Secrets, type SetPiece } from './logic/secrets.ts';
 import { nearest, spotAt } from './logic/spots.ts';
+import { takeOver } from './logic/words.ts';
 import { coursesFilled } from './logic/stall.ts';
 import { fitStall, viewAt, viewFor } from './logic/view.ts';
 import type { Levels } from './logic/volume.ts';
@@ -35,6 +36,7 @@ import { createFestivalPanel } from './ui/festival.ts';
 import { createHint } from './ui/hint.ts';
 import { createHud } from './ui/hud.ts';
 import { directionOf, heldKeys } from './ui/keys.ts';
+import { createLanguageSwitch } from './ui/language.ts';
 import { createOpeningPanel } from './ui/opening.ts';
 import { createSettings } from './ui/settings.ts';
 import { createSound } from './ui/sound.ts';
@@ -172,8 +174,8 @@ function start() {
   const opening = new Opening();
   /** How the Big Guest feels. */
   const mood = () => moodOf(coursesFilled(courses()), festival.seen);
-  // A first visit is kept only once the welcome is over, so that a visitor who leaves or switches
-  // language during it is welcomed again. The opening is not shown again once it has ended.
+  // A first visit is kept only once the welcome is over, so that a visitor who leaves during it is
+  // welcomed again. The opening is not shown again once it has ended.
   let welcomed = !!visit;
   const keep = () => {
     if (!welcomed) return;
@@ -244,10 +246,13 @@ function start() {
   }
 
   function greet() {
-    dialogue.say({ lines: words.arrival }, () => {
-      welcomed = true;
-      keep();
-    });
+    dialogue.say(
+      () => ({ lines: words.arrival }),
+      () => {
+        welcomed = true;
+        keep();
+      },
+    );
   }
 
   /** Go on to the opening's next scene without waiting for it. */
@@ -256,8 +261,7 @@ function start() {
   }
 
   const settings = createSettings(root, {
-    // Whatever is being said stays, so that a visitor who changes language during the welcome is
-    // welcomed again.
+    // Whatever is being said stays: a visitor may only be changing its language.
     onOpen() {
       keys.clear();
       heading = null;
@@ -283,14 +287,14 @@ function start() {
       if (kind === 'effects') sound.play('tag');
     },
     onStartOver() {
-      dialogue.say({
+      dialogue.say(() => ({
         lines: [words.startAsk],
         // Keeping comes first, so that a stray Enter loses nothing.
         choices: [
           { label: words.keepGoing, lines: [] },
           { label: words.startOver, lines: [], action: 'forget' },
         ],
-      });
+      }));
     },
   });
 
@@ -336,13 +340,18 @@ function start() {
     if (secrets.lanterns.size > touched) sound.play('twinkle');
     // After the touch, so that the second lantern is bright as soon as it is found.
     const paired = secrets.found.has('lanterns');
-    const script = scriptFor(spot.key, words, stamps, festival.seen, mood(), paired);
+    // As things stand now, should it have to be said again in another language.
+    const [won, over, feeling] = [new Set(stamps), festival.seen, mood()];
     // What a secret sets off is told as well as shown. The rocket is news enough by itself.
     const told = pieces.flatMap(({ kind }) =>
-      kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [words.secrets[kind]] : [],
+      kind === 'horse' || kind === 'ray' || kind === 'rocket' ? [kind] : [],
     );
-    const rocket = pieces.some(({ kind }) => kind === 'rocket');
-    dialogue.say({ ...script, lines: rocket ? told : [...script.lines, ...told] });
+    const rocket = told.includes('rocket');
+    dialogue.say(() => {
+      const script = scriptFor(spot.key, words, won, over, feeling, paired);
+      const news = told.map((kind) => words.secrets[kind]);
+      return { ...script, lines: rocket ? news : [...script.lines, ...news] };
+    });
     setOff(pieces);
   }
 
@@ -417,7 +426,7 @@ function start() {
     const now = partAt(day.clock);
     if (!seen() || now === told || now === 'afternoon') return;
     told = now;
-    if (day.mode === 'auto' && !festival.running) dayPanel.tell(words.news[now]);
+    if (day.mode === 'auto' && !festival.running) dayPanel.tell(() => words.news[now]);
     keep();
   }
 
@@ -465,13 +474,16 @@ function start() {
   }
 
   /** What the prompt reads for each way of using something. */
-  const verbs: Record<string, string> = {
-    Talk: prompt.dataset.talk!,
-    Check: prompt.dataset.check!,
-    Ring: words.ring,
-    Enter: words.goIn,
-    Out: words.goOut,
-  };
+  function reads(verb: string) {
+    const verbs: Record<string, string> = {
+      Talk: prompt.dataset.talk!,
+      Check: prompt.dataset.check!,
+      Ring: words.ring,
+      Enter: words.goIn,
+      Out: words.goOut,
+    };
+    return verbs[verb] ?? verbs.Talk;
+  }
 
   /**
    * Where the foot of the prompt goes: over the thing, unless that would cut it off at the top of the
@@ -502,7 +514,7 @@ function start() {
     // Above the little lantern, where there is one.
     const at = toScreen(x + w / 2, y - (spot.verb === 'Play' ? 18 : 6));
     // Keepers of games that are not built yet only talk.
-    const verb = isBuilt(gameAt(spot.key)) ? words.play : (verbs[spot.verb] ?? verbs.Talk);
+    const verb = isBuilt(gameAt(spot.key)) ? words.play : reads(spot.verb);
     if (prompt.textContent !== `${verb} ⏎`) prompt.textContent = `${verb} ⏎`;
     const bottom = clearOfCorners(at, prompt.offsetWidth / 2, prompt.offsetHeight);
     prompt.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(bottom)}px) translate(-50%, -100%)`;
@@ -665,7 +677,7 @@ function start() {
     }
     if (!indoors.room && !away() && !dialogue.open) {
       if (leaving.tries(walker, keys.current(), walker.walking)) {
-        dialogue.say({ lines: [words.leaving] });
+        dialogue.say(() => ({ lines: [words.leaving] }));
       }
     }
     passTime(milliseconds / 1000);
@@ -675,7 +687,7 @@ function start() {
     const still = !walker.moving && !away() && !dialogue.open && !indoors.room;
     const passing = secrets.wait(milliseconds / 1000, still, byPond(walker, TOWN.pond));
     if (passing.length) {
-      dayPanel.tell(words.secrets.whale);
+      dayPanel.tell(() => words.secrets.whale);
       setOff(passing);
     }
     showPrompt();
@@ -874,6 +886,22 @@ function start() {
         if (spot) use(spot);
       }
     }
+  });
+
+  // The other language is taken up where the visitor is. Most of what the script has written is
+  // written again at the next frame. The rest is written here.
+  createLanguageSwitch(root, {
+    ready: () => root.dataset.state === 'ready',
+    changed() {
+      takeOver(words, JSON.parse(root.querySelector('[data-words]')!.textContent!));
+      dialogue.reword();
+      dayPanel.reword(day.part, day.mode);
+      indoors.reword();
+      festivalPanel.reword();
+      hud.stamps(stamps);
+      hud.secrets(secrets.found.size);
+      for (const each of Object.values(miniGames)) each.reword?.();
+    },
   });
 
   window.lanternTown = {

@@ -50,6 +50,7 @@ export function createStallGame(windows: HTMLElement, host: GameHost): MiniGame 
     scene,
     open: () => panel.show(),
     close: () => panel.hide(),
+    reword: () => panel.reword(),
     tests,
   };
 }

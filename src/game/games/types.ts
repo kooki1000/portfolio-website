@@ -25,6 +25,8 @@ export interface MiniGame {
   /** Put up the windows the game draws in HTML, and take them away. */
   open(): void;
   close(): void;
+  /** Write again, in the page's new language, what the script has written in those windows. */
+  reword?(): void;
   /* The pointer on the screen, measured in art pixels from its middle. */
   move?(at: Point): void;
   down?(at: Point): void;
