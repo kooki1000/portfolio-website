@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { lang, title, description, paths = LANG_PATHS, picture = 'info', unlisted } = Astro.props;
-// These are all absolute addresses, so they are written only once the domain is set.
+// Addresses in full. A page kept out of search results has none.
 const absolute = (path: string) =>
   Astro.site && !unlisted ? new URL(path, Astro.site).href : null;
 const canonical = absolute(paths[lang]);
