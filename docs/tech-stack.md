@@ -96,6 +96,7 @@ The information page must show up when a recruiter searches the owner's name.
 - All of its text is real HTML in the page, never drawn on a canvas.
 - The site has its own domain, kokiukai.com.
 - The build writes `sitemap.xml` and `robots.txt`, from `src/pages/`.
+- The information page says who it is about, and links their other profiles, in structured data.
 - The owner's name appears in both English and Japanese.
 - The site and the owner's LinkedIn profile link to each other.
 
