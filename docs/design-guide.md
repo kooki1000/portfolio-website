@@ -2,7 +2,7 @@
 
 This is the baseline look for every screen on the site: a nostalgic 16-bit RPG at dusk. It comes from two samples, Lantern Town and the Blossom Road route screen. Keep the shared rules and adjust the rest to each screen and scenario. For now the site keeps both places, each with its own season.
 
-Contents: [reference screens](#reference-screens), [principles](#principles), [colour](#colour), [pixel art](#pixel-art-rules), [characters](#characters-and-creatures), [windows](#windows), [type](#type), [spacing](#spacing-and-layout), [motion and voice](#motion-and-voice), [information page](#information-page), [adapting](#adapting-to-a-screen-or-scenario), [sources](#samples-and-source-files), [open questions](#still-open).
+Contents: [reference screens](#reference-screens), [principles](#principles), [colour](#colour), [pixel art](#pixel-art-rules), [characters](#characters-and-creatures), [windows](#windows), [type](#type), [spacing](#spacing-and-layout), [motion and voice](#motion-and-voice), [information page](#information-page), [adapting](#adapting-to-a-screen-or-scenario), [sources](#source-files), [open questions](#still-open).
 
 ## Reference screens
 
@@ -198,7 +198,7 @@ In the game:
 
 ## Information page
 
-A simple, normal website laid over the game's art. It grew from layout C on the [information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): a text column on the left, the town in view on the right, and a window and a hero that respond to scrolling. Unlike that mock-up, the town itself scrolls with the page.
+A simple, normal website laid over the game's art. It is laid out as a text column on the left, the town in view on the right, and a window and a hero that respond to scrolling. The town itself scrolls with the page.
 
 ### Desktop (1440 × 900)
 
@@ -233,7 +233,7 @@ The road ends at a gate, with forest beyond. Landmarks stay within art columns 1
 
 ### Column structure
 
-1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, an optional line about what they are looking for, and buttons for Email, LinkedIn and the CV download.
+1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, and buttons for Email, LinkedIn and the CV download.
 2. **Section panels**, in this order: About, Experience, Awards, Activities, Projects, AFS, Background, Hobbies, Contact.
 
 A panel holds any of these: paragraphs, entries (a title, the months, a sentence or two and then their links) and rows (a term and its detail, which may be a link). Where a list follows a story, a thin `#8292dc` line separates them. On a phone, an entry's date sits under its title.
@@ -309,18 +309,10 @@ These are suggestions for screens the samples do not cover. Change them freely.
 | Highlight, such as one project | Dim layer and centre pop-up | Picture at the top, one line of text, up to three actions |
 | Phone game screen | Colours, windows, art style | Not designed yet. Try stacked windows, a full-width message box and a 12 px margin |
 
-## Samples and source files
+## Source files
 
-- [Game design canvas](https://claude.ai/artifact/36cvCevvLBGvDP9SpNK158): the live Lantern Town, temple hall and Blossom Road screens.
-- [Information page canvas](https://claude.ai/artifact/6KpthcQmne2VJ1wwRUK56X): the page mock-ups.
-
-The information page art is in `src/assets/art/`. Its town is drawn by `tools/art/info_town.py`, and the scripts for its window pictures and hero are in the project's shared files. The game's art is in `src/assets/game/`, drawn by the scripts in `tools/art/`. The project's shared files also hold:
-
-- `design-samples/3-nostalgic-rpg/`: `temple-a-kit.zip` rebuilds Lantern Town and the hall, and `gen/a1.py` with `gen/a1_html.py` draws Blossom Road.
-- `design-samples/4-info-page/`: the information page art and walking logic.
+The information page art is in `src/assets/art/`, and its town is drawn by `tools/art/info_town.py`. The game's art is in `src/assets/game/`, drawn by the scripts in `tools/art/`.
 
 ## Still open
 
-- How the game shows technical and business skills. Its town, story and mini-games are described in [town.md](town.md).
-- Whether the walking hero on the information page is fun or distracting, and how opaque the layer behind the text should be.
 - Which font Chinese text will use.

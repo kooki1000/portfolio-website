@@ -2,9 +2,9 @@
 
 Lantern Town is where the game page takes place: a small festival town that visitors walk around, seen from above like a 16-bit RPG. Its windows, type and colours follow the [design guide](design-guide.md).
 
-The screenshots come from a walkable mock-up. It shows the layout and the mood. It is not the game: the mini-games are not built, and only part of the story is in it.
+The screenshots come from an early walkable mock-up. They show the layout and the mood, so details differ from the finished game.
 
-Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#the-big-guest), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [leaving town](#leaving-town), [secrets](#secrets), [open questions](#still-open).
+Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#the-big-guest), [layout](#layout), [day and night](#day-and-night), [places](#places), [screen and controls](#screen-and-controls), [sound](#sound), [mini-games](#mini-games), [festival](#the-lantern-festival), [people](#people), [leaving town](#leaving-town), [secrets](#secrets).
 
 ## The plan
 
@@ -16,8 +16,6 @@ Contents: [the plan](#the-plan), [the opening](#the-opening), [the Big Guest](#t
 - **Day or night.** The visitor can switch between them.
 - **No name in the game.** The owner’s name never appears inside the game, in either language. It belongs on the information page.
 - **In Japanese.** The town is 「提灯のまち」, written with those brackets, and a lantern is always 提灯, never ランタン.
-
-Not in the mock-up: the goal being stated, parts of town lighting up for each stamp, the next-stop hint and the full festival. All are in the game.
 
 ## The opening
 
@@ -283,11 +281,4 @@ With motion reduced, the whale’s shadow lies still in the middle of the pond a
 
 All seven are in the game. The count sits under the town’s name. What a secret sets off is also said in words, in the message box or at the bottom of the screen. What has been found is kept between visits, and **Start over** clears it. A touched lantern keeps its light.
 
-## Still open
-
-- Whether cormorant fishing replaces Greedy Koi.
-- What visitors should remember about the owner.
-
-Until changed, the build uses these choices: Lantern Merge is made first, feeding the Big Guest brings the festival, and day and night switch by ringing the temple bell or pressing N.
-
-The scripts that draw the town's art are in `tools/art/`. The mock-up is not in this repository. It is in the project's shared files, in `design-samples/5-lantern-town/`.
+The scripts that draw the town's art are in `tools/art/`.
