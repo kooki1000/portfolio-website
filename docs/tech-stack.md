@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. Both pages are built. The site is not hosted yet.
+Decided on 22 December 2026. Both pages are built, and the site is live at https://kokiukai.com.
 
 ## Site structure
 
@@ -129,4 +129,4 @@ The owner leads the design and makes the decisions. Claude, an AI model, writes 
 3. Each pull request is reviewed before it is merged.
 4. Nothing goes live without the owner's approval. A push to `main` does not publish on its own: see [Releasing](upkeep.md#releasing).
 
-Until there is hosting, the game is tried with `npm run dev`, or through a preview page built with `npm run build:preview`.
+The game can be tried with `npm run dev`, or through a preview page built with `npm run build:preview`.

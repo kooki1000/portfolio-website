@@ -1,6 +1,6 @@
 # Koki Ukai's portfolio
 
-Hi, I'm Koki, a computer science student at The University of Hong Kong. This is the code for my personal website, which is about me and what I've been working on.
+Hi, I'm Koki, a computer science student at The University of Hong Kong. This is the code for my personal website, [kokiukai.com](https://kokiukai.com), which is about me and what I've been working on.
 
 The site looks like an old 16-bit RPG. It has an information page and a small game, both in English and Japanese.
 
