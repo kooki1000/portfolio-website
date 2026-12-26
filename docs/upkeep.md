@@ -1,16 +1,11 @@
 # Upkeep
 
-## Set the address before going live
+## The site's address
 
-The domain is not chosen yet. Once it is, build with `SITE_URL` set to it, for instance in the host's build settings:
+The address is https://kokiukai.com, set as `site` in `astro.config.mjs`. The canonical and `hreflang`
+links and the pictures for shared links are written with it.
 
-```sh
-SITE_URL=https://your-domain npm run build
-```
-
-Once it is live, add the link at the top of the README and in the repository's About on GitHub.
-
-Without it the site works, but search engines are not told which address is the real one or that the two languages belong together, and a shared link shows no picture. The build warns when it is missing.
+Once the site is live, add the link at the top of the README and in the repository's About on GitHub.
 
 ## Redraw the pictures for shared links
 

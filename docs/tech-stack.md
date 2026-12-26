@@ -86,7 +86,7 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 - On the information page the other language opens where the reader was: in the same section, and as far through it, with no scrolling and no walk on the way. `src/lib/place.ts` holds how that place is kept.
 - No automatic redirect based on the browser's language.
 - The Japanese is written to read naturally to a native speaker, not translated line by line from the English.
-- Each version points to the other with `hreflang` tags. They need full addresses, so they are written only when the build has `SITE_URL` set to the domain.
+- Each version points to the other with `hreflang` tags. They need full addresses, which come from `site` in `astro.config.mjs`.
 - Simplified and Traditional Chinese may come later. They need a second font (see the [design guide](design-guide.md#type)).
 
 ## Being found on Google
@@ -94,13 +94,11 @@ Latest versions on 22 December 2026: Astro 7.5.3 (needs Node 22.23.4 or newer) a
 The information page must show up when a recruiter searches the owner's name.
 
 - All of its text is real HTML in the page, never drawn on a canvas.
-- The site has its own domain.
+- The site has its own domain, kokiukai.com.
 - The owner's name appears in both English and Japanese.
 - The site and the owner's LinkedIn profile link to each other.
 
 These help, but no ranking is guaranteed.
-
-**Before going live:** build with `SITE_URL` set to the domain. Until then the pages have no canonical or `hreflang` links, and a shared link shows no picture. The build warns when it is missing.
 
 ## Wrong addresses
 
@@ -126,7 +124,3 @@ The owner leads the design and makes the decisions. Claude, an AI model, writes 
 4. Nothing goes live without the owner's approval. When hosting is set up, a push to `main` must not publish on its own.
 
 Until there is hosting, the game is tried with `npm run dev`, or through a preview page built with `npm run build:preview`.
-
-## Still open
-
-- The domain name.
