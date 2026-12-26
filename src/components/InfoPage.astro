@@ -2,7 +2,7 @@
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PLACE_KEY } from '../lib/place';
-import { GAME_PATHS, QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
+import { GAME_PATHS, LANG_PATHS, QUICK_NAV_IDS, SECTION_IDS, type Lang } from '../lib/sections';
 import GamepadIcon from './GamepadIcon.astro';
 import HeaderCard from './HeaderCard.astro';
 import InfoSection from './InfoSection.astro';
@@ -18,9 +18,26 @@ const { lang } = Astro.props;
 const entry = await getEntry('info', lang);
 if (!entry) throw new Error(`Missing src/content/info/${lang}.yaml`);
 const info = entry.data;
+
+/* Tells search engines who the page is about, and which other profiles are the same person. */
+const about = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person',
+    name: info.name,
+    alternateName: info.nameAlt.text,
+    url: new URL(LANG_PATHS.en, Astro.site).href,
+    sameAs: info.sections.contact.rows
+      ?.map((row) => row.href)
+      .filter((href) => href?.startsWith('https://')),
+  },
+};
 ---
 
 <BaseLayout lang={lang} title={info.meta.title} description={info.meta.description}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(about)} />
   {/* After a switch of language the page is kept out of sight until it is back at the reader's
       place, so that its top never shows first. See info-page.ts. */}
   <script is:inline define:vars={{ key: PLACE_KEY }}>

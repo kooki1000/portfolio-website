@@ -14,3 +14,20 @@ test('lists each page under the address it gives itself', async ({ page, request
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', address);
   }
 });
+
+test('says whose page the information page is, in each language', async ({ page }) => {
+  for (const [path, name, alternateName] of [
+    ['/', 'Koki Ukai', '鵜飼 幸暉'],
+    ['/ja/', '鵜飼 幸暉', 'Koki Ukai'],
+  ]) {
+    await page.goto(path);
+    const about = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(about!).mainEntity).toEqual({
+      '@type': 'Person',
+      name,
+      alternateName,
+      url: `${SITE}/`,
+      sameAs: ['https://www.linkedin.com/in/koki-ukai', 'https://github.com/kooki1000'],
+    });
+  }
+});
