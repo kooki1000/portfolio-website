@@ -127,6 +127,6 @@ The owner leads the design and makes the decisions. Claude, an AI model, writes 
 1. Each change is developed on its own branch, in small commits.
 2. Formatting, lint, the type check and the tests run before each commit. The browser tests run before a pull request is opened.
 3. Each pull request is reviewed before it is merged.
-4. Nothing goes live without the owner's approval. When hosting is set up, a push to `main` must not publish on its own.
+4. Nothing goes live without the owner's approval. A push to `main` does not publish on its own: see [Releasing](upkeep.md#releasing).
 
 Until there is hosting, the game is tried with `npm run dev`, or through a preview page built with `npm run build:preview`.
