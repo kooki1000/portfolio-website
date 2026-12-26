@@ -106,6 +106,10 @@ These help, but no ranking is guaranteed.
 
 The build writes `404.html` and `ja/404.html`. Cloudflare shows the nearest one above the address asked for, so a wrong address under `/ja/` gets the Japanese page. The site is a Workers static site, so `wrangler.jsonc` sets `assets.not_found_handling` to `"404-page"` for this. Astro writes only the top `404.html` that way, so `astro.config.mjs` moves the Japanese one into place. The local preview server only knows the top one.
 
+## Security headers
+
+`public/_headers` lists the headers Cloudflare sends with every file. They stop the site being framed by another one, keep browsers on HTTPS and switch off the camera, microphone and location. They do not limit where scripts, pictures or sounds come from. The local preview server does not send them; `npx wrangler dev` does, after a build.
+
 ## Shared links
 
 Every page says what to show for a link to it (Open Graph and Twitter card tags, in `src/layouts/BaseLayout.astro`). The pictures are in `public/share/`, 1200 × 630, one for each page and language, drawn from the built site by `npm run build:share`. The game has its own, since the owner's name appears nowhere in it.
