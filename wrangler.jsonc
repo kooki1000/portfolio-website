@@ -1,0 +1,13 @@
+// How Cloudflare serves the built site: no server code, only the files in dist/.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "portfolio-website",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // A wrong address gets the nearest 404.html above it, so /ja/ has its own.
+    "not_found_handling": "404-page",
+  },
+  // An address for each version, to look at it before it goes live.
+  "preview_urls": true,
+}

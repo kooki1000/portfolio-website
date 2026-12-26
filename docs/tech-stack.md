@@ -104,7 +104,7 @@ These help, but no ranking is guaranteed.
 
 ## Wrong addresses
 
-The build writes `404.html` and `ja/404.html`. Cloudflare shows the nearest one above the address asked for, so a wrong address under `/ja/` gets the Japanese page. Cloudflare Pages does this by itself. A Workers static site needs `assets.not_found_handling` set to `"404-page"`. Astro writes only the top `404.html` that way, so `astro.config.mjs` moves the Japanese one into place. The local preview server only knows the top one.
+The build writes `404.html` and `ja/404.html`. Cloudflare shows the nearest one above the address asked for, so a wrong address under `/ja/` gets the Japanese page. The site is a Workers static site, so `wrangler.jsonc` sets `assets.not_found_handling` to `"404-page"` for this. Astro writes only the top `404.html` that way, so `astro.config.mjs` moves the Japanese one into place. The local preview server only knows the top one.
 
 ## Shared links
 
