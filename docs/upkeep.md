@@ -8,17 +8,21 @@ The domain is not chosen yet. Once it is, build with `SITE_URL` set to it, for i
 SITE_URL=https://your-domain npm run build
 ```
 
+Once it is live, add the link at the top of the README and in the repository's About on GitHub.
+
 Without it the site works, but search engines are not told which address is the real one or that the two languages belong together, and a shared link shows no picture. The build warns when it is missing.
 
 ## Redraw the pictures for shared links
 
-The pictures in `public/share/` are what a chat or social app shows for a link to the site. The README shows one of them too. They are drawn from the built site, so redraw them after changing its art, its windows, the name or line on the information page's first window, or the game's name and description:
+The pictures in `public/share/` are what a chat or social app shows for a link to the site. They are drawn from the built site, so redraw them after changing its art, its windows, the name or line on the information page's first window, or the game's name and description:
 
 ```sh
 npm run build:share
 ```
 
 On a machine where Playwright's own Chromium is not installed, set `CHROMIUM_PATH` to one that is.
+
+The screenshots in the README are separate, in `docs/images/readme/`. Retake them when the look changes.
 
 ## Redraw the town
 
