@@ -1,87 +1,65 @@
-# Portfolio website
+# Koki Ukai's portfolio
 
-A personal site with two pages: an information page and a small walk-around game, Lantern Town. The game is being built.
+Hi, I'm Koki, a computer science student at The University of Hong Kong. This is the code for my personal website, which is about me and what I've been working on.
 
-## Run it
+The site looks like an old 16-bit RPG. It has an information page and a small game, both in English and Japanese.
 
-Needs Node 22.23.4 or newer (`.nvmrc` has the version used to build it).
+![The information page: my name and introduction beside a pixel-art temple](docs/images/readme/info.png)
+
+## Information page
+
+This is the main page, with my experience, awards, activities, projects and background. My CV can be downloaded there too. As you scroll, a character walks through the town beside the text.
+
+## Lantern Town
+
+Lantern Town is a small town getting ready for its lantern festival. You can walk around, talk to people, go inside some of the buildings and play a few mini-games. It's made for a laptop, so it won't run on a phone.
+
+![Lantern Town at night: the hero by a bridge, near a hungry guest and a dumpling stall](docs/images/readme/town.png)
+
+| ![The dumpling stall mini-game](docs/images/readme/stall.png) | ![The fireworks mini-game](docs/images/readme/fireworks.png) |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+
+## Built with
+
+- **Website:** [Astro](https://astro.build)
+- **Game:** [Phaser](https://phaser.io) and TypeScript
+- **Pixel art:** Python and Pillow
+- **Music and sound effects:** Web Audio API
+- **Tests:** Node's test runner and Playwright
+
+The pixel art is drawn by the scripts in `tools/art/`. The music and sound effects are generated in the browser, so the repo has no audio files.
+
+## Run it locally
+
+You need the Node version in `.nvmrc`.
 
 ```sh
 npm install
 npm run dev
 ```
 
-The information page is at `http://localhost:4321/` and the game at `http://localhost:4321/game/`.
+The information page opens at `http://localhost:4321/` and the game at `http://localhost:4321/game/`.
 
-## Change the wording
+| Command          | What it does                             |
+| ---------------- | ---------------------------------------- |
+| `npm run build`  | Builds the site into `dist/`             |
+| `npm run verify` | Checks formatting, lint, types and tests |
+| `npm run e2e`    | Runs the browser tests                   |
 
-Edit `en.yaml` and `ja.yaml` in `src/content/info/` (information page) or `src/content/game/` (game). No code changes are needed.
+## Project structure
 
-## Set the address before going live
-
-The domain is not chosen yet. Once it is, build with `SITE_URL` set to it, for instance in the host's build settings:
-
-```sh
-SITE_URL=https://your-domain npm run build
+```text
+src/content/     text for both pages, in English and Japanese
+src/components/  page components
+src/game/        the game
+tools/           art scripts and build helpers
+tests/           unit and browser tests
+docs/            design and technical notes
 ```
 
-Without it the site works, but search engines are not told which address is the real one or that the two languages belong together, and a shared link shows no picture. The build warns when it is missing.
+## Docs
 
-## Redraw the pictures for shared links
-
-The pictures in `public/share/` are what a chat or social app shows for a link to the site. They are drawn from the built site, so redraw them after changing its art, its windows, the name or line on the information page's first window, or the game's name and description:
-
-```sh
-npm run build:share
-```
-
-On a machine where Playwright's own Chromium is not installed, set `CHROMIUM_PATH` to one that is.
-
-## Redraw the town
-
-The art of both pages and the game's town plan are written by scripts. Run them after changing anything in `tools/art/`:
-
-```sh
-pip install -r tools/art/requirements.txt
-python3 -B tools/art/build.py
-python3 -B tools/art/koi.py     # Greedy Koi's pictures
-python3 -B tools/art/rooms.py   # the building interiors, after build.py
-python3 -B tools/art/info_town.py  # the information page's town
-```
-
-## Checks
-
-| Command                 | What it does                                                            |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `npm run verify`        | Formatting, lint, type checks and tests. Also runs before every commit. |
-| `npm run format`        | Fixes formatting                                                        |
-| `npm run lint:fix`      | Fixes what the linter can                                               |
-| `npm run build`         | Builds the static site into `dist/`                                     |
-| `npm run preview`       | Serves the built site                                                   |
-| `npm run e2e`           | Browser tests, in Chromium                                              |
-| `npm run e2e:browsers`  | The same tests in Firefox and WebKit, Safari's engine                   |
-| `npm run build:preview` | A copy of the game page to share privately, in `dist-preview/`          |
-| `npm run build:share`   | The pictures for shared links, into `public/share/`                     |
-| `npm run build:stall`   | A page for trying the dumpling stall, in `dist-stall/`                  |
-
-The first time on a new machine, run `npx playwright install chromium firefox webkit` before the
-browser tests. On Linux without a screen, put `xvfb-run -a` in front of `npm run e2e:browsers`, or
-Firefox has no WebGL to draw with.
-
-## Package overrides
-
-`package.json` forces newer versions of two packages under Astro's SVG optimizer, `svgo` 4.1.0,
-because `npm audit` reports the versions it would get as vulnerable:
-
-- `css-what` 8.1.0 or newer, where `svgo` asks for 7.x.
-- `domutils` 4.1.0 or newer, where `css-select`, which `svgo` uses, asks for 3.x.
-
-Remove each override once an `svgo` release depends on a fixed version.
-
-## More
-
-- [Tech stack and structure](docs/tech-stack.md)
+- [Tech stack](docs/tech-stack.md)
 - [Design guide](docs/design-guide.md)
-- [Lantern Town, the game's setting](docs/town.md)
-- [Lantern Town's building interiors](docs/interiors.md)
-- [The dumpling stall](docs/stall.md)
+- [Lantern Town](docs/town.md), [building interiors](docs/interiors.md) and [dumpling stall](docs/stall.md)
+- [Upkeep](docs/upkeep.md)

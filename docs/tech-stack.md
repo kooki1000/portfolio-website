@@ -1,6 +1,6 @@
 # Tech stack
 
-Decided on 22 December 2026. The information page is built with placeholder text. The game page is being built in steps: so far the visitor can walk around the town, talk to it, go into six of its buildings, use its map, play its four mini-games and the dumpling stall, watch the day turn to night and end with the lantern festival. Nothing is hosted yet.
+Decided on 22 December 2026. Both pages are built. The site is not hosted yet.
 
 ## Site structure
 
@@ -118,19 +118,15 @@ Every page says what to show for a link to it (Open Graph and Twitter card tags,
 
 ## Workflow
 
-Claude writes and reviews the code. The owner steps in whenever they want something changed, and that comes first.
+The owner leads the design and makes the decisions. Claude, an AI model, writes and reviews the code under that direction.
 
-1. The game is built to its end in steps, without waiting for the owner's approval at each one.
-2. Each step is developed on its own branch, in small commits, with the owner as co-author unless they say otherwise.
-3. Formatting, lint, the type check and the tests run before each commit. The browser tests run before a pull request is opened.
-4. A second Claude session, which coordinates the project, reviews each pull request. It is merged once it passes.
-5. Nothing goes live without the owner's approval. When hosting is set up, a push to `main` must not publish on its own.
+1. Each change is developed on its own branch, in small commits.
+2. Formatting, lint, the type check and the tests run before each commit. The browser tests run before a pull request is opened.
+3. Each pull request is reviewed before it is merged.
+4. Nothing goes live without the owner's approval. When hosting is set up, a push to `main` must not publish on its own.
 
-Until there is hosting, the game is tried with `npm run dev`, or through a private preview page built with `npm run build:preview`. Links to try on a phone come with hosting.
-
-The repository is private. The owner works on a Mac, so `.gitignore` covers macOS system files.
+Until there is hosting, the game is tried with `npm run dev`, or through a preview page built with `npm run build:preview`.
 
 ## Still open
 
-- The domain name, to be chosen once the site is finished.
-- How the game shows technical skill. The town and its mini-games are described in [town.md](town.md).
+- The domain name.
