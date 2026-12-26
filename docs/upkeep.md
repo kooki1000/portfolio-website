@@ -1,5 +1,17 @@
 # Upkeep
 
+## Releasing
+
+Cloudflare builds every push to `main` and keeps the result as a new version. What visitors see does not change until that version is deployed.
+
+1. In the Cloudflare dashboard, open Workers & Pages, then `portfolio-website`, then Deployments.
+2. Find the new version in the version history and open its address to look at it.
+3. Deploy that version.
+
+To go back, choose Rollback on an earlier version in the same place.
+
+This depends on the build's deploy command being `npx wrangler versions upload` (the Worker's Settings, then Builds). With `npx wrangler deploy`, every push would be published at once. A version upload also leaves domains and addresses as they are, so a change to those in `wrangler.jsonc` needs `npx wrangler triggers deploy`.
+
 ## The site's address
 
 The address is https://kokiukai.com, set as `site` in `astro.config.mjs`. The canonical and `hreflang`
