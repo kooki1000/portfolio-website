@@ -17,7 +17,12 @@ This depends on the build's deploy command being `npx wrangler versions upload` 
 The address is https://kokiukai.com, set as `site` in `astro.config.mjs`. The canonical and `hreflang`
 links and the pictures for shared links are written with it.
 
-Once the site is live, add the link at the top of the README and in the repository's About on GitHub.
+These are set in the Cloudflare dashboard, not in this repository:
+
+- A redirect rule that sends www.kokiukai.com to kokiukai.com.
+- Always Use HTTPS, with TLS 1.2 as the oldest version allowed.
+- DNSSEC, and records (SPF, DKIM, DMARC) saying that the domain sends no email. Change those records before using an address at kokiukai.com.
+- Web Analytics, the visitor counter. Cloudflare adds its script to the pages.
 
 ## Redraw the pictures for shared links
 

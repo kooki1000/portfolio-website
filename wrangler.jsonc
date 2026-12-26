@@ -8,6 +8,9 @@
     // A wrong address gets the nearest 404.html above it, so /ja/ has its own.
     "not_found_handling": "404-page",
   },
+  // The one public address. The temporary workers.dev one is off.
+  "routes": [{ "pattern": "kokiukai.com", "custom_domain": true }],
+  "workers_dev": false,
   // An address for each version, to look at it before it goes live.
   "preview_urls": true,
 }
