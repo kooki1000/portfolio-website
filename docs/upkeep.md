@@ -5,12 +5,15 @@
 Cloudflare builds every push to `main` and keeps the result as a new version. What visitors see does not change until that version is deployed.
 
 1. In the Cloudflare dashboard, open Workers & Pages, then `portfolio-website`, then Deployments.
-2. Find the new version in the version history and open its address to look at it.
-3. Deploy that version.
+2. Find the new version in the version history and deploy it.
 
 To go back, choose Rollback on an earlier version in the same place.
 
 This depends on the build's deploy command being `npx wrangler versions upload` (the Worker's Settings, then Builds). With `npx wrangler deploy`, every push would be published at once. A version upload also leaves domains and addresses as they are, so a change to those in `wrangler.jsonc` needs `npx wrangler triggers deploy`.
+
+To look at a change before releasing it, run `npm run build` and then `npm run preview`. Versions
+have no preview address of their own, because an old address would go on serving files since removed
+from the site. Turning preview addresses on again brings the old ones back too.
 
 ## The site's address
 
