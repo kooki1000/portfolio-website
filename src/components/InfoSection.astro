@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { newTab } from '../lib/links';
 import type { SectionId } from '../lib/sections';
 import SectionPicture from './SectionPicture.astro';
 
@@ -27,7 +28,7 @@ const { id, section } = Astro.props;
       {entry.links && (
         <p class="links">
           {entry.links.map((link) => (
-            <a class="accent-link" href={link.href}>
+            <a class="accent-link" href={link.href} {...newTab(link.href)}>
               {link.label} ▶
             </a>
           ))}
@@ -42,7 +43,7 @@ const { id, section } = Astro.props;
           <dt>{row.term}</dt>
           <dd>
             {row.href ? (
-              <a class="accent-link" href={row.href}>
+              <a class="accent-link" href={row.href} {...newTab(row.href)}>
                 {row.detail}
               </a>
             ) : (
