@@ -11,6 +11,6 @@
   // The one public address. The temporary workers.dev one is off.
   "routes": [{ "pattern": "kokiukai.com", "custom_domain": true }],
   "workers_dev": false,
-  // An address for each version, to look at it before it goes live.
-  "preview_urls": true,
+  // No address for each version: an old one would go on serving files since removed from the site.
+  "preview_urls": false,
 }
