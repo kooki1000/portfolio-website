@@ -136,6 +136,11 @@ for (const { path } of PAGES) {
     ].entries()) {
       await expect(buttons.nth(at)).toHaveAttribute('href', href);
     }
+
+    // All three stay on one line on a common small phone.
+    await page.setViewportSize({ width: 360, height: 740 });
+    const tops = await buttons.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
   });
 }
 
