@@ -37,7 +37,7 @@ const info = defineCollection({
     nameAlt: z.strictObject({ text, lang: text }),
     lead: text,
     seeking: text.optional(),
-    buttons: z.array(link.extend({ short: text.optional() })),
+    buttons: z.array(link),
     ui: z.strictObject({
       sections: text,
       language: text,

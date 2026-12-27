@@ -10,7 +10,7 @@ lead: Computer science student at The University of Hong Kong.
 buttons:
   - { label: Email, href: 'mailto:koki.ukai@connect.hku.hk' }
   - { label: LinkedIn, href: 'https://www.linkedin.com/in/koki-ukai' }
-  - { label: Download CV, short: CV, href: /koki-ukai-cv.pdf }
+  - { label: GitHub, href: 'https://github.com/kooki1000' }
 ui:
   sections: Sections
   language: Language
