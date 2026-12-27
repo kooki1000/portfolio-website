@@ -233,7 +233,7 @@ The road ends at a gate, with forest beyond. Landmarks stay within art columns 1
 
 ### Column structure
 
-1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, and buttons for Email, LinkedIn and the CV download.
+1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, and buttons for Email, LinkedIn and GitHub.
 2. **Section panels**, in this order: About, Experience, Awards, Activities, Projects, AFS, Background, Hobbies, Contact.
 
 A panel holds any of these: paragraphs, entries (a title, the months, a sentence or two and then their links) and rows (a term and its detail, which may be a link). Where a list follows a story, a thin `#8292dc` line separates them. On a phone, an entry's date sits under its title.
@@ -294,7 +294,7 @@ One column with 14 px side margins: language toggle, header, a small wrapping me
 - The tone is the same in every section. In English, entries start with the action and the stories above them are in the first person, in American spelling.
 - A contact is shown as its full address and is a link. A project links to where it can be tried and to its code.
 - Anything important goes in the column, because people skim and phones have no side window.
-- No phone number anywhere on the site, including the downloadable CV.
+- No phone number anywhere on the site.
 
 ## Adapting to a screen or scenario
 

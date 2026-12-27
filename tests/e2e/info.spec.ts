@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { SECTION_IDS } from '../../src/lib/sections';
 import { START, STOPS } from '../../src/lib/walk';
@@ -126,18 +125,17 @@ test('leaves the town still in a narrow window', async ({ page }) => {
 });
 
 for (const { path } of PAGES) {
-  test(`downloads the CV from ${path}`, async ({ page }) => {
+  test(`links to email, LinkedIn and GitHub from the first window of ${path}`, async ({ page }) => {
     await page.goto(path);
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.locator('.buttons a[download]').click(),
-    ]);
-    expect(download.suggestedFilename()).toBe('koki-ukai-cv.pdf');
-    expect(
-      readFileSync(await download.path())
-        .subarray(0, 5)
-        .toString(),
-    ).toBe('%PDF-');
+    const buttons = page.locator('.buttons a');
+    await expect(buttons).toHaveCount(3);
+    for (const [at, href] of [
+      'mailto:koki.ukai@connect.hku.hk',
+      'https://www.linkedin.com/in/koki-ukai',
+      'https://github.com/kooki1000',
+    ].entries()) {
+      await expect(buttons.nth(at)).toHaveAttribute('href', href);
+    }
   });
 }
 
