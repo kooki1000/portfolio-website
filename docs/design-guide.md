@@ -292,7 +292,7 @@ One column with 14 px side margins: language toggle, header, a small wrapping me
 - No photo of the owner. Pictures are pixel art.
 - Writing is concise and to the point, never wordy or AI-sounding. It sounds like a university student, not a CV.
 - The tone is the same in every section. In English, entries start with the action and the stories above them are in the first person, in American spelling.
-- A contact is shown as its full address and is a link. A project links to where it can be tried and to its code.
+- A contact is shown as its full address and is a link. A project links to where it can be tried and to its code. GitHub and LinkedIn links open in a new tab.
 - Anything important goes in the column, because people skim and phones have no side window.
 - No phone number anywhere on the site.
 

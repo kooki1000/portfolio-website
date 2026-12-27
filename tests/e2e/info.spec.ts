@@ -144,6 +144,28 @@ for (const { path } of PAGES) {
   });
 }
 
+for (const { path } of PAGES) {
+  test(`opens only GitHub and LinkedIn in a new tab on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const links = await page.locator('a[href]').evaluateAll((all) =>
+      all.map((a) => ({
+        href: a.getAttribute('href')!,
+        target: a.getAttribute('target'),
+        rel: a.getAttribute('rel'),
+      })),
+    );
+    const away = (href: string) => /(github|linkedin)\.com/.test(href);
+    expect(links.filter((link) => away(link.href)).length).toBeGreaterThan(0);
+    for (const { href, target, rel } of links) {
+      expect({ href, target, rel }).toEqual(
+        away(href)
+          ? { href, target: '_blank', rel: 'noopener' }
+          : { href, target: null, rel: null },
+      );
+    }
+  });
+}
+
 /** Which section is at the top of the screen, where a menu link lands one, and how far through. */
 const place = (page: Page) =>
   page.evaluate(() => {

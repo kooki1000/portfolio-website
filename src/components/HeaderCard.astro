@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import hero from '../assets/art/walk_hero.png';
+import { newTab } from '../lib/links';
 
 interface Props {
   info: CollectionEntry<'info'>['data'];
@@ -23,7 +24,7 @@ const { info } = Astro.props;
   {info.seeking && <p class="seeking">{info.seeking}</p>}
   <div class="buttons">
     {info.buttons.map((button) => (
-      <a class="cmd window button" href={button.href}>
+      <a class="cmd window button" href={button.href} {...newTab(button.href)}>
         {button.label}
       </a>
     ))}

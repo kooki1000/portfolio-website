@@ -1,6 +1,7 @@
 ---
 /* The window beside the text on wide screens. It shows the section being read. */
 import type { CollectionEntry } from 'astro:content';
+import { newTab } from '../lib/links';
 import { SECTION_IDS } from '../lib/sections';
 import SectionPicture from './SectionPicture.astro';
 
@@ -21,7 +22,7 @@ const { sections } = Astro.props;
         <p>
           {content.caption}
           {content.links?.map((link) => (
-            <a class="accent-link" href={link.href}>
+            <a class="accent-link" href={link.href} {...newTab(link.href)}>
               {link.label} ▶
             </a>
           ))}
