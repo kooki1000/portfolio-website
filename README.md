@@ -8,7 +8,7 @@ The site looks like an old 16-bit RPG. It has an information page and a small ga
 
 ## Information page
 
-This is the main page, with my experience, awards, activities, projects and background. My CV can be downloaded there too. As you scroll, a character walks through the town beside the text.
+This is the main page, with my experience, awards, activities, projects and background. As you scroll, a character walks through the town beside the text.
 
 ## Lantern Town
 
