@@ -223,9 +223,13 @@ const about = {
 
     /* A different place to go, so it is gold and has its own icon. */
     .game-link {
-      gap: 8px;
       border-top: 2px solid var(--ring-light);
       color: var(--accent);
+    }
+
+    /* The icon starts where the words above it do. */
+    .game-link :global(svg) {
+      margin-right: 2px;
     }
   }
 

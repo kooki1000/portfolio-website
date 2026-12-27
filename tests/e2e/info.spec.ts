@@ -36,6 +36,27 @@ for (const { path, game, menu, button, note } of PAGES) {
   });
 }
 
+for (const { path, menu } of PAGES) {
+  // The system's own cursor shape differs by language, which moved everything after it.
+  test(`lines the menu of ${path} up with its game icon`, async ({ page }) => {
+    await page.goto(path);
+    const link = page.locator('.side-menu').getByRole('link', { name: menu, exact: true });
+    const lefts = await link.evaluate(async (game) => {
+      await document.fonts.ready;
+      const first = game.parentElement!.querySelector('[data-nav]')!;
+      const words = document.createRange();
+      words.selectNodeContents(first);
+      const left = (of: Element | Range) => of.getBoundingClientRect().left;
+      return { words: left(words), icon: left(game.querySelector('svg')!) };
+    });
+    expect(lefts.icon).toBeCloseTo(lefts.words, 0);
+    const cursor = await page.evaluate(() =>
+      [...document.fonts].some((font) => font.family === 'Cursor' && font.status === 'loaded'),
+    );
+    expect(cursor).toBe(true);
+  });
+}
+
 /** Where the hero is in the town, how they are standing and the town row at the top of the screen. */
 const town = (page: Page) =>
   page.evaluate(() => {
