@@ -86,19 +86,13 @@ sections:
     entries:
       - title: OVAL International Business Contest
         when: Aug 2025
-        text: Finished second runner-up among more than 90 students from Japan, mainland China and Korea. Pitched in a team of three to investors and more than 200 people.
-      - title: Tokyo International Business Contest
-        when: May 2025
-        text: Finished runner-up among more than 70 university students in Tokyo. Co-led a team that proposed emergency support for foreign residents.
+        text: Finished second runner-up among more than 90 students from Japan, mainland China and Korea, after coming second in the Japan round of more than 70. Pitched in a team of three to investors and more than 200 people.
       - title: Teikyo University High School Programming Contest
         when: Oct 2024
         text: Won first prize with EcoTalk, a trash-sorting app. Managed the workflow and split up the tasks.
-      - title: HPDU Sprout Cup
-        when: May 2023
-        text: Led a team of five to the national novice debate title, ahead of more than 50 high schools.
     window:
       title: Trophy shelf
-      caption: Contests in business, code and debate.
+      caption: Contests in business and code.
       alt: A trophy and two medals
   activities:
     title: Activities
@@ -109,15 +103,9 @@ sections:
       - title: Scholar, Young Marco Polo Programme
         when: Feb – Apr 2026
         text: Developed a business proposal on the new space economy at Orion Astropreneur Space Academy and pitched it to sponsors.
-      - title: Head of Committee, World Scholar's Cup
-        when: Sep 2023 – May 2024
-        text: Led 20 students from 11 schools and raised money from sponsors for the Tokyo Round, which drew more than 400 students.
-      - title: President, English Debate Club
-        when: Dec 2022 – Jul 2023
-        text: Recruited more than 20 new members, taking the club past 40.
     window:
       title: Clubs and events
-      caption: Debate, music and space business.
+      caption: Dance, music and space business.
       alt: A stage with curtains, a microphone, lanterns and a rocket
   tech:
     title: Projects

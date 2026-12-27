@@ -60,19 +60,13 @@ sections:
     entries:
       - title: OVAL International Business Contest　第3位
         when: 2025年8月
-        text: 日本、中国、韓国から90人以上の学生が参加。3人チームでビジネスモデルを立案し、投資家と200人以上の聴衆の前で発表。
-      - title: Tokyo International Business Contest　準優勝
-        when: 2025年5月
-        text: 都内の大学生70人以上が参加。共同リーダーとしてチームを率い、在留外国人向けの緊急時支援を提案。
+        text: 70人以上が参加した日本大会で準優勝し、日本、中国、韓国から90人以上が集まる本大会に出場。3人チームでビジネスモデルを立案し、投資家と200人以上の聴衆の前で発表。
       - title: 帝京大学 高校生プログラミングコンテスト　最優秀賞
         when: 2024年10月
         text: ごみ分別アプリ「EcoTalk」で受賞。チームの進行管理とタスクの割り振りを担当。
-      - title: HPDU Sprout Cup　優勝
-        when: 2023年5月
-        text: 50以上の高校が参加した英語ディベートの全国新人大会。5人チームのリーダーを務め、全国優勝を達成。
     window:
       title: トロフィー棚
-      caption: ビジネス、プログラミング、ディベートの大会から。
+      caption: ビジネスとプログラミングの大会から。
       alt: トロフィーと二つのメダル
   activities:
     title: 課外活動
@@ -83,15 +77,9 @@ sections:
       - title: Young Marco Polo Programme　参加学生
         when: 2026年2月〜4月
         text: Orion Astropreneur Space Academyにて、民間主導の新たな宇宙ビジネスに関する事業提案書を作成し、スポンサーに向けて発表。
-      - title: World Scholar's Cup 東京ラウンド　実行委員長
-        when: 2023年9月〜2024年5月
-        text: 11校から集まった20人の実行委員を統括し、協賛金を獲得。大会には400人以上の生徒が参加。
-      - title: 英語ディベート部　部長
-        when: 2022年12月〜2023年7月
-        text: 20人以上の新入部員を獲得し、部員数を40人以上に拡大。
     window:
       title: 部活とイベント
-      caption: ディベート、音楽、そして宇宙ビジネス。
+      caption: ダンス、音楽、そして宇宙ビジネス。
       alt: 幕のある舞台、マイク、提灯、ロケット
   tech:
     title: 制作物
@@ -125,26 +113,26 @@ sections:
       - title: AFS Intercultural Programs　ファシリテーター
         when: 2026年12月
         text: 留学中の高校生を対象としたオンライン対話セッションを共同で進行し、積極的な参加と議論を促進。
-      - title: 第31回 AFS Youth Assembly　デリゲート
+      - title: 第31回 AFS Youth Assembly　参加者
         when: 2026年8月
         text: 全額給付の奨学金を受けてジュネーブに渡航し、80か国以上から集まった若者と交流。異文化理解をテーマとしたプロトタイプ制作のワークショップ「Changemakers Academy」に参加し、ハッカソンで受賞。
       - title: AFS Global STEM Academies　卒業生メンター
         when: 2026年3月〜6月
         text: 12週間のプログラムを通してセッションに参加し、2026年度の奨学生を支援。
-      - title: AFS Global STEM Academies　奨学生
+      - title: AFS Global STEM Academies　参加学生
         when: 2024年1月〜9月
-        text: 合格率約2.5%の選考を経て全額給付の奨学生に選出され、中国に1か月間滞在。ペンシルベニア大学と共同開発された課程の修了証「Advanced Certificate on Global Competence for Social Impact」を取得。
+        text: 合格率約2.5%の選考を経て全額給付の奨学生に選出され、中国での1ヶ月の短期留学を経験。ペンシルベニア大学と共同開発された課程の修了証「Advanced Certificate on Global Competence for Social Impact」を取得。
     window:
       title: AFSの歩み
-      caption: 2024年の奨学生から現在まで。
-      alt: 四つの節目がある道。2024年に奨学生、2026年にメンター、デリゲート、ファシリテーター
-      labels: [奨学生, メンター, デリゲート, ファシリテーター]
+      caption: 2024年の参加から現在まで。
+      alt: 四つの節目がある道。2024年に参加学生、2026年にメンター、参加者、ファシリテーター
+      labels: [参加学生, メンター, 参加者, ファシリテーター]
   background:
     title: 経歴
     entries:
       - title: 香港大学
         when: 2025年9月〜2029年6月（卒業予定）
-        text: 工学士課程でコンピュータサイエンスを専攻。
+        text: コンピュータサイエンスを専攻。現在、大学2年生。
       - title: ホライゾンジャパン インターナショナルスクール
         when: 2023年9月〜2025年6月
         text: 国際バカロレア（IB）のバイリンガルディプロマを英語と日本語で取得。
