@@ -60,19 +60,13 @@ sections:
     entries:
       - title: OVAL International Business Contest　第3位
         when: 2025年8月
-        text: 日本、中国、韓国から90人以上の学生が参加。3人チームでビジネスモデルを立案し、投資家と200人以上の聴衆の前で発表。
-      - title: Tokyo International Business Contest　準優勝
-        when: 2025年5月
-        text: 都内の大学生70人以上が参加。共同リーダーとしてチームを率い、在留外国人向けの緊急時支援を提案。
+        text: 70人以上が参加した日本大会で準優勝し、日本、中国、韓国から90人以上が集まる本大会に出場。3人チームでビジネスモデルを立案し、投資家と200人以上の聴衆の前で発表。
       - title: 帝京大学 高校生プログラミングコンテスト　最優秀賞
         when: 2024年10月
         text: ごみ分別アプリ「EcoTalk」で受賞。チームの進行管理とタスクの割り振りを担当。
-      - title: HPDU Sprout Cup　優勝
-        when: 2023年5月
-        text: 50以上の高校が参加した英語ディベートの全国新人大会。5人チームのリーダーを務め、全国優勝を達成。
     window:
       title: トロフィー棚
-      caption: ビジネス、プログラミング、ディベートの大会から。
+      caption: ビジネスとプログラミングの大会から。
       alt: トロフィーと二つのメダル
   activities:
     title: 課外活動
@@ -83,15 +77,9 @@ sections:
       - title: Young Marco Polo Programme　参加学生
         when: 2026年2月〜4月
         text: Orion Astropreneur Space Academyにて、民間主導の新たな宇宙ビジネスに関する事業提案書を作成し、スポンサーに向けて発表。
-      - title: World Scholar's Cup 東京ラウンド　実行委員長
-        when: 2023年9月〜2024年5月
-        text: 11校から集まった20人の実行委員を統括し、400万円の協賛金を獲得。大会には400人以上の生徒が参加。
-      - title: 英語ディベート部　部長
-        when: 2022年12月〜2023年7月
-        text: 20人以上の新入部員を獲得し、部員数を40人以上に拡大。
     window:
       title: 部活とイベント
-      caption: ディベート、音楽、そして宇宙ビジネス。
+      caption: ダンス、音楽、そして宇宙ビジネス。
       alt: 幕のある舞台、マイク、提灯、ロケット
   tech:
     title: 制作物
