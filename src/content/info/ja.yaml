@@ -124,9 +124,9 @@ sections:
         text: 合格率約2.5%の選考を経て全額給付の奨学生に選出され、中国での1ヶ月の短期留学を経験。ペンシルベニア大学と共同開発された課程の修了証「Advanced Certificate on Global Competence for Social Impact」を取得。
     window:
       title: AFSの歩み
-      caption: 2024年の奨学生から現在まで。
-      alt: 四つの節目がある道。2024年に奨学生、2026年にメンター、デリゲート、ファシリテーター
-      labels: [奨学生, メンター, デリゲート, ファシリテーター]
+      caption: 2024年の参加から現在まで。
+      alt: 四つの節目がある道。2024年に参加学生、2026年にメンター、参加者、ファシリテーター
+      labels: [参加学生, メンター, 参加者, ファシリテーター]
   background:
     title: 経歴
     entries:
