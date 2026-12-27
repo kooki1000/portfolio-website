@@ -23,9 +23,8 @@ const { info } = Astro.props;
   {info.seeking && <p class="seeking">{info.seeking}</p>}
   <div class="buttons">
     {info.buttons.map((button) => (
-      <a class="cmd window button" href={button.href} download={button.href.endsWith('.pdf')}>
-        <span class:list={{ 'long-label': button.short }}>{button.label}</span>
-        {button.short && <span class="short-label">{button.short}</span>}
+      <a class="cmd window button" href={button.href}>
+        {button.label}
       </a>
     ))}
   </div>
@@ -98,10 +97,6 @@ const { info } = Astro.props;
     font-size: 0.7em;
   }
 
-  .long-label {
-    display: none;
-  }
-
   @media (min-width: 600px) {
     .identity {
       gap: 20px;
@@ -119,14 +114,6 @@ const { info } = Astro.props;
     .button {
       gap: 6px;
       padding: 4px 18px;
-    }
-
-    .long-label {
-      display: inline;
-    }
-
-    .short-label {
-      display: none;
     }
   }
 </style>
