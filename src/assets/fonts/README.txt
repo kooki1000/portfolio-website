@@ -1,3 +1,7 @@
+cursor.woff2 holds one shape drawn for this site: the menu cursor ▶ (U+25B6), which DotGothic16
+lacks. On a 2048-unit em it is a triangle through (6, -78), (6, 1142) and (1227, 532), 1233 wide,
+with an ascent of 1901 and a descent of 483.
+
 unifont-greetings.woff2 holds four characters (你好哈囉) cut from GNU Unifont, taken from the
 @fontsource/unifont package, version 5.3.1. DotGothic16 lacks two of them, and Unifont is drawn on
 the same 16-dot grid. To change a greeting, cut the file again with the new characters:

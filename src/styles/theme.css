@@ -58,6 +58,14 @@
   unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B;
 }
 
+/* DotGothic16 has no ▶, the menu cursor. Left to the system, it is wider on Japanese pages and pushes
+   the words along, so it comes from a font that holds only that shape. */
+@font-face {
+  font-family: 'Cursor';
+  src: url('../assets/fonts/cursor.woff2') format('woff2');
+  unicode-range: U+25B6;
+}
+
 /* Japanese lines break only between phrases, which the build marks (src/lib/phrases.ts), unless one
    phrase alone is too long for its line. */
 :lang(ja) {
@@ -90,7 +98,7 @@ body {
   margin: 0;
   background: var(--window-bottom);
   color: #fff;
-  font-family: 'ToneFallback', 'DotGothic16', monospace;
+  font-family: 'Cursor', 'ToneFallback', 'DotGothic16', monospace;
   line-height: 1.5;
 }
 
