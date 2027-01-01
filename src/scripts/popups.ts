@@ -47,7 +47,8 @@ for (const popup of popups.values()) {
 
   // Closed from the page, so the address has to follow. After the back button it already has.
   popup.addEventListener('close', () => {
-    if (named() !== popup) return;
+    // This is told a moment late, by which time forward may have opened it again.
+    if (popup.open || named() !== popup) return;
     if (history.state?.popup === popup.id) history.back();
     else history.replaceState(null, '', location.pathname + location.search);
   });
