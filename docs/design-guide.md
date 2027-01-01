@@ -236,7 +236,7 @@ The road ends at a gate, with forest beyond. Landmarks stay within art columns 1
 1. **Header window:** the hero sprite, the owner's name in English and Japanese, one line about the owner, and buttons for Email, LinkedIn and GitHub.
 2. **Section panels**, in this order: About, Experience, Awards, Activities, Projects, AFS, Background, Hobbies, Contact.
 
-A panel holds any of these: paragraphs, entries (a title, the months, a sentence or two and then their links) and rows (a term and its detail, which may be a link). Where a list follows a story, a thin `#8292dc` line separates them. On a phone, an entry's date sits under its title.
+A panel holds any of these: paragraphs, entries (a title, the months, a sentence or two and then their links) and rows (a term and its detail, which may be a link). Where a list follows a story, a thin `#8292dc` line separates them. On a phone, an entry's date sits under its title. A project that opens a [popup](#project-popups) is set apart as one button.
 
 The header uses the window style. Section panels hold long text, so they are flat:
 
@@ -248,6 +248,19 @@ box-shadow: 0 0 0 4px #191240, 0 10px 24px rgba(10,5,30,0.4);
 color: #fff;
 box-sizing: border-box;
 ```
+
+### Project popups
+
+A project with more to show than a sentence opens a popup. The memory server and Code Climb do; the other projects stay as plain entries.
+
+- **In the list:** the entry is one button, with a `#8292dc` frame that turns gold under the pointer. It holds the title and date, a small screenshot, the sentence and "See more ▶". Its links move into the popup.
+- **The popup:** the window style, up to 760 wide, over a `rgba(16,8,40,0.6)` dim. From the top: the title and date with a Close command, the screenshot with an optional note under it, a few rows of a term and its detail, and the links.
+- **Screenshots** are real ones, drawn smooth rather than as pixel art. Any personal data in them is made up.
+- **Closing:** Close, Escape, the browser's Back button or a click on the dim. The page stays where it was.
+- **Address:** each has its own, such as `/#code-climb`, and opening it shows the popup. This works without scripts too.
+- **Motion:** it rises in the same 0.24 s steps as the section window, and does not with reduced motion.
+
+To give another project a popup, add `popup` to its entry in `src/content/info/en.yaml` and `ja.yaml`, and its screenshot to `src/assets/projects/`, named in `src/lib/popups.ts` and `src/components/projectPictures.ts`.
 
 ### Type and spacing
 
@@ -292,7 +305,7 @@ One column with 14 px side margins: language toggle, header, a small wrapping me
 - No photo of the owner. Pictures are pixel art.
 - Writing is concise and to the point, never wordy or AI-sounding. It sounds like a university student, not a CV.
 - The tone is the same in every section. In English, entries start with the action and the stories above them are in the first person, in American spelling.
-- A contact is shown as its full address and is a link. A project links to where it can be tried and to its code. GitHub and LinkedIn links open in a new tab.
+- A contact is shown as its full address and is a link. A project links to where it can be tried and to its code, from its popup if it has one. GitHub and LinkedIn links open in a new tab.
 - Anything important goes in the column, because people skim and phones have no side window.
 - No phone number anywhere on the site.
 
@@ -306,7 +319,7 @@ These are suggestions for screens the samples do not cover. Change them freely.
 | Indoor or story moment | Windows and type | Dim violet room, one cool focal light, back button top left. The town’s rooms are in [interiors](interiors.md). |
 | Conversation | The scene stays bright | Only the message box appears |
 | Choice | Message box | Add a small window above it, on the right |
-| Highlight, such as one project | Dim layer and centre pop-up | Picture at the top, one line of text, up to three actions |
+| Highlight, such as one project | Dim layer and centre pop-up | Picture at the top, one line of text, up to three actions. The information page's [project popups](#project-popups) say more. |
 | Phone game screen | Colours, windows, art style | Not designed yet. Try stacked windows, a full-width message box and a 12 px margin |
 
 ## Source files
