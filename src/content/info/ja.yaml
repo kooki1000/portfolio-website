@@ -109,7 +109,7 @@ sections:
                 term: 利用環境,
                 detail: 'オープンソースとして公開し、Cloudflareの無料プランで動作。ウェブ上の管理画面で、保存した情報の検索、編集、削除が可能。',
               }
-      - title: このウェブサイト
+      - title: このポートフォリオサイト
         when: 2026年12月
         text: レトロなドット絵を基調としたデザインを主導。「提灯のまち」を歩きながら楽しめるミニゲームも収録。
         links:
@@ -117,7 +117,7 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: 2026年11月
-        text: 香港大学張江基地を舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
+        text: 香港大学張江基地を舞台にしたブロックプログラミングゲーム。マップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
         links:
           - { label: プレイする, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }

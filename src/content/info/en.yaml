@@ -135,7 +135,7 @@ sections:
                 term: Open source,
                 detail: 'Anyone can run their own copy for free on Cloudflare, and search, edit or delete what’s in it on a web page.',
               }
-      - title: This website
+      - title: This portfolio
         when: Dec 2026
         text: Led the design of this retro, pixel-art site, including a lantern town with mini-games to play.
         links:
@@ -143,7 +143,7 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: Nov 2026
-        text: Built the map for a block-coding game set at HKU Zhangjiang Base, in a team of four that won the Best Design Award at the HKU-CDS Shanghai Vibe Coding Hackathon.
+        text: Built the map for a block-coding game set at HKU Zhangjiang Base, winning the Best Design Award at the HKU-CDS Shanghai Vibe Coding Hackathon.
         links:
           - { label: Play it, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
