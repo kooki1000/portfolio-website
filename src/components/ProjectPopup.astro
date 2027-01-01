@@ -1,0 +1,226 @@
+---
+/* What a project opens: its screenshot and a longer account of it, over the page. The script in
+   src/scripts/popups.ts opens and closes it. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { newTab } from '../lib/links';
+import { PROJECT_PICTURES } from './projectPictures';
+
+type Section = CollectionEntry<'info'>['data']['sections']['tech'];
+type Entry = NonNullable<Section['entries']>[number];
+
+interface Props {
+  entry: Entry;
+  popup: NonNullable<Entry['popup']>;
+  close: string;
+}
+
+const { entry, popup, close } = Astro.props;
+const picture = PROJECT_PICTURES[popup.picture];
+---
+
+<dialog class="popup window" id={popup.id} aria-labelledby={`${popup.id}-title`}>
+  <div class="inside">
+    <div class="head">
+      <div class="names">
+        <h2 id={`${popup.id}-title`}>{entry.title}</h2>
+        <span class="when">{entry.when}</span>
+      </div>
+      <a class="cmd close" href="#tech" data-close>
+        {close}
+      </a>
+    </div>
+    <figure>
+      <Image
+        src={picture.src}
+        alt={popup.alt}
+        widths={[360, 720, 1420]}
+        sizes="(min-width: 800px) 692px, 90vw"
+        loading="lazy"
+        style={`object-position: ${picture.focus}`}
+      />
+      {popup.note && <figcaption>{popup.note}</figcaption>}
+    </figure>
+    <dl>
+      {popup.rows.map((row) => (
+        <div class="row">
+          <dt>{row.term}</dt>
+          <dd>{row.detail}</dd>
+        </div>
+      ))}
+    </dl>
+    {entry.links && (
+      <p class="links">
+        {entry.links.map((link) => (
+          <a class="accent-link" href={link.href} {...newTab(link.href)}>
+            {link.label} ▶
+          </a>
+        ))}
+      </p>
+    )}
+  </div>
+</dialog>
+
+<style>
+  .popup {
+    width: min(760px, 100% - 28px);
+    max-width: none;
+    max-height: calc(100% - 28px);
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: #fff;
+  }
+
+  .popup::backdrop {
+    background: rgba(16, 8, 40, 0.6);
+  }
+
+  .popup[open] {
+    animation: pop 0.24s steps(4) both;
+  }
+
+  @keyframes pop {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popup[open] {
+      animation: none;
+    }
+  }
+
+  /* The page behind stays where it is. The room its scrollbar had is kept, so that nothing moves. */
+  :global(html:has(dialog.popup[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* Without scripts, the project's address alone shows its popup. */
+  @media (scripting: none) {
+    .popup:target {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: block;
+      height: fit-content;
+      margin: auto;
+      box-shadow:
+        0 0 0 4px var(--ring-dark),
+        inset 0 0 0 3px var(--ring-light),
+        0 0 0 100vmax rgba(16, 8, 40, 0.6);
+    }
+  }
+
+  .inside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--inner-gap);
+    padding: var(--pad-block) var(--pad-inline);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 2px solid var(--ring-light);
+  }
+
+  /* The date goes under the title on a phone, and beside it where there is room. */
+  .names {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0;
+  }
+
+  h2 {
+    color: var(--accent);
+    font-size: var(--size-head);
+    line-height: 1.4;
+  }
+
+  .when {
+    color: var(--soft);
+    font-size: calc(var(--size-meta) - 2px);
+  }
+
+  .close {
+    margin-left: auto;
+    font-size: var(--size-meta);
+    white-space: nowrap;
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+
+  /* A screenshot of another app, not pixel art to be kept sharp-edged. */
+  figure :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(300px, 38vh);
+    border: 3px solid var(--ring-dark);
+    border-radius: 8px;
+    aspect-ratio: 2 / 1;
+    image-rendering: auto;
+    object-fit: cover;
+  }
+
+  figcaption {
+    color: var(--soft);
+    font-size: calc(var(--size-meta) - 4px);
+    text-align: right;
+  }
+
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: var(--size-meta);
+    line-height: 1.55;
+  }
+
+  dt {
+    color: var(--accent);
+  }
+
+  dd {
+    color: var(--soft);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: 24px;
+    font-size: var(--size-meta);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  @media (min-width: 600px) {
+    .names {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      column-gap: 12px;
+    }
+  }
+</style>

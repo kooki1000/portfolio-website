@@ -7,6 +7,7 @@ import GamepadIcon from './GamepadIcon.astro';
 import HeaderCard from './HeaderCard.astro';
 import InfoSection from './InfoSection.astro';
 import LanguageToggle from './LanguageToggle.astro';
+import ProjectPopup from './ProjectPopup.astro';
 import Scene from './Scene.astro';
 import SectionWindow from './SectionWindow.astro';
 
@@ -84,7 +85,7 @@ const about = {
       ))}
     </nav>
     {SECTION_IDS.map((id) => (
-      <InfoSection id={id} section={info.sections[id]} />
+      <InfoSection id={id} section={info.sections[id]} more={info.ui.more} />
     ))}
     <a class="play window" href={GAME_PATHS[lang]}>
       <span>{info.ui.play}</span>
@@ -93,10 +94,16 @@ const about = {
   </main>
 
   <SectionWindow sections={info.sections} />
+
+  {SECTION_IDS.flatMap((id) => info.sections[id].entries ?? []).map(
+    (entry) =>
+      entry.popup && <ProjectPopup entry={entry} popup={entry.popup} close={info.ui.close} />,
+  )}
 </BaseLayout>
 
 <script>
   import '../scripts/info-page';
+  import '../scripts/popups';
 </script>
 
 <style>

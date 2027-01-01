@@ -1,15 +1,19 @@
 ---
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { newTab } from '../lib/links';
 import type { SectionId } from '../lib/sections';
+import { PROJECT_PICTURES } from './projectPictures';
 import SectionPicture from './SectionPicture.astro';
 
 interface Props {
   id: SectionId;
   section: CollectionEntry<'info'>['data']['sections'][SectionId];
+  /* What a project that opens a popup says to press. */
+  more: string;
 }
 
-const { id, section } = Astro.props;
+const { id, section, more } = Astro.props;
 ---
 
 <section id={id} class="panel" data-section={id} aria-labelledby={`${id}-title`}>
@@ -18,21 +22,49 @@ const { id, section } = Astro.props;
     <p>{paragraph}</p>
   ))}
   {section.entries?.map((entry) => (
-    <div class="entry">
+    <div class:list={['entry', { project: entry.popup }]}>
       {/* A date with a note after it, such as one still to come, is long. */}
       <div class:list={['entry-head', { noted: /[(（]/.test(entry.when) }]}>
-        <h3>{entry.title}</h3>
+        <h3 id={entry.popup && `${entry.popup.id}-name`}>{entry.title}</h3>
         <span class="when">{entry.when}</span>
       </div>
-      <p>{entry.text}</p>
-      {entry.links && (
-        <p class="links">
-          {entry.links.map((link) => (
-            <a class="accent-link" href={link.href} {...newTab(link.href)}>
-              {link.label} ▶
+      {entry.popup ? (
+        <div class="project-body">
+          <Image
+            src={PROJECT_PICTURES[entry.popup.picture].src}
+            alt=""
+            widths={[380, 760]}
+            sizes="(min-width: 600px) 190px, 90vw"
+            loading="lazy"
+            style={`object-position: ${PROJECT_PICTURES[entry.popup.picture].focus}`}
+          />
+          <div>
+            <p>{entry.text}</p>
+            {/* It covers the whole project, and its links are in the popup. */}
+            <a
+              class="more"
+              id={`${entry.popup.id}-more`}
+              href={`#${entry.popup.id}`}
+              data-popup={entry.popup.id}
+              aria-labelledby={`${entry.popup.id}-more ${entry.popup.id}-name`}
+            >
+              {more} <span aria-hidden="true">▶</span>
             </a>
-          ))}
-        </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p>{entry.text}</p>
+          {entry.links && (
+            <p class="links">
+              {entry.links.map((link) => (
+                <a class="accent-link" href={link.href} {...newTab(link.href)}>
+                  {link.label} ▶
+                </a>
+              ))}
+            </p>
+          )}
+        </>
       )}
     </div>
   ))}
@@ -117,6 +149,69 @@ const { id, section } = Astro.props;
     font-size: var(--size-meta);
   }
 
+  /* A project that opens a popup is one button, framed so that it looks like one. */
+  .project {
+    position: relative;
+    gap: 8px;
+    margin: 0 -6px;
+    padding: 12px 14px;
+    border: 3px solid var(--ring-light);
+    border-radius: 10px;
+    background: rgba(53, 80, 184, 0.28);
+  }
+
+  .project:hover {
+    border-color: var(--accent);
+  }
+
+  .project:has(:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .project-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .project-body > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* A screenshot of another app, not pixel art to be kept sharp-edged. */
+  .project-body :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--ring-dark);
+    border-radius: 6px;
+    aspect-ratio: 2 / 1;
+    image-rendering: auto;
+    object-fit: cover;
+  }
+
+  .more {
+    align-self: flex-end;
+    color: var(--accent);
+    font-size: var(--size-meta);
+    text-decoration: none;
+  }
+
+  /* So that a click anywhere on the project is a click on the link. */
+  .more::after {
+    position: absolute;
+    border-radius: 8px;
+    content: '';
+    inset: 0;
+  }
+
+  .more:focus-visible {
+    outline: none;
+  }
+
   dl {
     display: grid;
     grid-template-columns: 84px minmax(0, 1fr);
@@ -179,6 +274,22 @@ const { id, section } = Astro.props;
   @media (min-width: 600px) {
     dl {
       grid-template-columns: 120px minmax(0, 1fr);
+    }
+
+    .project-body {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .project-body :global(img) {
+      flex: none;
+      width: 190px;
+      margin-top: 4px;
+    }
+
+    .project-body > div {
+      flex: 1;
     }
   }
 

@@ -19,6 +19,8 @@ ui:
   game: ゲーム
   play: ゲームで遊ぶ
   forLaptop: パソコン向け
+  more: 詳しく見る
+  close: 閉じる
 notFound:
   title: ページが見つかりません
   text: このアドレスには、ページがありません。
@@ -84,7 +86,30 @@ sections:
   tech:
     title: 制作物
     entries:
-      - title: このウェブサイト
+      - title: AI Memory Server
+        when: 2026年12月〜2027年1月
+        text: ClaudeやChatGPTなど、複数のAIアプリ間で情報を共有できるメモリサーバーを開発。オープンソースとして公開。
+        links:
+          - { label: GitHub, href: 'https://github.com/kooki1000/ai-memory-server' }
+        popup:
+          id: ai-memory-server
+          picture: memory-server
+          alt: 保存した情報と保存元のアプリの一覧
+          note: 管理画面（データはサンプル）。
+          rows:
+            - {
+                term: 概要,
+                detail: '複数のAIアプリで共通して使えるメモリサーバー。アプリごとに同じ説明を繰り返す手間を解消。',
+              }
+            - {
+                term: 機能,
+                detail: 'メモ、人物、プロジェクト、決定事項を各アプリから保存。Claudeで始めたプロジェクトをChatGPTで続けるなど、アプリ間の引き継ぎにも対応。',
+              }
+            - {
+                term: 利用環境,
+                detail: 'オープンソースとして公開し、Cloudflareの無料プランで動作。ウェブ上の管理画面で、保存した情報の検索、編集、削除が可能。',
+              }
+      - title: このポートフォリオサイト
         when: 2026年12月
         text: レトロなドット絵を基調としたデザインを主導。「提灯のまち」を歩きながら楽しめるミニゲームも収録。
         links:
@@ -92,10 +117,23 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: 2026年11月
-        text: 上海キャンパスを舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
+        text: 香港大学張江基地を舞台にしたブロックプログラミングゲーム。マップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
         links:
           - { label: プレイする, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
+        popup:
+          id: code-climb
+          picture: code-climb
+          alt: ゲーム内のキャンパスを歩くキャラクター
+          rows:
+            - {
+                term: 概要,
+                detail: '香港大学張江基地を初めて訪れる人に向けて制作。キャンパスを巡ってスタンプを集め、ブロックを組み合わせたコードでバトルに挑戦。最後の相手は、香港大学のライオン「Leo」。',
+              }
+            - {
+                term: 成果,
+                detail: '4人チームで「HKU-CDS Shanghai Vibe Coding Hackathon」に参加し、Best Design Awardを受賞。',
+              }
       - title: EcoTalk
         when: 2024年10月
         text: 地域ごとのごみ分別情報を確認できるモバイルアプリを共同開発。帝京大学 高校生プログラミングコンテストで最優秀賞を受賞。
