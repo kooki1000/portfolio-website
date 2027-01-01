@@ -84,6 +84,11 @@ sections:
   tech:
     title: 制作物
     entries:
+      - title: AI Memory Server
+        when: 2026年12月〜2027年1月
+        text: ClaudeやChatGPTなど、複数のAIアプリ間で情報を共有できるメモリサーバーを開発。オープンソースとして公開。
+        links:
+          - { label: GitHub, href: 'https://github.com/kooki1000/ai-memory-server' }
       - title: このウェブサイト
         when: 2026年12月
         text: レトロなドット絵を基調としたデザインを主導。「提灯のまち」を歩きながら楽しめるミニゲームも収録。
@@ -92,7 +97,7 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: 2026年11月
-        text: 上海キャンパスを舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
+        text: 香港大学張江基地を舞台にしたブロックプログラミングゲーム。4人チームでマップ制作を担当し、「HKU-CDS Shanghai Vibe Coding Hackathon」でBest Design Awardを受賞。
         links:
           - { label: プレイする, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }

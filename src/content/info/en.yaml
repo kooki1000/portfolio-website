@@ -110,6 +110,11 @@ sections:
   tech:
     title: Projects
     entries:
+      - title: AI Memory Server
+        when: Dec 2026 – Jan 2027
+        text: Built a memory that AI apps can share, so what you tell Claude is there when you open ChatGPT.
+        links:
+          - { label: GitHub, href: 'https://github.com/kooki1000/ai-memory-server' }
       - title: This website
         when: Dec 2026
         text: Led the design of this retro, pixel-art site, including a lantern town with mini-games to play.
@@ -118,7 +123,7 @@ sections:
           - { label: GitHub, href: 'https://github.com/kooki1000/portfolio-website' }
       - title: Code Climb
         when: Nov 2026
-        text: Built the map for a block-coding game set on our Shanghai campus, in a team of four that won the Best Design Award at the HKU-CDS Shanghai Vibe Coding Hackathon.
+        text: Built the map for a block-coding game set at HKU Zhangjiang Base, in a team of four that won the Best Design Award at the HKU-CDS Shanghai Vibe Coding Hackathon.
         links:
           - { label: Play it, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
