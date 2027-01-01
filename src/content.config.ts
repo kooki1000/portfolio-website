@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { phrases } from './lib/phrases';
+import { POPUP_PICTURES } from './lib/popups';
 
 /* The wording of the information page: one YAML file per language in src/content/info/.
    A misspelled or missing key fails the build. */
@@ -10,13 +11,30 @@ import { phrases } from './lib/phrases';
 const text = z.string().min(1).transform(phrases);
 const link = z.strictObject({ label: text, href: text });
 
+/* What a project opens over the page, if it opens anything. Its links are the entry's. */
+const popup = z.strictObject({
+  /* Its address: /#code-climb opens it. */
+  id: z.string().regex(/^[a-z-]+$/),
+  picture: z.enum(POPUP_PICTURES),
+  alt: text,
+  /* Said under the picture. */
+  note: text.optional(),
+  rows: z.array(z.strictObject({ term: text, detail: text })).min(1),
+});
+
+const entry = z.strictObject({
+  title: text,
+  when: text,
+  text,
+  links: z.array(link).optional(),
+  popup: popup.optional(),
+});
+
 const section = z.strictObject({
   title: text,
   /* A section shows whichever of these it has, in this order. */
   paragraphs: z.array(text).optional(),
-  entries: z
-    .array(z.strictObject({ title: text, when: text, text, links: z.array(link).optional() }))
-    .optional(),
+  entries: z.array(entry).optional(),
   rows: z.array(z.strictObject({ term: text, detail: text, href: text.optional() })).optional(),
   note: text.optional(),
   /* The window beside the text on wide screens. */
@@ -44,6 +62,9 @@ const info = defineCollection({
       game: text,
       play: text,
       forLaptop: text,
+      /* On a project that opens a popup, and in the popup. */
+      more: text,
+      close: text,
     }),
     /* The page shown at an address that has none. */
     notFound: z.strictObject({ title: text, text, home: text }),

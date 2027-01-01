@@ -17,6 +17,8 @@ ui:
   game: Game
   play: Play the game
   forLaptop: Made for a laptop
+  more: See more
+  close: Close
 notFound:
   title: Page not found
   text: There is nothing at this address.
@@ -115,6 +117,24 @@ sections:
         text: Built a memory that AI apps can share, so what you tell Claude is there when you open ChatGPT.
         links:
           - { label: GitHub, href: 'https://github.com/kooki1000/ai-memory-server' }
+        popup:
+          id: ai-memory-server
+          picture: memory-server
+          alt: A list of saved memories, each showing which app saved it
+          note: The console, shown with made-up data.
+          rows:
+            - {
+                term: The idea,
+                detail: 'Each AI app remembers you separately, so you end up explaining the same things twice. This gives them one memory to share.',
+              }
+            - {
+                term: How it works,
+                detail: 'Your apps save notes, people, projects and decisions to it, so you can start a project in Claude and carry on in ChatGPT.',
+              }
+            - {
+                term: Open source,
+                detail: 'Anyone can run their own copy for free on Cloudflare, and search, edit or delete what’s in it on a web page.',
+              }
       - title: This website
         when: Dec 2026
         text: Led the design of this retro, pixel-art site, including a lantern town with mini-games to play.
@@ -127,6 +147,19 @@ sections:
         links:
           - { label: Play it, href: 'https://insu.ng/cds' }
           - { label: GitHub, href: 'https://github.com/bf-dev/261121-cds-sh-coding-game' }
+        popup:
+          id: code-climb
+          picture: code-climb
+          alt: A character walking across the campus in the game
+          rows:
+            - {
+                term: The game,
+                detail: 'A coding game for first-time visitors to HKU Zhangjiang Base. You explore the campus, collect stamps and battle with blocks of code, all the way to Leo, the HKU lion.',
+              }
+            - {
+                term: Result,
+                detail: 'Won the Best Design Award in a team of four at the HKU-CDS Shanghai Vibe Coding Hackathon.',
+              }
       - title: EcoTalk
         when: Oct 2024
         text: Co-developed a mobile app with local trash-sorting information, which won first prize at the Teikyo University High School Programming Contest.
