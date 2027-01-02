@@ -45,6 +45,8 @@ const WHOLE = [
   '静まり返って',
   '知らんぷり',
   '舞い上がり',
+  '一文字',
+  '打ち間違い',
 ];
 
 const parser = loadDefaultJapaneseParser();
