@@ -86,6 +86,29 @@ sections:
   tech:
     title: 制作物
     entries:
+      - title: Ringtype
+        when: 2026年12月〜2027年1月
+        text: '声の代わりに文字で話す「通話」アプリを開発。入力中の文字が、打ち間違いや書き直しも含めて、リアルタイムで相手の画面に表示される。'
+        links:
+          - { label: GitHub, href: 'https://github.com/kooki1000/text-call' }
+        popup:
+          id: ringtype
+          picture: ringtype
+          alt: 'スマートフォンの画面が3つ。左から、着信中、文字で通話中、通話後の記録'
+          note: '左から、着信中、通話中、通話後の画面。'
+          rows:
+            - {
+                term: '概要',
+                detail: '電話のように相手を呼び出し、文字で会話するアプリ。送信を待たずに一文字ずつ相手に表示されるため、言葉に迷ったり、書き直したりする様子まで伝わる。',
+              }
+            - {
+                term: '機能',
+                detail: 'リンクやQRコードを送るだけで、相手を呼び出せる。アカウント登録やインストールは不要。最大4人で同時に通話可能。',
+              }
+            - {
+                term: '技術',
+                detail: '通話内容はエンドツーエンドで暗号化され、サーバー側からも秘匿化。Web版に加え、iPhone・Android向けのアプリにも対応。',
+              }
       - title: AI Memory Server
         when: 2026年12月〜2027年1月
         text: ClaudeやChatGPTなど、複数のAIアプリ間で情報を共有できるメモリサーバーを開発。オープンソースとして公開。
