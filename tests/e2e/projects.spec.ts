@@ -4,7 +4,7 @@ const PAGES = [
   { path: '/', more: 'See more', close: 'Close' },
   { path: '/ja/', more: '詳しく見る', close: '閉じる' },
 ];
-const POPUPS = ['ai-memory-server', 'code-climb'];
+const POPUPS = ['ringtype', 'ai-memory-server', 'code-climb'];
 
 const popup = (page: Page, id: string) => page.locator(`dialog#${id}`);
 const project = (page: Page, id: string) =>
@@ -18,7 +18,7 @@ async function open(page: Page, id: string) {
 }
 
 for (const { path, more, close } of PAGES) {
-  test(`opens and closes a popup for two projects of ${path}`, async ({ page }) => {
+  test(`opens and closes a popup for each such project of ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('.entry.project')).toHaveCount(POPUPS.length);
     for (const id of POPUPS) {

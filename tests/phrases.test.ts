@@ -20,6 +20,8 @@ test('changes nothing but the marks', () => {
 test('keeps the town’s name and a few other words whole', () => {
   assert.ok(phrases('上から見た「提灯のまち」では').includes('「提灯のまち」'));
   assert.ok(phrases('鉄瓶がしゅんしゅん鳴っています').includes('しゅんしゅん'));
+  assert.ok(phrases('打ち間違いや書き直しも').includes('打ち間違い'));
+  assert.ok(phrases('送信を待たずに一文字ずつ').includes('一文字'));
 });
 
 test('starts no line with a small letter, a closing mark or a wide space', () => {

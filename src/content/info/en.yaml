@@ -112,6 +112,29 @@ sections:
   tech:
     title: Projects
     entries:
+      - title: Ringtype
+        when: Dec 2026 – Jan 2027
+        text: 'Built a phone call made of typing: your friend’s screen rings, and you watch each other type as it happens, typos and all.'
+        links:
+          - { label: GitHub, href: 'https://github.com/kooki1000/text-call' }
+        popup:
+          id: ringtype
+          picture: ringtype
+          alt: 'Three phone screens: an incoming text call, two people typing to each other, and the receipt for the call'
+          note: 'A sample call, from ringing to receipt.'
+          rows:
+            - {
+                term: 'The idea',
+                detail: 'A message only shows up once it’s sent. Here you answer a call and watch each other type, letter by letter, second thoughts included.',
+              }
+            - {
+                term: 'How it works',
+                detail: 'Send a friend a link or QR code and their screen rings, with no account or install needed. Up to four people can be on a call.',
+              }
+            - {
+                term: 'Tech',
+                detail: 'End-to-end encrypted, so the server passes your words on without being able to read them. Runs in the browser, with an app for iPhone and Android too.',
+              }
       - title: AI Memory Server
         when: Dec 2026 – Jan 2027
         text: Built a memory that AI apps can share, so what you tell Claude is there when you open ChatGPT.
