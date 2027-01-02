@@ -251,11 +251,11 @@ box-sizing: border-box;
 
 ### Project popups
 
-A project with more to show than a sentence opens a popup. The memory server and Code Climb do; the other projects stay as plain entries.
+A project with more to show than a sentence opens a popup. Ringtype, the memory server and Code Climb do; the other projects stay as plain entries.
 
 - **In the list:** the entry is one button, with a `#8292dc` frame that turns gold under the pointer. It holds the title and date, a small screenshot, the sentence and "See more ▶". Its links move into the popup.
 - **The popup:** the window style, up to 760 wide, over a `rgba(16,8,40,0.6)` dim. From the top: the title and date with a Close command, the screenshot with an optional note under it, a few rows of a term and its detail, and the links.
-- **Screenshots** are real ones, drawn smooth rather than as pixel art. Any personal data in them is made up.
+- **Screenshots** are real ones, drawn smooth rather than as pixel art. Any personal data in them is made up. Ringtype’s is three of its phone screens side by side.
 - **Closing:** Close, Escape, the browser's Back button or a click on the dim. The page stays where it was.
 - **Address:** each has its own, such as `/#code-climb`, and opening it shows the popup. This works without scripts too.
 - **Motion:** it rises in the same 0.24 s steps as the section window, and does not with reduced motion.
